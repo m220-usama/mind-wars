@@ -1,0 +1,602 @@
+[
+ {
+  "id": "his0",
+  "category": "history",
+  "q": "Who built the Great Pyramid of Giza?",
+  "options": [
+   "Khufu",
+   "Ramses II",
+   "Tutankhamun",
+   "Akhenaten"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "his1",
+  "category": "history",
+  "q": "In which year did the Second World War end?",
+  "options": [
+   "1943",
+   "1945",
+   "1948",
+   "1950"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "his2",
+  "category": "history",
+  "q": "Who was the first Muslim caliph after the Prophet Muhammad?",
+  "options": [
+   "Umar",
+   "Uthman",
+   "Abu Bakr",
+   "Ali"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "his3",
+  "category": "history",
+  "q": "Which city was the capital of the Abbasid Caliphate?",
+  "options": [
+   "Damascus",
+   "Baghdad",
+   "Cairo",
+   "Cordoba"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "his4",
+  "category": "history",
+  "q": "Who led the Egyptian army to victory at the Battle of Ain Jalut in 1260?",
+  "options": [
+   "Saladin",
+   "Qutuz",
+   "Nur ad-Din",
+   "Muhammad Ali"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "his5",
+  "category": "history",
+  "q": "Which ancient civilization built Machu Picchu?",
+  "options": [
+   "Aztec",
+   "Maya",
+   "Inca",
+   "Olmec"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "his6",
+  "category": "history",
+  "q": "In which year did the Egyptian revolution against King Farouk take place?",
+  "options": [
+   "1948",
+   "1952",
+   "1956",
+   "1967"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "his7",
+  "category": "history",
+  "q": "Who was the first president of the United States?",
+  "options": [
+   "Abraham Lincoln",
+   "Thomas Jefferson",
+   "George Washington",
+   "John Adams"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "his8",
+  "category": "history",
+  "q": "The Berlin Wall fell in which year?",
+  "options": [
+   "1985",
+   "1989",
+   "1991",
+   "1995"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "his9",
+  "category": "history",
+  "q": "Who conquered Constantinople in 1453?",
+  "options": [
+   "Mehmed II",
+   "Suleiman",
+   "Selim I",
+   "Osman I"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "geo10",
+  "category": "geography",
+  "q": "What is the capital of Australia?",
+  "options": [
+   "Sydney",
+   "Melbourne",
+   "Canberra",
+   "Perth"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "geo11",
+  "category": "geography",
+  "q": "Which is the longest river in Africa?",
+  "options": [
+   "Congo",
+   "Nile",
+   "Niger",
+   "Zambezi"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "geo12",
+  "category": "geography",
+  "q": "Which is the largest country in the world by area?",
+  "options": [
+   "China",
+   "Canada",
+   "USA",
+   "Russia"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "geo13",
+  "category": "geography",
+  "q": "Mount Everest is located in which mountain range?",
+  "options": [
+   "Alps",
+   "Andes",
+   "Himalayas",
+   "Rockies"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "geo14",
+  "category": "geography",
+  "q": "What is the capital of Morocco?",
+  "options": [
+   "Casablanca",
+   "Rabat",
+   "Marrakesh",
+   "Fes"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "geo15",
+  "category": "geography",
+  "q": "Which sea lies between Egypt and Saudi Arabia?",
+  "options": [
+   "Black Sea",
+   "Red Sea",
+   "Caspian Sea",
+   "Dead Sea"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "geo16",
+  "category": "geography",
+  "q": "Which is the largest ocean on Earth?",
+  "options": [
+   "Atlantic",
+   "Indian",
+   "Arctic",
+   "Pacific"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "geo17",
+  "category": "geography",
+  "q": "What is the capital of Japan?",
+  "options": [
+   "Osaka",
+   "Kyoto",
+   "Tokyo",
+   "Nagoya"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "geo18",
+  "category": "geography",
+  "q": "Which desert is the largest hot desert in the world?",
+  "options": [
+   "Gobi",
+   "Sahara",
+   "Kalahari",
+   "Arabian"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "geo19",
+  "category": "geography",
+  "q": "Which country has the city of Istanbul?",
+  "options": [
+   "Greece",
+   "Turkey",
+   "Iran",
+   "Bulgaria"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "sci20",
+  "category": "science",
+  "q": "What is the chemical symbol for water?",
+  "options": [
+   "H2O",
+   "CO2",
+   "O2",
+   "NaCl"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "sci21",
+  "category": "science",
+  "q": "Which planet is known as the Red Planet?",
+  "options": [
+   "Venus",
+   "Mars",
+   "Jupiter",
+   "Mercury"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "sci22",
+  "category": "science",
+  "q": "How many bones are in the adult human body?",
+  "options": [
+   "186",
+   "206",
+   "226",
+   "256"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "sci23",
+  "category": "science",
+  "q": "What gas do plants absorb from the air for photosynthesis?",
+  "options": [
+   "Oxygen",
+   "Nitrogen",
+   "Carbon dioxide",
+   "Hydrogen"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "sci24",
+  "category": "science",
+  "q": "What is the hardest natural substance?",
+  "options": [
+   "Gold",
+   "Iron",
+   "Diamond",
+   "Quartz"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "sci25",
+  "category": "science",
+  "q": "Who proposed the theory of general relativity?",
+  "options": [
+   "Newton",
+   "Einstein",
+   "Bohr",
+   "Galileo"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "sci26",
+  "category": "science",
+  "q": "What is the closest star to Earth?",
+  "options": [
+   "Sirius",
+   "Proxima Centauri",
+   "The Sun",
+   "Alpha Centauri A"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "sci27",
+  "category": "science",
+  "q": "What is the boiling point of water at sea level in Celsius?",
+  "options": [
+   "90",
+   "100",
+   "110",
+   "120"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "sci28",
+  "category": "science",
+  "q": "Which organ pumps blood through the human body?",
+  "options": [
+   "Liver",
+   "Lungs",
+   "Heart",
+   "Kidney"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "sci29",
+  "category": "science",
+  "q": "Which scientist, born in Basra, wrote the Book of Optics?",
+  "options": [
+   "Ibn al-Haytham",
+   "Al-Razi",
+   "Ibn Sina",
+   "Al-Khwarizmi"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "rel30",
+  "category": "religion",
+  "q": "How many daily prayers are obligatory in Islam?",
+  "options": [
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "rel31",
+  "category": "religion",
+  "q": "Which month do Muslims fast in?",
+  "options": [
+   "Muharram",
+   "Rajab",
+   "Ramadan",
+   "Shawwal"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "rel32",
+  "category": "religion",
+  "q": "How many chapters (surahs) are in the Quran?",
+  "options": [
+   "99",
+   "110",
+   "114",
+   "120"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "rel33",
+  "category": "religion",
+  "q": "Which is the longest surah in the Quran?",
+  "options": [
+   "Al-Imran",
+   "Al-Baqarah",
+   "An-Nisa",
+   "Al-Ma'idah"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "rel34",
+  "category": "religion",
+  "q": "In which city is the Kaaba?",
+  "options": [
+   "Medina",
+   "Jerusalem",
+   "Mecca",
+   "Taif"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "rel35",
+  "category": "religion",
+  "q": "How many pillars of Islam are there?",
+  "options": [
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "rel36",
+  "category": "religion",
+  "q": "Which prophet is known as 'Khalilullah' (the friend of God)?",
+  "options": [
+   "Musa",
+   "Isa",
+   "Ibrahim",
+   "Nuh"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "rel37",
+  "category": "religion",
+  "q": "Which is the first surah of the Quran?",
+  "options": [
+   "Al-Baqarah",
+   "Al-Fatiha",
+   "Al-Ikhlas",
+   "An-Nas"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "rel38",
+  "category": "religion",
+  "q": "What is the name of the pilgrimage to Mecca?",
+  "options": [
+   "Umrah only",
+   "Hajj",
+   "Zakat",
+   "Sawm"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "rel39",
+  "category": "religion",
+  "q": "Which night is better than a thousand months?",
+  "options": [
+   "Laylat al-Qadr",
+   "Laylat al-Isra",
+   "Night of Arafah",
+   "Night of Ashura"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "spo40",
+  "category": "sports",
+  "q": "How many players per team are on the pitch in football (soccer)?",
+  "options": [
+   "9",
+   "10",
+   "11",
+   "12"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "spo41",
+  "category": "sports",
+  "q": "Which country won the FIFA World Cup in 2022?",
+  "options": [
+   "France",
+   "Brazil",
+   "Argentina",
+   "Croatia"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "spo42",
+  "category": "sports",
+  "q": "How often are the Summer Olympic Games held?",
+  "options": [
+   "Every 2 years",
+   "Every 3 years",
+   "Every 4 years",
+   "Every 5 years"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "spo43",
+  "category": "sports",
+  "q": "Which Egyptian footballer plays as a forward and is nicknamed 'the Egyptian King'?",
+  "options": [
+   "Mohamed Salah",
+   "Mohamed Aboutrika",
+   "Ahmed Hassan",
+   "Essam El-Hadary"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "spo44",
+  "category": "sports",
+  "q": "In tennis, which Grand Slam is played on clay?",
+  "options": [
+   "Wimbledon",
+   "US Open",
+   "French Open",
+   "Australian Open"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "spo45",
+  "category": "sports",
+  "q": "How many points is a free throw worth in basketball?",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "spo46",
+  "category": "sports",
+  "q": "Which country hosted the 2010 FIFA World Cup?",
+  "options": [
+   "Brazil",
+   "Germany",
+   "South Africa",
+   "Russia"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "spo47",
+  "category": "sports",
+  "q": "Which country has won the most Africa Cup of Nations titles?",
+  "options": [
+   "Cameroon",
+   "Egypt",
+   "Ghana",
+   "Nigeria"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "spo48",
+  "category": "sports",
+  "q": "How long is a marathon (approx.)?",
+  "options": [
+   "21 km",
+   "42 km",
+   "50 km",
+   "10 km"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "spo49",
+  "category": "sports",
+  "q": "Which sport uses a shuttlecock?",
+  "options": [
+   "Squash",
+   "Badminton",
+   "Tennis",
+   "Table tennis"
+  ],
+  "answer": 1
+ }
+]
