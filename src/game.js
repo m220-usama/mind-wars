@@ -1,4 +1,11 @@
-// Mind Wars v0.2: territory quiz on a world map (24 regions) vs 1-3 bots.
+// Mind Wars v0.3: territory quiz on a world map (24 regions) vs 1-3 bots. Timed questions and a flags category.
+const QTIME=15;
+Object.assign(I18N.ar.cats,{flags:"أعلام الدول"});Object.assign(I18N.en.cats,{flags:"Flags"});
+I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
+I18N.ar.flagQ="لأي دولة هذا العلم؟";I18N.en.flagQ="Which country does this flag belong to?";
+I18N.ar.sec="ث";I18N.en.sec="s";
+(function(){const f=document.createElement('script');f.src='data/flags.js';document.head.appendChild(f);
+const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:#12203b;margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:#e0b04a;transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
 const WAR_ROUNDS=12,BONUS=2,LEVELS={easy:.4,medium:.6,hard:.8};
 const COLORS=['#2e8b57','#c0392b','#2980b9','#d68910'];
 const CONT_BASE={as:['#b5694a','#a05a3e'],af:['#c9a227','#b38f1f'],na:['#4a8fb3','#3d7a9a'],sa:['#6a994e','#5a8541'],eu:['#8e6bbf','#7a59a8'],oc:['#2a9d8f','#228b7e'],an:['#9fb4c7','#8aa0b5']};
@@ -15,7 +22,11 @@ const name=p=>p===0?t('you'):t('bot')+' '+p;
 const count=p=>S.owner.filter(o=>o===p).length;
 function score(p){let s=count(p);for(const c in CONT_IDS){const ids=CONT_IDS[c];if(ids.length>1&&ids.every(i=>S.owner[i]===p))s+=BONUS}return s}
 function bonusOf(p){let b=0;for(const c in CONT_IDS){const ids=CONT_IDS[c];if(ids.length>1&&ids.every(i=>S.owner[i]===p))b++}return b}
-function pickQ(){const pool=QUESTIONS[lang];if(!S.deck||!S.deck.length)S.deck=pool.map((_,i)=>i).sort(()=>Math.random()-.5);return pool[S.deck.pop()]}
+function flagQ(){const F=window.FLAGS;if(!F||F.length<4)return null;const a=F[Math.floor(Math.random()*F.length)];const opts=[a];
+  while(opts.length<4){const b=F[Math.floor(Math.random()*F.length)];if(!opts.includes(b))opts.push(b)}
+  opts.sort(()=>Math.random()-.5);
+  return{category:'flags',q:t('flagQ'),img:a.img,options:opts.map(o=>lang==='ar'?o.ar:o.en),answer:opts.indexOf(a)}}
+function pickQ(){if(Math.random()<1/7){const fq=flagQ();if(fq)return fq}const pool=QUESTIONS[lang];if(!S.deck||!S.deck.length)S.deck=pool.map((_,i)=>i).sort(()=>Math.random()-.5);return pool[S.deck.pop()]}
 function menu(){
   setLang(lang);
   const b=n=>`<button class="${cfg.bots===n?'on':'sec'}" data-b="${n}">${n}</button>`;
@@ -55,12 +66,18 @@ const pickRegion=ids=>new Promise(res=>{S.ok=ids;draw('',i=>{S.ok=null;res(i)})}
 function ask(q){
   return new Promise(res=>{
     const m=document.createElement('div');m.className='card';
-    m.innerHTML=`<div class="cat">${t('cats')[q.category]}</div><p>${q.q}</p>${q.options.map((o,i)=>`<button class="opt" data-o="${i}">${o}</button>`).join('')}`;
+    m.innerHTML=`<div class="cat">${t('cats')[q.category]}</div><div class="tbar"><i></i></div><div class="tnum"></div><p>${q.q}</p>${q.img?`<img class="flagimg" src="${q.img}" alt="">`:''}${q.options.map((o,i)=>`<button class="opt" data-o="${i}">${o}</button>`).join('')}`;
     document.getElementById('ex').appendChild(m);
-    m.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{
-      const i=+b.dataset.o,all=m.querySelectorAll('.opt');all.forEach(x=>x.disabled=true);
-      b.classList.add(i===q.answer?'right':'wrong');all[q.answer].classList.add('right');
-      await sleep(900);res(i===q.answer)});
+    const all=m.querySelectorAll('.opt'),bar=m.querySelector('.tbar i'),num=m.querySelector('.tnum');
+    let done=false;const end=Date.now()+QTIME*1000;
+    const tick=()=>{const left=Math.max(0,end-Date.now());bar.style.width=(left/(QTIME*1000)*100)+'%';bar.classList.toggle('low',left<5000);num.textContent=Math.ceil(left/1000)+' '+t('sec');if(left<=0&&!done)finish(-1)};
+    const timer=setInterval(tick,100);tick();
+    async function finish(i){
+      if(done)return;done=true;clearInterval(timer);all.forEach(x=>x.disabled=true);
+      if(i>=0)all[i].classList.add(i===q.answer?'right':'wrong');else num.textContent=t('timeUp');
+      all[q.answer].classList.add('right');
+      await sleep(i>=0?900:1400);res(i===q.answer)}
+    all.forEach(b=>b.onclick=()=>finish(+b.dataset.o));
     m.scrollIntoView({block:'nearest'});
   });
 }
