@@ -18,8 +18,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - run: npm install
       - run: npx cap add android
+      - name: Crown icon
+        run: |
+          pip install pillow
+          find android/app/src/main/res -name 'ic_launcher*.webp' -delete
+          python tools/make_icons.py android android/app/src/main/res
+          sed -i 's/#FFFFFF/#1B2A49/I' android/app/src/main/res/values/ic_launcher_background.xml || true
       - run: npx cap sync android
       - run: |
           cd android
@@ -38,6 +47,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Crown icon
+        shell: bash
+        run: |
+          pip install pillow
+          python tools/make_icons.py win electron/build
       - name: Copy the game into the desktop app
         shell: bash
         run: cp -r src electron/game
@@ -48,7 +65,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
           npm install
-          npx electron-builder --win portable --publish never
+          npx electron-builder --win portable --publish never --config.win.icon=build/icon.png
       - uses: actions/upload-artifact@v4
         with:
           name: windows
