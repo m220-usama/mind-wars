@@ -1,0 +1,18 @@
+{
+  "name": "mind-wars-desktop",
+  "version": "0.2.0",
+  "description": "Mind Wars desktop",
+  "author": "m220-usama",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.m220usama.mindwars",
+    "productName": "Mind Wars",
+    "files": ["main.js", "game/**/*"],
+    "win": { "target": "portable" },
+    "portable": { "artifactName": "MindWars-Windows.exe" }
+  }
+}
