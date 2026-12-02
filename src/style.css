@@ -16,3 +16,4 @@ button.sec{background:#35507f;color:#fff}button.on{background:#e0b04a;color:#1b2
 .opt{background:#35507f;color:#fff;text-align:start}.opt.right{background:#2e8b57}.opt.wrong{background:#c0392b}
 .msg{min-height:22px;text-align:center;color:#e0b04a;margin:6px 0}.cat{font-size:12px;opacity:.7}
 .zoom{display:flex;gap:6px;justify-content:flex-end;font-size:13px;align-items:center}.zoom button{width:auto;padding:4px 12px;margin:2px}
+.opt.sel{outline:3px solid #e0b04a}
