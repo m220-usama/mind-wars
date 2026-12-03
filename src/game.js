@@ -135,8 +135,10 @@ function openOnline(){
 }
 function start(){
   gen++;PV=null;FXL=[];NET=null;myUid='me';
-  seats=[{type:'human',uid:'me',g:(window.MWAuth&&MWAuth.prof?MWAuth.prof().g:''),c:(window.MWAuth&&MWAuth.prof?MWAuth.prof().c:'')}];
-  for(let i=0;i<cfg.bots;i++)seats.push({type:'bot',g:Math.random()<.5?'m':'f'});
+  const mp=(window.MWAuth&&MWAuth.prof)?MWAuth.prof():{};
+  seats=[{type:'human',uid:'me',g:mp.g||'',c:mp.c||'',a:mp.a||0}];
+  const bav=(window.MWAuth&&MWAuth.bots)?MWAuth.bots(cfg.bots,mp.a||0):[];
+  for(let i=0;i<cfg.bots;i++)seats.push({type:'bot',g:Math.random()<.5?'m':'f',a:bav[i]||0});
   const np=seats.length;
   S={g:gen,np,bo:Math.floor(Math.random()*6),ll:{skip:1,half:1,ans:1,time:1,same:1},acc:LEVELS[cfg.level],owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,deck:null,ok:null};
   loop();
