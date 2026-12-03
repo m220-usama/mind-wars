@@ -280,7 +280,7 @@ function done(user,email,name){
 }
 async function out(){
   try{const {U,auth}=await sdk();await U.signOut(auth)}catch(e){}
-  delAcct();setEntered();
+  delAcct();setEntered();try{localStorage.removeItem('mw_friends')}catch(e){}
   try{MW.menu()}catch(e){}
 }
 // --- progress saved on the account ---
@@ -312,6 +312,23 @@ function mergeStats(a,b){
   if(o.daily)o.daily=Object.assign({},o.daily,{streak:Math.max(num(da&&da.streak),num(db&&db.streak))||num(o.daily.streak)});
   return o;
 }
+const FRK='mw_friends';
+function readFr(){try{const v=JSON.parse(localStorage.getItem(FRK)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}}
+// Friends merge: per person, the newest entry wins; a removal is kept as {x:time} so it also reaches other devices.
+function mergeFriends(a,b){
+  const o={};a=a||{};b=b||{};
+  Object.keys(Object.assign({},a,b)).forEach(k=>{
+    const x=a[k],y=b[k];if(!x||typeof x!=='object'){if(y&&typeof y==='object')o[k]=y;return}
+    if(!y||typeof y!=='object'){o[k]=x;return}
+    o[k]=((y.t||y.x||0)>(x.t||x.x||0))?y:x;
+  });
+  return o;
+}
+let ftmr=null;
+function pushFriends(){
+  if(!acct())return;clearTimeout(ftmr);
+  ftmr=setTimeout(async()=>{try{const api=await fbApi();if(!api.uid)return;await api.set('users/'+api.uid+'/friends',readFr())}catch(e){}},1200);
+}
 async function pull(){
   const a=acct();if(!a)return null;
   try{
@@ -321,6 +338,7 @@ async function pull(){
     const merged=mergeStats(readStats(),remote.stats||{});
     writeStats(merged);
     await api.set('users/'+uid+'/stats',merged);
+    try{const mf=mergeFriends(readFr(),remote.friends||{});localStorage.setItem(FRK,JSON.stringify(mf));if(JSON.stringify(mf)!==JSON.stringify(remote.friends||{}))await api.set('users/'+uid+'/friends',mf)}catch(ef){}
     const nm2=a.name||remote.name||'';
     if(!a.name&&remote.name){a.name=String(remote.name).slice(0,20);setAcct(a);setNm(a.name);try{MW.menu()}catch(e){}}
     if(nm2)await api.set('users/'+uid+'/name',String(nm2).slice(0,20));
@@ -511,5 +529,5 @@ function boot(){
   if(!went)entry();
   if(acct())setTimeout(()=>{verify()},500);
 }
-window.MWAuth={boot,entry,form,menuHTML,wireMenu,signOut:out,acct,sdk,fbApi,errMsg,verify,pull,save,flush,mergeStats,stats:readStats,sync:()=>SYNC,prof,setProf,profile:profileScreen,badge:badgeHTML,flagUrl,name:nm,avatar:avatarHTML,avN:AVN,bots:botSet};
+window.MWAuth={boot,entry,form,menuHTML,wireMenu,signOut:out,acct,sdk,fbApi,errMsg,verify,pull,save,flush,pushFriends,mergeFriends,mergeStats,stats:readStats,sync:()=>SYNC,prof,setProf,profile:profileScreen,badge:badgeHTML,flagUrl,name:nm,avatar:avatarHTML,avN:AVN,bots:botSet};
 })();
