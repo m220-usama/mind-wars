@@ -115,7 +115,7 @@ function lobby(myName,meta){
 function net(){
   const n={uid:FB.uid,host:isHost,present:u=>!!present[u],
     publish:s=>FB.set(P('state'),s),
-    respond:(id,v)=>FB.set(P('resp/'+FB.uid),{id,c:v.c}),
+    respond:(id,v)=>{const o={id,c:v.c};if(v.s)o.s=1;if(Array.isArray(v.u)&&v.u.length)o.u=v.u.slice(0,3).map(String);return FB.set(P('resp/'+FB.uid),o)},
     request:(uid,turn,ms)=>new Promise(res=>{
       const id=++turnId;let un=null,done=false;
       const fin=v=>{if(done)return;done=true;clearTimeout(to);try{un&&un()}catch(e){}res(v)};
