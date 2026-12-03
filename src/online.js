@@ -5,12 +5,12 @@ Object.assign(I.ar,{onTitle:"اللعب أونلاين",yourName:"اسمك",crea
  fillBots:"املأ المقاعد الفاضية بكمبيوتر",lobbyWait:"بانتظار اللاعبين…",startNow:"ابدأ الآن",players:"اللاعبون",back:"رجوع",
  needTwo:"محتاجين لاعبين اثنين على الأقل",noRoom:"الغرفة مش موجودة",started:"المباراة بدأت بالفعل",full:"الغرفة ممتلئة (4)",
  conn:"جاري الاتصال…",noCfg:"ملف firebase-config.js مش موجود أو ناقص. أضفه في مجلد src.",err:"حصل خطأ في الاتصال",hostLeft:"صاحب الغرفة خرج",
- pubTitle:"الغرف المفتوحة",pubRefresh:"تحديث",pubLoad:"بجيب الغرف…",pubNone:"مفيش غرف مفتوحة دلوقتي. اعمل غرفة أو ابعت الكود لأصحابك",pubErr:"قائمة الغرف مش متاحة دلوقتي. تقدر تدخل بكود الغرفة",pubJoin:"دخول",resume:"↩ ارجع للمباراة",resumeGone:"المباراة دي خلصت أو اتقفلت",resumeHost:"صاحب الغرفة خرج، فالمباراة وقفت. ابدأ غرفة جديدة",chat:"دردشة",send:"إرسال",msgPh:"اكتب رسالة…",langNote:"لغة المباراة هي لغة صاحب الغرفة",secs:"ث",host:"(صاحب الغرفة)"});
+ pubTitle:"الغرف المفتوحة",pubRefresh:"تحديث",pubLoad:"بجيب الغرف…",pubNone:"مفيش غرف مفتوحة دلوقتي. اعمل غرفة أو ابعت الكود لأصحابك",pubErr:"قائمة الغرف مش متاحة دلوقتي. تقدر تدخل بكود الغرفة",pubJoin:"دخول",needName:"اكتب اسمك الأول فوق",resume:"↩ ارجع للمباراة",resumeGone:"المباراة دي خلصت أو اتقفلت",resumeHost:"صاحب الغرفة خرج، فالمباراة وقفت. ابدأ غرفة جديدة",chat:"دردشة",send:"إرسال",msgPh:"اكتب رسالة…",langNote:"لغة المباراة هي لغة صاحب الغرفة",secs:"ث",host:"(صاحب الغرفة)"});
 Object.assign(I.en,{onTitle:"Play online",yourName:"Your name",create:"Create room",join:"Join room",code:"Room code",joinGo:"Join",
  fillBots:"Fill empty seats with bots",lobbyWait:"Waiting for players…",startNow:"Start now",players:"Players",back:"Back",
  needTwo:"Need at least 2 players",noRoom:"Room not found",started:"Match already started",full:"Room is full (4)",
  conn:"Connecting…",noCfg:"firebase-config.js is missing or incomplete. Add it in the src folder.",err:"Connection error",hostLeft:"The host left",
- pubTitle:"Open rooms",pubRefresh:"Refresh",pubLoad:"Loading rooms…",pubNone:"No open rooms right now. Create one or share your code",pubErr:"The room list is not available right now. You can still join with a room code",pubJoin:"Join",resume:"↩ Back to the match",resumeGone:"That match has ended or closed",resumeHost:"The host left, so the match stopped. Start a new room",chat:"Chat",send:"Send",msgPh:"Type a message…",langNote:"Match language is the host's language",secs:"s",host:"(host)"});
+ pubTitle:"Open rooms",pubRefresh:"Refresh",pubLoad:"Loading rooms…",pubNone:"No open rooms right now. Create one or share your code",pubErr:"The room list is not available right now. You can still join with a room code",pubJoin:"Join",needName:"Type your name above first",resume:"↩ Back to the match",resumeGone:"That match has ended or closed",resumeHost:"The host left, so the match stopped. Start a new room",chat:"Chat",send:"Send",msgPh:"Type a message…",langNote:"Match language is the host's language",secs:"s",host:"(host)"});
 const t=k=>MW.t(k),esc=MW.esc,$=MW.$;
 const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LOBBY_MS=30000;
 let FB=null,code=null,isHost=false,subs=[],timers=[],started=false,seatList=null,turnId=0,present={},curPlayers={};
@@ -33,6 +33,8 @@ const clean=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20)
 async function load(){
   if(FB)return FB;
   if(window.MW_FB_ADAPTER)return FB=await window.MW_FB_ADAPTER();
+  // Share the one Firebase session that auth.js already opened (account or guest), so the uid never flips.
+  if(window.MWAuth&&MWAuth.fbApi){try{return FB=await MWAuth.fbApi()}catch(e){console.error(e)}}
   if(!window.FIREBASE_CONFIG){
     await new Promise(r=>{const s=document.createElement('script');s.src='firebase-config.js?'+Date.now();s.onload=r;s.onerror=r;document.head.appendChild(s)});
   }
@@ -40,8 +42,8 @@ async function load(){
   if(!c||!c.apiKey||!c.databaseURL)throw new Error('cfg');
   const base='https://www.gstatic.com/firebasejs/13.4.0/';
   const [A,D,U]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-database.js'),import(base+'firebase-auth.js')]);
-  const app=A.initializeApp(c),auth=U.getAuth(app);
-  await U.signInAnonymously(auth);
+  const app=(A.getApps&&A.getApps().length)?A.getApp():A.initializeApp(c),auth=U.getAuth(app);
+  if(!auth.currentUser)await U.signInAnonymously(auth);
   const db=D.getDatabase(app),R=p=>D.ref(db,p);
   return FB={uid:auth.currentUser.uid,
     get:async p=>(await D.get(R(p))).val(),
@@ -95,7 +97,7 @@ function showMain(msg){
       const v=await FB.get('pub')||{},now=FB.now();
       const rows=Object.keys(v).map(c=>Object.assign({c},v[c]||{})).filter(r=>r&&now-(r.t||0)<PUBT).sort((x,y)=>(y.t||0)-(x.t||0)).slice(0,8);
       el.innerHTML=rows.length?rows.map(r=>`<button class="sec pubj" data-c="${esc(r.c)}" style="text-align:start;font-weight:600">${esc(clean(r.nm))} · ${(r.pl||1)}/4 · ${esc(t(r.lv||'medium'))}</button>`).join(''):`<div class="cat">${t('pubNone')}</div>`;
-      el.querySelectorAll('.pubj').forEach(x=>x.onclick=()=>{const n=name();if(n)join(n,x.dataset.c)});
+      el.querySelectorAll('.pubj').forEach(x=>x.onclick=()=>{const n=name();if(!n){const m=document.querySelector('.msg');if(m)m.textContent=t('needName');return}join(n,x.dataset.c)});
     }catch(e){el.innerHTML=`<div class="cat">${t('pubErr')}</div>`}
   };
   const pr=document.getElementById('pubR');if(pr)pr.onclick=loadPub;
