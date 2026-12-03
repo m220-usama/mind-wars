@@ -1,6 +1,6 @@
 {
- "v": "0.9.11",
+ "v": "0.9.12",
  "minNative": "0.2.0",
- "notes_ar": "شاشة الفائز: زرار العب تاني وزرار رجوع للقائمة الرئيسية",
- "notes_en": "Winner screen: a play-again button and a back-to-main-menu button"
+ "notes_ar": "تحديث الملفات المحفوظة على الجهاز بعد إصلاح شكل اللعبة",
+ "notes_en": "Refreshes the files saved on the device after the styling fix"
 }
