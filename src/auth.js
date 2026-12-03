@@ -34,7 +34,9 @@ au_off:"التسجيل مقفول دلوقتي. تقدر تلعب كضيف",
 au_err:"حصل خطأ، جرب تاني",
 au_busy:"لحظة…",
 au_back:"رجوع",
-au_nameFirst:"اكتب اسمك في اللعبة الأول"
+au_nameFirst:"اكتب اسمك في اللعبة الأول",
+au_statsAcc:"تقدمك محفوظ على حسابك وبيتزامن مع أي جهاز",
+au_statsGuest:"تقدمك محفوظ على الجهاز ده بس. سجل دخول عشان يفضل معاك على أي موبايل"
 });
 Object.assign(I.en,{
 au_welcome:"Start as a guest right away, or make an account that stays with you.",
@@ -67,7 +69,9 @@ au_off:"Sign-in is switched off right now. You can play as a guest",
 au_err:"Something went wrong, try again",
 au_busy:"One moment…",
 au_back:"Back",
-au_nameFirst:"Type your game name first"
+au_nameFirst:"Type your game name first",
+au_statsAcc:"Your progress is saved on your account and syncs to any device",
+au_statsGuest:"Your progress is saved on this device only. Sign in to keep it on any phone"
 });
 const ACK='mw_acct',ENT='mw_entered',NK='mw_name';
 const AU_CSS=`
@@ -239,6 +243,80 @@ async function out(){
   delAcct();setEntered();
   try{MW.menu()}catch(e){}
 }
+// --- progress saved on the account ---
+const SK='mw_stats';
+let SYNC={ok:null,at:0,err:''};
+const num=v=>{const n=+v;return isFinite(n)?n:0};
+function readStats(){try{const v=JSON.parse(localStorage.getItem(SK)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}}
+function writeStats(s){try{localStorage.setItem(SK,JSON.stringify(s))}catch(e){}}
+// Merge rule: the best of each number and the union of achievements, never a sum, so nothing is lost or double counted.
+function mergeStats(a,b){
+  a=a||{};b=b||{};
+  const o={games:0,wins:0,q:0,right:0,cat:{},daily:null,best:0};
+  ['games','wins','q','right','best','run'].forEach(k=>{if(a[k]!==undefined||b[k]!==undefined)o[k]=Math.max(num(a[k]),num(b[k]))});
+  const ca=a.cat||{},cb=b.cat||{};
+  Object.keys(Object.assign({},ca,cb)).forEach(k=>{
+    const x=ca[k]||[0,0],y=cb[k]||[0,0];
+    o.cat[k]=[Math.max(num(x[0]),num(y[0])),Math.max(num(x[1]),num(y[1]))];
+  });
+  const aa=a.ach||{},ab=b.ach||{};
+  if(Object.keys(aa).length||Object.keys(ab).length){
+    o.ach={};
+    Object.keys(ab).forEach(k=>{o.ach[k]=ab[k]});
+    Object.keys(aa).forEach(k=>{o.ach[k]=o.ach[k]?(Math.min(num(o.ach[k]),num(aa[k]))||o.ach[k]):aa[k]});
+  }
+  const da=a.daily,db=b.daily;
+  o.daily=(da&&db)?(String(db.date||'')>String(da.date||'')?db:da):(da||db||null);
+  if(o.daily)o.daily=Object.assign({},o.daily,{streak:Math.max(num(da&&da.streak),num(db&&db.streak))||num(o.daily.streak)});
+  return o;
+}
+async function pull(){
+  const a=acct();if(!a)return null;
+  try{
+    const api=await fbApi(),uid=api.uid;
+    if(!uid)return null;
+    const remote=(await api.get('users/'+uid))||{};
+    const merged=mergeStats(readStats(),remote.stats||{});
+    writeStats(merged);
+    await api.set('users/'+uid+'/stats',merged);
+    const nm2=a.name||remote.name||'';
+    if(!a.name&&remote.name){a.name=String(remote.name).slice(0,20);setAcct(a);setNm(a.name);try{MW.menu()}catch(e){}}
+    if(nm2)await api.set('users/'+uid+'/name',String(nm2).slice(0,20));
+    SYNC={ok:true,at:Date.now(),err:''};
+    return merged;
+  }catch(e){SYNC={ok:false,at:Date.now(),err:(e&&e.code)||'err'};return null}
+}
+let tmr=null,lastS=null;
+function save(s){
+  if(!acct())return;
+  lastS=s;clearTimeout(tmr);tmr=setTimeout(flush,1500);
+}
+async function flush(){
+  if(!lastS)return;
+  const s=lastS;lastS=null;
+  try{
+    const api=await fbApi();
+    if(!api.uid)return;
+    await api.set('users/'+api.uid+'/stats',s);
+    SYNC={ok:true,at:Date.now(),err:''};
+  }catch(e){SYNC={ok:false,at:Date.now(),err:(e&&e.code)||'err'}}
+}
+// A cached account that no longer has a live session is dropped instead of shown as signed in.
+async function verify(){
+  const a=acct();if(!a)return;
+  try{
+    const {auth}=await sdk();
+    if(auth.authStateReady)await auth.authStateReady();
+    const u=auth.currentUser;
+    if(!u||u.isAnonymous){delAcct();try{MW.menu()}catch(e){}return}
+    if(u.uid!==a.uid||(u.email&&u.email!==a.email)){
+      const na={uid:u.uid,email:u.email||a.email||'',name:String(u.displayName||a.name||'').slice(0,20),t:Date.now()};
+      setAcct(na);setNm(na.name);try{MW.menu()}catch(e){}
+    }
+    await pull();
+  }catch(e){}
+}
+try{window.addEventListener('pagehide',()=>{if(lastS)flush()})}catch(e){}
 // --- menu row ---
 function menuHTML(){
   const a=acct();
@@ -253,10 +331,10 @@ function wireMenu(){
 }
 function boot(){
   style();
-  try{
-    if(entered()&&window.MW&&MW.menu)return MW.menu();
-  }catch(e){}
-  entry();
+  let went=false;
+  try{if(entered()&&window.MW&&MW.menu){MW.menu();went=true}}catch(e){}
+  if(!went)entry();
+  if(acct())setTimeout(()=>{verify()},500);
 }
-window.MWAuth={boot,entry,form,menuHTML,wireMenu,signOut:out,acct,sdk,fbApi,errMsg};
+window.MWAuth={boot,entry,form,menuHTML,wireMenu,signOut:out,acct,sdk,fbApi,errMsg,verify,pull,save,mergeStats,stats:readStats,sync:()=>SYNC};
 })();
