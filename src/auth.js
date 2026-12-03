@@ -36,7 +36,21 @@ au_busy:"لحظة…",
 au_back:"رجوع",
 au_nameFirst:"اكتب اسمك في اللعبة الأول",
 au_statsAcc:"تقدمك محفوظ على حسابك وبيتزامن مع أي جهاز",
-au_statsGuest:"تقدمك محفوظ على الجهاز ده بس. سجل دخول عشان يفضل معاك على أي موبايل"
+au_statsGuest:"تقدمك محفوظ على الجهاز ده بس. سجل دخول عشان يفضل معاك على أي موبايل",
+au_profile:"الملف الشخصي",
+au_gender:"النوع",
+au_male:"ذكر",
+au_female:"أنثى",
+au_country:"البلد",
+au_noCountry:"بدون بلد",
+au_save:"حفظ",
+au_saved:"تم الحفظ",
+au_changePass:"تغيير كلمة السر",
+au_pickGender:"اختار النوع الأول",
+au_shortName:"الاسم لازم حرفين على الأقل",
+au_showNote:"الاسم والعلم وأيقونة النوع بيظهروا للاعبين التانيين في الغرف. الإيميل محدش بيشوفه.",
+au_guestProfNote:"بياناتك محفوظة على الجهاز ده بس. سجل دخول عشان تفضل معاك على أي موبايل.",
+au_mailSent:"بعتنالك إيميل فيه رابط تغيير كلمة السر. بص في الـ Spam كمان."
 });
 Object.assign(I.en,{
 au_welcome:"Start as a guest right away, or make an account that stays with you.",
@@ -71,7 +85,21 @@ au_busy:"One moment…",
 au_back:"Back",
 au_nameFirst:"Type your game name first",
 au_statsAcc:"Your progress is saved on your account and syncs to any device",
-au_statsGuest:"Your progress is saved on this device only. Sign in to keep it on any phone"
+au_statsGuest:"Your progress is saved on this device only. Sign in to keep it on any phone",
+au_profile:"Profile",
+au_gender:"Gender",
+au_male:"Male",
+au_female:"Female",
+au_country:"Country",
+au_noCountry:"No country",
+au_save:"Save",
+au_saved:"Saved",
+au_changePass:"Change password",
+au_pickGender:"Pick a gender first",
+au_shortName:"Name must be at least 2 characters",
+au_showNote:"Your name, flag and gender icon are shown to other players in rooms. Nobody sees your email.",
+au_guestProfNote:"This is saved on this device only. Sign in to keep it on any phone.",
+au_mailSent:"We sent you an email with a link to change your password. Check Spam too."
 });
 const ACK='mw_acct',ENT='mw_entered',NK='mw_name';
 const AU_CSS=`
@@ -87,6 +115,10 @@ const AU_CSS=`
 .au-em{font-size:12px;opacity:.7;direction:ltr;text-align:start;word-break:break-all}
 .au-row .au-mini{width:auto;margin:0;padding:8px 14px;font-size:13px}
 .au-tag{font-size:12px;opacity:.65;text-align:center;margin:4px 0 10px}
+.au-who-btn{background:none;border:0;padding:0;margin:0;text-align:start;color:inherit;width:auto;flex:1;box-shadow:none}
+.pf-sel{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--cardA);color:var(--fg);font:inherit;margin:4px 0 10px}
+.flg{width:16px;height:11px;object-fit:cover;border-radius:2px;vertical-align:-1px;margin:0 3px;box-shadow:0 0 0 1px #0003}
+.gi{font-weight:700;font-size:12px;opacity:.9;margin:0 4px}
 `;
 let SDK=null,LOADING=null;
 const app=()=>document.getElementById('app');
@@ -282,6 +314,13 @@ async function pull(){
     const nm2=a.name||remote.name||'';
     if(!a.name&&remote.name){a.name=String(remote.name).slice(0,20);setAcct(a);setNm(a.name);try{MW.menu()}catch(e){}}
     if(nm2)await api.set('users/'+uid+'/name',String(nm2).slice(0,20));
+    const rp=remote.profile||{},lp=prof();
+    const g=(rp.g==='m'||rp.g==='f')?rp.g:lp.g;
+    const c=(typeof rp.c==='string'&&rp.c)?rp.c:lp.c;
+    if(g||c){
+      if((rp.g!==g)||(rp.c!==c)){try{await api.set('users/'+uid+'/profile',{g:g||null,c:c||null})}catch(e2){}}
+      if(lp.g!==g||lp.c!==c)setProf({g:g,c:c});
+    }
     SYNC={ok:true,at:Date.now(),err:''};
     return merged;
   }catch(e){SYNC={ok:false,at:Date.now(),err:(e&&e.code)||'err'};return null}
@@ -317,17 +356,91 @@ async function verify(){
   }catch(e){}
 }
 try{window.addEventListener('pagehide',()=>{if(lastS)flush()})}catch(e){}
+// --- profile: name, gender, country ---
+const PK='mw_prof';
+function prof(){
+  try{const p=JSON.parse(localStorage.getItem(PK)||'{}')||{};
+    return {g:(p.g==='m'||p.g==='f')?p.g:'',c:(typeof p.c==='string'?p.c:'')};
+  }catch(e){return {g:'',c:''}}
+}
+function setProf(p){try{localStorage.setItem(PK,JSON.stringify({g:p.g||'',c:p.c||''}))}catch(e){}}
+function allFlags(){return (window.FLAGS||[]).concat(window.FLAGS2||[])}
+function flagUrl(c){if(!c)return'';const F=allFlags();for(let i=0;i<F.length;i++)if(F[i].c===c)return F[i].img||'';return''}
+function countries(){
+  const F=allFlags(),seen={},out=[];
+  for(const f of F){if(!f||!f.c||seen[f.c])continue;seen[f.c]=1;out.push({c:f.c,ar:f.ar||f.en||f.c})}
+  return out.sort((a,b)=>a.ar.localeCompare(b.ar,'ar'));
+}
+function profileScreen(msg){
+  style();
+  const p=prof();
+  const render=()=>{
+    const a=acct(),list=countries(),fu=flagUrl(p.c);
+    app().innerHTML=`<h1>${t('au_profile')}</h1><div class="card au">
+    <div>${t('au_name')}</div><input id="pfN" maxlength="20" autocomplete="nickname" value="${esc(nm())}">
+    <div>${t('au_gender')}</div><div class="row"><button id="pgM" class="${p.g==='m'?'on':'sec'}">♂ ${t('au_male')}</button><button id="pgF" class="${p.g==='f'?'on':'sec'}">♀ ${t('au_female')}</button></div>
+    <div style="margin-top:10px">${t('au_country')}</div>
+    <select id="pfC" class="pf-sel"><option value="">${t('au_noCountry')}</option>${list.map(x=>`<option value="${x.c}"${x.c===p.c?' selected':''}>${esc(x.ar)}</option>`).join('')}</select>
+    <div id="pfF" style="margin:-4px 0 8px;font-size:13px;min-height:16px">${fu?`<img class="flg" src="${fu}" alt="">`:''}</div>
+    <div class="au-msg" id="pfM">${esc(msg||'')}</div>
+    <button id="pfS">${t('au_save')}</button>
+    ${a?`<button class="sec" id="pfP">${t('au_changePass')}</button><button class="sec" id="pfO">${t('au_signout')}</button>`:''}</div>
+    <div class="au-note">${a?t('au_showNote'):t('au_guestProfNote')}</div>
+    <button class="sec" id="pfB">${t('au_back')}</button>`;
+    const pm=m=>{const el=document.getElementById('pfM');if(el)el.textContent=m};
+    document.getElementById('pgM').onclick=()=>{p.g='m';document.getElementById('pgM').className='on';document.getElementById('pgF').className='sec'};
+    document.getElementById('pgF').onclick=()=>{p.g='f';document.getElementById('pgF').className='on';document.getElementById('pgM').className='sec'};
+    document.getElementById('pfC').onchange=e=>{p.c=e.target.value||'';const el=document.getElementById('pfF');const u=flagUrl(p.c);if(el)el.innerHTML=u?`<img class="flg" src="${u}" alt="">`:''};
+    document.getElementById('pfB').onclick=()=>MW.menu();
+    const o=document.getElementById('pfO');
+    if(o)o.onclick=()=>{if(confirm(t('au_logoutSure')))out()};
+    const cp=document.getElementById('pfP');
+    if(cp)cp.onclick=async()=>{
+      const a2=acct();if(!a2)return;pm(t('au_busy'));
+      try{const {U,auth}=await sdk();await U.sendPasswordResetEmail(auth,a2.email);pm(t('au_mailSent'))}
+      catch(e){pm(errMsg(e))}
+    };
+    document.getElementById('pfS').onclick=async()=>{
+      const n=(document.getElementById('pfN').value||'').trim().slice(0,20);
+      if(n.length<2)return pm(t('au_shortName'));
+      if(!p.g)return pm(t('au_pickGender'));
+      const c=(document.getElementById('pfC').value||'');
+      setNm(n);setProf({g:p.g,c:c});
+      const a2=acct();
+      if(!a2){pm(t('au_saved')+' · '+t('au_guestProfNote'));setTimeout(()=>MW.menu(),900);return}
+      pm(t('au_busy'));
+      let okP=true;
+      try{
+        const api=await fbApi();
+        if(api.uid){
+          await api.set('users/'+api.uid+'/name',n);
+          try{await api.set('users/'+api.uid+'/profile',{g:p.g,c:c||null})}catch(e2){okP=false}
+        }
+        pm(okP?t('au_saved'):t('au_saved')+' · '+t('au_err'));setTimeout(()=>MW.menu(),900);
+      }catch(e){pm(t('au_saved')+' · '+t('au_err'));setTimeout(()=>MW.menu(),1200)}
+    };
+  };
+  if(allFlags().length)return render();
+  let n=0;const iv=setInterval(()=>{n++;if(allFlags().length||n>25){clearInterval(iv);render()}},120);
+}
 // --- menu row ---
+function badgeHTML(q){
+  if(!q)return '';
+  const c=flagUrl(q.c),g=q.g==='f'?'♀':q.g==='m'?'♂':'';
+  return (c?`<img class="flg" src="${c}" alt="">`:'')+(g?`<span class="gi">${g}</span>`:'');
+}
 function menuHTML(){
-  const a=acct();
-  if(a)return `<div class="card au-row"><div><div class="au-who">👤 ${esc(a.name||a.email)}</div><div class="au-em">${esc(a.email)}</div></div><button class="sec au-mini" id="auOut">${t('au_signout')}</button></div>`;
-  return `<button class="sec" id="auIn">${t('au_signin')}</button>`;
+  const a=acct(),p=prof();
+  if(a)return `<div class="card au-row"><button class="au-who-btn" id="auPr"><div class="au-who">👤 ${badgeHTML(p)}${esc(a.name||a.email)}</div><div class="au-em">${esc(a.email)}</div></button><button class="sec au-mini" id="auOut">${t('au_signout')}</button></div>`;
+  return `<div class="row"><button class="sec" id="auPr">👤 ${t('au_profile')}</button><button class="sec" id="auIn">${t('au_signin')}</button></div>`;
 }
 function wireMenu(){
   const o=document.getElementById('auOut');
   if(o)o.onclick=()=>{if(confirm(t('au_logoutSure')))out()};
   const i=document.getElementById('auIn');
   if(i)i.onclick=()=>form('in');
+  const pr=document.getElementById('auPr');
+  if(pr)pr.onclick=()=>profileScreen();
 }
 function boot(){
   style();
@@ -336,5 +449,5 @@ function boot(){
   if(!went)entry();
   if(acct())setTimeout(()=>{verify()},500);
 }
-window.MWAuth={boot,entry,form,menuHTML,wireMenu,signOut:out,acct,sdk,fbApi,errMsg,verify,pull,save,mergeStats,stats:readStats,sync:()=>SYNC};
+window.MWAuth={boot,entry,form,menuHTML,wireMenu,signOut:out,acct,sdk,fbApi,errMsg,verify,pull,save,mergeStats,stats:readStats,sync:()=>SYNC,prof,setProf,profile:profileScreen,badge:badgeHTML,flagUrl,name:nm};
 })();
