@@ -11,7 +11,7 @@
 [![Android APK](https://img.shields.io/badge/Android-APK-3ddc84?style=for-the-badge&logo=android&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
 [![Windows EXE](https://img.shields.io/badge/Windows-EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
 
-![Version](https://img.shields.io/badge/version-0.9.21-e0b04a?labelColor=1b2a49)
+![Version](https://img.shields.io/badge/version-1.0-e0b04a?labelColor=1b2a49)
 ![Languages](https://img.shields.io/badge/UI-العربية_%7C_English-2980b9?labelColor=1b2a49)
 ![Online](https://img.shields.io/badge/online-1--4_players-2e8b57?labelColor=1b2a49)
 ![PWA](https://img.shields.io/badge/PWA-installable-8e6bbf?labelColor=1b2a49)
@@ -28,20 +28,15 @@
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/menu.jpg" width="100%"><br><sub>Menu | القائمة</sub></td>
-    <td align="center"><img src="docs/screenshots/profile.jpg" width="100%"><br><sub>Profile and avatars | الملف الشخصي والصور الرمزية</sub></td>
-    <td align="center"><img src="docs/screenshots/question.jpg" width="100%"><br><sub>Question | سؤال</sub></td>
     <td align="center"><img src="docs/screenshots/claim.jpg" width="100%"><br><sub>Claim regions | الاستيلاء</sub></td>
-  </tr>
-  <tr>
+    <td align="center"><img src="docs/screenshots/question.jpg" width="100%"><br><sub>Question | سؤال</sub></td>
     <td align="center"><img src="docs/screenshots/lifelines.jpg" width="100%"><br><sub>Lifelines | كروت المساعدة</sub></td>
-    <td align="center"><img src="docs/screenshots/war.jpg" width="100%"><br><sub>War phase and leave button | الحرب وزرار الخروج</sub></td>
-    <td align="center"><img src="docs/screenshots/final.jpg" width="100%"><br><sub>Winner | الفائز</sub></td>
-    <td align="center"><img src="docs/screenshots/quick.jpg" width="100%"><br><sub>Quick match | لعب سريع</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/card.jpg" width="100%"><br><sub>Player card and friends | كارت اللاعب والأصدقاء</sub></td>
-    <td align="center"><img src="docs/screenshots/online.jpg" width="100%"><br><sub>Online and friends list | الأونلاين وقائمة الأصدقاء</sub></td>
+    <td align="center"><img src="docs/screenshots/war.jpg" width="100%"><br><sub>War phase | الحرب</sub></td>
     <td align="center"><img src="docs/screenshots/english.jpg" width="100%"><br><sub>English UI | واجهة إنجليزية</sub></td>
+    <td align="center"><img src="docs/screenshots/final.jpg" width="100%"><br><sub>Winner | الفائز</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.jpg" width="100%"><br><sub>Settings | الإعدادات</sub></td>
   </tr>
 </table>
 
@@ -60,7 +55,7 @@
 <details open>
 <summary><b>What is it?</b></summary>
 
-A general-knowledge strategy game, in the spirit of "Saif Al-Ma3rifa". Answer questions to claim regions on a world map, then attack your rivals and hold your land. Built for phones first, and it also runs on PC. Everything is free: no ads, no cards, and you can play without an account. Signing in is optional and keeps your stats and your avatar on any device.
+A general-knowledge strategy game, in the spirit of "Saif Al-Ma3rifa". Answer questions to claim regions on a world map, then attack your rivals and hold your land. Built for phones first, and it also runs on PC. Everything is free: no ads, no accounts, no cards.
 
 </details>
 
@@ -70,16 +65,12 @@ A general-knowledge strategy game, in the spirit of "Saif Al-Ma3rifa". Answer qu
 - 🗺️ **24 regions** on 7 continents, drawn on a zoomable world map.
 - 🤖 **Play vs the computer**: 1 to 3 opponents, easy / medium / hard. Opponents get new names each game (Falcon, Golden Lion, Sly Fox...).
 - 🌐 **Play online with people**: 1 to 4 humans per room, each on their own phone, with optional computer players, a 30-second lobby and a chat. Powered by Firebase (free plan). The room language is the host's language.
-- ⚡ **Quick match**: one tap and no code. It fills a room with the players who are online right now, 2 to 4 of them, and starts on its own.
-- 👥 **Player cards and friends**: tap any player in the room or in the score bar to see their avatar, name, country and their real stats, then add them as a friend. Your friends list sits on the online screen.
-- 🚪 **Leave a match any time**: offline the match stops. Online your seat stays in the game and a computer player takes it over, so the others carry on, the host included. When the last real player leaves, the room closes.
 - 🃏 **5 lifeline cards** (vs the computer and online): **Knight's Leap** swaps the question, **Twin Swords** strikes out two wrong answers, **Oracle's Light** plays the right answer for you, **Time Stop** adds 10 seconds to the question, and **Another Path** gives you a new question from the same category. One of each per match. Online, every player gets one of each, and players on older versions simply play without the cards.
 - ⏱️ **15-second timer** on every question.
-- 🚩 **Flags category** with 194 country flags (offline; online matches use the original 68), plus 8 question categories with 403 questions per language. Questions come in a random order, and the game remembers what you saw so you do not get repeats until the whole pool is used.
+- 🚩 **Flags category** with 194 country flags (offline; online matches use the original 68), plus 8 question categories with 360 questions per language. Questions come in a random order, and the game remembers what you saw so you do not get repeats until the whole pool is used.
 - 🎚️ **Question difficulty**: every question is tagged easy, medium or hard. The level you pick sets the difficulty of the questions you get, and how strong the computer players are.
 - 📅 **Daily challenge**: 10 questions, the same for everyone playing in that language on that day, with your result and a day streak. Share your score with one tap.
 - 📊 **Your stats** (saved on your device): matches played, wins, correct-answer rate, best day streak, and a bar per category.
-- 👤 **Your own avatar**: pick one of 30 illustrated faces (24 people, plus a few animals and plants). It shows next to your name during the match, in the online room list and on the winner screen, and every computer player keeps a fixed face of its own.
 - 🔤 **Arabic or English** interface and questions (أ ب ج د or A B C D answer badges). Each category has its own color.
 - 🎨 **Visual effects**: animated map, capture rings and sparks, confetti for the winner.
 - 🔊 **Sound and music** made in the browser (no audio files): 14 effects and three music moods (calm, war, and a faster final-round track). Volume and effects are in the settings menu (the ⚙️ button), and the 🔊 button mutes everything with one tap from any screen.
@@ -87,6 +78,7 @@ A general-knowledge strategy game, in the spirit of "Saif Al-Ma3rifa". Answer qu
 - 🎨 **Three themes** (night, sand, green) and a **colour-blind friendly map palette**, both in the settings menu.
 - 💻 **Tablet and PC layout**: the map and the scores sit side by side on a wide screen, so a bigger screen gets more map.
 - 📲 **Installable (PWA)** and works offline vs the computer. A card tells you when a new version is ready.
+- 👤 **Optional account**: sign in to keep your stats, profile and friends list on every device. Resetting stats clears them from the account too.
 
 </details>
 
@@ -112,10 +104,9 @@ flowchart LR
 <summary><b>🌍 Online play</b></summary>
 
 1. Open the game and tap **Play online**.
-2. Fastest way: tap **⚡ Quick match**. It gathers 2 to 4 players who are online now and starts in about 12 seconds, with no code to share. Anyone online can land in a quick room.
-3. With friends: one player creates a room and sends the code with the share button. Friends join with the code.
-4. The host can add computer players. The lobby closes after 30 seconds.
-5. Each human plays on their own phone, and a chat is available in the room. Tap a player to see their card, and add them as a friend for next time.
+2. One player creates a room and shares the room code. Friends join with the code.
+3. The host can add computer players. The lobby closes after 30 seconds.
+4. Each human plays on their own phone, and a chat is available in the room.
 
 Lifeline cards work online too (each player gets one of each of the 5 cards). The host's difficulty level sets the questions for the whole room.
 
@@ -142,7 +133,7 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 <details open>
 <summary><b>إيه هي اللعبة؟</b></summary>
 
-لعبة استراتيجية معلومات عامة شبيهة بـ "سيف المعرفة": بتجاوب على الأسئلة عشان تستولي على مناطق من خريطة العالم، وبعدين تهاجم خصومك وتحافظ على أرضك. متصممة للموبايل الأول وبتشتغل على الكمبيوتر كمان. كل حاجة مجانية: من غير إعلانات ولا كروت، واللعب مش محتاج حساب. تسجيل الدخول اختياري وبيخلي إحصائياتك وصورتك محفوظة على أي جهاز.
+لعبة استراتيجية معلومات عامة شبيهة بـ "سيف المعرفة": بتجاوب على الأسئلة عشان تستولي على مناطق من خريطة العالم، وبعدين تهاجم خصومك وتحافظ على أرضك. متصممة للموبايل الأول وبتشتغل على الكمبيوتر كمان. كل حاجة مجانية: من غير إعلانات ولا حساب ولا كروت.
 
 </details>
 
@@ -152,16 +143,12 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 - 🗺️ **24 منطقة** على 7 قارات على خريطة عالم تقدر تكبّرها.
 - 🤖 **العب ضد الكمبيوتر**: من 1 لـ 3 خصوم، سهل / متوسط / صعب. وأسماء الخصوم بتتغير كل مرة (الصقر، الأسد الذهبي، الثعلب الماكر...).
 - 🌐 **العب أونلاين مع ناس**: من 1 لـ 4 لاعبين في الغرفة، كل واحد على موبايله، ومعاهم كمبيوتر لو حبيت، ولوبي 30 ثانية وشات. شغال على Firebase (الخطة المجانية). لغة الغرفة هي لغة صاحب الغرفة.
-- ⚡ **لعب سريع**: بضغطة ومن غير كود. بيجمع اللاعبين الموجودين أونلاين دلوقتي، من 2 لـ 4، ويبدأ لوحده.
-- 👥 **كارت اللاعب والأصدقاء**: دوس على أي لاعب في الغرفة أو في شريط النتايج تشوف صورته واسمه وبلده وإحصائياته الحقيقية، وتضيفه صديق. وقائمة أصدقائك موجودة في شاشة الأونلاين.
-- 🚪 **تقدر تسيب المباراة في أي وقت**: أوفلاين المباراة بتقف. أونلاين مكانك بيفضل في اللعب ولاعب كمبيوتر بيكمّل بدالك، فالباقي بيكمّلوا عادي حتى لو صاحب الغرفة هو اللي خرج. ولما آخر لاعب حقيقي يخرج، الغرفة بتتقفل.
 - 🃏 **5 كروت مساعدة** (ضد الكمبيوتر وأونلاين): **قفزة الفارس** بتغيّر السؤال، **السيفان** بيشطبوا إجابتين غلط، **نور الحكيم** بيجاوب الإجابة الصح عنك، **توقف الزمن** بيزود 10 ثواني للسؤال، و**درب آخر** بيديك سؤال جديد من نفس القسم. كارت من كل نوع في المباراة. أونلاين كل لاعب معاه كارت من كل نوع، واللي على نسخة أقدم بيلعب من غير الكروت.
 - ⏱️ **عداد 15 ثانية** لكل سؤال.
-- 🚩 **قسم أعلام الدول** (194 علم أوفلاين، وأونلاين الـ 68 الأصليين) وفوقه 8 أقسام أسئلة (403 سؤال لكل لغة). الأسئلة بترتيب عشوائي واللعبة بتفتكر اللي ظهر لك فمفيش تكرار لحد ما الأسئلة كلها تخلص.
+- 🚩 **قسم أعلام الدول** (194 علم أوفلاين، وأونلاين الـ 68 الأصليين) وفوقه 8 أقسام أسئلة (360 سؤال لكل لغة). الأسئلة بترتيب عشوائي واللعبة بتفتكر اللي ظهر لك فمفيش تكرار لحد ما الأسئلة كلها تخلص.
 - 🎚️ **مستويات صعوبة للأسئلة**: كل سؤال متصنف سهل أو متوسط أو صعب. المستوى اللي تختاره بيحدد صعوبة الأسئلة اللي بتجاوب عليها وقوة لاعيبة الكمبيوتر.
 - 📅 **تحدي اليوم**: 10 أسئلة، نفس الأسئلة لكل اللي بيلعبوا بنفس اللغة في نفس اليوم، مع نتيجتك وعدد الأيام المتتالية. وتقدر تشارك نتيجتك بضغطة.
 - 📊 **إحصائياتك** (محفوظة على جهازك): عدد المباريات، الانتصارات، نسبة الإجابات الصح، أطول سلسلة أيام، وشريط لكل قسم.
-- 👤 **صورتك الرمزية**: اختار واحدة من 30 صورة مرسومة (24 وش بشري، وشوية حيوانات ونباتات). بتظهر جنب اسمك في المباراة وقائمة الغرف وشاشة الفوز، وكل لاعب كمبيوتر ليه وش ثابت.
 - 🔤 واجهة وأسئلة **عربي أو إنجليزي** (حروف أ ب ج د أو A B C D). وكل قسم له لونه.
 - 🎨 **مؤثرات بصرية**: خريطة متحركة وحلقات استيلاء وشرارات وقصاصات احتفال للفائز.
 - 🔊 **صوت وموسيقى** متصنعين جوه المتصفح (من غير ملفات صوت): 14 مؤثر وتلات ألحان (هادي، حرب، ولحن أسرع في الجولة الأخيرة). التحكم في الصوت والمؤثرات من قائمة الإعدادات (زرار ⚙️)، وزرار 🔊 بيسكّت كل حاجة بضغطة من أي شاشة.
@@ -187,10 +174,9 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 <summary><b>🌍 اللعب أونلاين</b></summary>
 
 1. افتح اللعبة واضغط **اللعب أونلاين**.
-2. أسرع طريقة: اضغط **⚡ لعب سريع**. بيجمع من 2 لـ 4 لاعبين موجودين أونلاين دلوقتي ويبدأ خلال حوالي 12 ثانية، من غير كود. وأي حد أونلاين ممكن يدخل الغرفة السريعة.
-3. مع أصحابك: لاعب واحد بيعمل غرفة وبيبعت الكود بزرار المشاركة. أصحابه بيدخلوا بالكود.
-4. صاحب الغرفة يقدر يضيف لاعبين كمبيوتر. واللوبي بيقفل بعد 30 ثانية.
-5. كل لاعب بيلعب على موبايله، وفيه شات في الغرفة. دوس على أي لاعب تشوف كارته وتضيفه صديق للمرة الجاية.
+2. لاعب واحد بيعمل غرفة وبيبعت كود الغرفة. أصحابه بيدخلوا بالكود.
+3. صاحب الغرفة يقدر يضيف لاعبين كمبيوتر. واللوبي بيقفل بعد 30 ثانية.
+4. كل لاعب بيلعب على موبايله، وفيه شات في الغرفة.
 
 كروت المساعدة شغالة أونلاين كمان (لكل لاعب الكروت الخمسة، كارت من كل نوع). ومستوى الصعوبة اللي بيختاره صاحب الغرفة هو اللي بيحدد أسئلة الغرفة كلها.
 
@@ -214,8 +200,8 @@ The installer files are rebuilt less often than the web version. For the latest 
 
 ## ⚠️ Notes
 
-- The questions were written with an AI assistant. In v0.7 and v0.8 every answer was checked against a Wikipedia page (one source per fact). In v0.9.18 the 52 reworded and 40 new questions were checked again against named sources, and anything time-sensitive or disputed (records, rankings, populations) was either removed or written with its date attached, for example "the most Africa Cup of Nations titles up to 2026". The Arabic wording was not reviewed by a native reader yet. If you spot a mistake, please open an issue.
-- The easy/medium/hard tag on a question is a judgement call about how widely known the fact is, not a measured statistic. Of the 403 questions: 155 easy, 183 medium and 65 hard.
+- The questions were written with an AI assistant. In v0.7 and v0.8 every answer was checked against a Wikipedia page (one source per fact), and anything time-sensitive or disputed (records, rankings, populations) was removed. The Arabic wording was not reviewed by a native reader yet. If you spot a mistake, please open an issue.
+- The easy/medium/hard tag on a question is a judgement call about how widely known the fact is, not a measured statistic. Of the 360 questions: about 140 easy, 163 medium and 62 hard.
 - Flags are shown as images, so they look the same on Windows, Android and iPhone.
 
 <div align="center">
@@ -223,3 +209,12 @@ The installer files are rebuilt less often than the web version. For the latest 
 Made with ❤️ by [@m220-usama](https://github.com/m220-usama)
 
 </div>
+
+## 🔒 Privacy and contact
+
+- No ads, no tracking, no payments. Everything is free.
+- If you sign in, the game stores on your account only: your name, email, optional country, gender and avatar, your stats and your friends list. Sign-in uses Firebase Authentication.
+- Database rules: you can read and change only your own account data. Online rooms are readable by signed-in players only, and chat is written under your own id.
+- Without an account, your progress stays on your device.
+- To delete your account data, or for any question, open an issue: https://github.com/m220-usama/mind-wars/issues
+
