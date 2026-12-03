@@ -42,6 +42,7 @@ au_gender:"النوع",
 au_male:"ذكر",
 au_female:"أنثى",
 au_country:"البلد",
+au_avatar:"الصورة الرمزية",
 au_noCountry:"بدون بلد",
 au_save:"حفظ",
 au_saved:"تم الحفظ",
@@ -91,6 +92,7 @@ au_gender:"Gender",
 au_male:"Male",
 au_female:"Female",
 au_country:"Country",
+au_avatar:"Avatar",
 au_noCountry:"No country",
 au_save:"Save",
 au_saved:"Saved",
@@ -117,6 +119,12 @@ const AU_CSS=`
 .au-tag{font-size:12px;opacity:.65;text-align:center;margin:4px 0 10px}
 .au-who-btn{background:none;border:0;padding:0;margin:0;text-align:start;color:inherit;width:auto;flex:1;box-shadow:none}
 .pf-sel{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--cardA);color:var(--fg);font:inherit;margin:4px 0 10px}
+.avw{display:inline-flex;vertical-align:-4px;margin:0 4px;border-radius:50%;box-shadow:0 0 0 1px #0003;overflow:hidden;background:#0001}
+.av{display:block}
+.avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 12px}
+.avgrid button{background:none;border:2px solid transparent;border-radius:50%;padding:0;margin:0;box-shadow:none;width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.avgrid button.on{border-color:var(--accL);background:#ffffff14}
+.avgrid .av{width:100%;height:auto}
 .flg{width:16px;height:11px;object-fit:cover;border-radius:2px;vertical-align:-1px;margin:0 3px;box-shadow:0 0 0 1px #0003}
 .gi{font-weight:700;font-size:12px;opacity:.9;margin:0 4px}
 `;
@@ -317,9 +325,10 @@ async function pull(){
     const rp=remote.profile||{},lp=prof();
     const g=(rp.g==='m'||rp.g==='f')?rp.g:lp.g;
     const c=(typeof rp.c==='string'&&rp.c)?rp.c:lp.c;
-    if(g||c){
+    const ra=remote.avatar|0,av=(ra>=1&&ra<=AVN)?ra:(lp.a|0);
+    if(g||c||av){
       if((rp.g!==g)||(rp.c!==c)){try{await api.set('users/'+uid+'/profile',{g:g||null,c:c||null})}catch(e2){}}
-      if(lp.g!==g||lp.c!==c){setProf({g:g,c:c});try{if(document.getElementById('go'))MW.menu()}catch(e){}}
+      if(lp.g!==g||lp.c!==c||(lp.a|0)!==av){setProf({g:g,c:c,a:av});try{if(document.getElementById('go'))MW.menu()}catch(e){}}
     }
     SYNC={ok:true,at:Date.now(),err:''};
     return merged;
@@ -356,14 +365,82 @@ async function verify(){
   }catch(e){}
 }
 try{window.addEventListener('pagehide',()=>{if(lastS)flush()})}catch(e){}
+// --- avatars: 24 drawn faces (no external images) ---
+const AV=[
+ {bg:'#2f6f8f',sk:'#f0c6a0',sh:'#1f3b52',h:'#22181a',hs:'short'},
+ {bg:'#b5473c',sk:'#e6b488',sh:'#5c1f1c',h:'#3a2318',hs:'curly',gl:'round'},
+ {bg:'#2e7d5b',sk:'#d8a071',sh:'#17402f',h:'#141013',hs:'buzz',bd:'full'},
+ {bg:'#6b4c9a',sk:'#f3d1ae',sh:'#3a2760',h:'#7b3f22',hs:'long'},
+ {bg:'#c2703a',sk:'#c98f63',sh:'#6d3a18',h:'#1d1517',hs:'bun'},
+ {bg:'#3a6ea5',sk:'#eec39a',sh:'#1e3d5c',h:'#4a2c1a',hs:'wavy',gl:'square'},
+ {bg:'#8a3f6b',sk:'#e8bc94',sh:'#4d1f3a',hd:'hijab',hdc:'#2f8f8a'},
+ {bg:'#4f7a3a',sk:'#d6a074',sh:'#2a4520',h:'#33231a',hs:'short',bd:'stache'},
+ {bg:'#9c3b3b',sk:'#f2c9a3',sh:'#551f1f',hs:'bald',bd:'goatee'},
+ {bg:'#2b5f66',sk:'#e1b083',sh:'#153a3e',h:'#17110f',hs:'curly',gl:'round'},
+ {bg:'#a8763e',sk:'#f6d6b6',sh:'#5c3c1a',h:'#1a1214',hs:'long'},
+ {bg:'#455a8f',sk:'#c58a5c',sh:'#232f52',h:'#120e10',hs:'short',bd:'full'},
+ {bg:'#7a4a2f',sk:'#efc79f',sh:'#42240f',hd:'hijab',hdc:'#7d3f6b'},
+ {bg:'#356b52',sk:'#dba779',sh:'#1a3a2b',h:'#2a1c14',hs:'buzz',gl:'square'},
+ {bg:'#8c5a2b',sk:'#f3cfa9',sh:'#4b2d10',h:'#100c0d',hs:'bun'},
+ {bg:'#5a3f7a',sk:'#e5b88d',sh:'#2f2047',h:'#191213',hs:'wavy',bd:'stache'},
+ {bg:'#2f7f7a',sk:'#f1cea7',sh:'#164442',h:'#6b3a1f',hs:'short'},
+ {bg:'#b04a4a',sk:'#ce9468',sh:'#5e2323',h:'#3b2418',hs:'curly',bd:'goatee'},
+ {bg:'#3d6b8c',sk:'#f5d6b5',sh:'#1d3c50',h:'#c99b4a',hs:'long'},
+ {bg:'#6d7a33',sk:'#e2b489',sh:'#39400f',hd:'cap',hdc:'#243a5e',h:'#2a1c14',hs:'short'},
+ {bg:'#8a4f7a',sk:'#f0c69f',sh:'#4a2140',hd:'hijab',hdc:'#c0607f'},
+ {bg:'#4a6b3d',sk:'#d7a175',sh:'#25361d',h:'#1b1416',hs:'buzz',gl:'round'},
+ {bg:'#7f3f3f',sk:'#f2cba5',sh:'#451e1e',h:'#d9d9d9',hs:'short',bd:'full'},
+ {bg:'#37527a',sk:'#e6ba8f',sh:'#1c2b45',h:'#8a4a24',hs:'bun',gl:'square'}
+];
+const AVN=AV.length,BOTAV=[9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24];
+function avSVG(id,size){
+  const A=AV[(((id|0)-1)%AVN+AVN)%AVN]||AV[0],Z=size||18,h=A.h||'#241a16',hd=A.hd||'',hdc=A.hdc||'#333';
+  let o='<svg class="av" viewBox="0 0 64 64" width="'+Z+'" height="'+Z+'" aria-hidden="true"><defs><clipPath id="avc"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#avc)">';
+  o+='<circle cx="32" cy="32" r="32" fill="'+A.bg+'"/>';
+  if(hd==='hijab')o+='<path d="M32 6c-11.8 0-18 8.6-18 20 0 8.8 2 15.8 3.6 22.8h28.8C48 41.8 50 34.8 50 26 50 14.6 43.8 6 32 6z" fill="'+hdc+'"/>';
+  if(A.hs==='long')o+='<path d="M17.4 26c-1.8 7.6-1.8 15-.8 21.4h7c-1.6-7.4-1.8-14.4-.6-21.4z" fill="'+h+'"/><path d="M46.6 26c1.8 7.6 1.8 15 .8 21.4h-7c1.6-7.4 1.8-14.4.6-21.4z" fill="'+h+'"/>';
+  o+='<rect x="27.4" y="36.5" width="9.2" height="12" rx="3.6" fill="'+A.sk+'"/>';
+  o+='<path d="M6 64c0-11.6 11.6-17 26-17s26 5.4 26 17z" fill="'+A.sh+'"/>';
+  if(hd!=='hijab')o+='<circle cx="19.6" cy="29.4" r="2.8" fill="'+A.sk+'"/><circle cx="44.4" cy="29.4" r="2.8" fill="'+A.sk+'"/>';
+  o+='<ellipse cx="32" cy="28.4" rx="12.6" ry="14.2" fill="'+A.sk+'"/>';
+  if(A.hs==='short')o+='<path d="M19.2 27.6c0-10.4 5.2-16 12.8-16s12.8 5.6 12.8 16c-1.4-5-4.6-7.6-8.6-7.6-2 0-3.2.5-4.2 1.3-1-.8-2.2-1.3-4.2-1.3-4 0-7.2 2.6-8.6 7.6z" fill="'+h+'"/>';
+  if(A.hs==='buzz')o+='<path d="M20.4 26.6c1-8.6 5.6-12.6 11.6-12.6s10.6 4 11.6 12.6c-2.6-2.8-6.6-4-11.6-4s-9 1.2-11.6 4z" fill="'+h+'"/>';
+  if(A.hs==='curly')o+='<path d="M19.6 26c0-8.6 5.4-13 12.4-13s12.4 4.4 12.4 13z" fill="'+h+'"/><g fill="'+h+'"><circle cx="23.6" cy="19.6" r="5"/><circle cx="32" cy="15.4" r="5.8"/><circle cx="40.4" cy="19.6" r="5"/><circle cx="20.4" cy="26.4" r="3.8"/><circle cx="43.6" cy="26.4" r="3.8"/></g>';
+  if(A.hs==='wavy')o+='<path d="M18.8 27.8c-.4-10.4 5-15.8 13.2-15.8s13.6 5.4 13.2 15.8c-2.2-4.6-3.4-6.2-5.2-6.2-1.6 2.6-3.6 3.6-5.6 3.6-1.6-2.2-2.4-2.8-4-2.8s-2.4.6-4 2.8c-2 0-4-1-5.6-3.6-1.8 0-3 1.6-5.2 6.2z" fill="'+h+'"/>';
+  if(A.hs==='long')o+='<path d="M19.2 27.6c0-10 5.2-15.6 12.8-15.6s12.8 5.6 12.8 15.6c-1.4-4.8-4.6-7.2-8.6-7.2-2 0-3.2.5-4.2 1.3-1-.8-2.2-1.3-4.2-1.3-4 0-7.2 2.4-8.6 7.2z" fill="'+h+'"/>';
+  if(A.hs==='bun')o+='<circle cx="32" cy="9.4" r="4.8" fill="'+h+'"/><path d="M19.6 27.4c0-10.2 5.2-15.8 12.4-15.8s12.4 5.6 12.4 15.8c-1.4-4.8-4.4-7.4-8.4-7.4-2 0-3.2.5-4 1.3-.8-.8-2-1.3-4-1.3-4 0-7 2.6-8.4 7.4z" fill="'+h+'"/>';
+  if(A.hs==='bald')o+='<ellipse cx="26.4" cy="20.4" rx="3.6" ry="2.2" fill="#ffffff38" transform="rotate(-22 26.4 20.4)"/>';
+  if(hd==='hijab')o+='<path d="M19.2 26.4c1.6-8.6 6.2-12.8 12.8-12.8s11.2 4.2 12.8 12.8c-3.6-3.8-7.6-5.2-12.8-5.2s-9.2 1.4-12.8 5.2z" fill="'+hdc+'"/>';
+  if(hd==='cap')o+='<path d="M18.6 24.6c0-8.6 5.6-13 13.4-13s13.4 4.4 13.4 13z" fill="'+hdc+'"/><rect x="14" y="23.6" width="36" height="4" rx="2" fill="'+hdc+'"/><circle cx="32" cy="11.4" r="1.6" fill="'+hdc+'"/>';
+  o+='<path d="M23.6 23.6q3-1.7 5.8-.2M34.6 23.4q2.8-1.5 5.8.2" stroke="'+h+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+  o+='<ellipse cx="26.8" cy="28.4" rx="2.5" ry="2.7" fill="#fff"/><circle cx="26.9" cy="28.7" r="1.4" fill="#2b2b33"/><circle cx="27.5" cy="28" r=".5" fill="#fff"/>';
+  o+='<ellipse cx="37.2" cy="28.4" rx="2.5" ry="2.7" fill="#fff"/><circle cx="37.3" cy="28.7" r="1.4" fill="#2b2b33"/><circle cx="37.9" cy="28" r=".5" fill="#fff"/>';
+  o+='<path d="M32 29.8q1.7 3 .3 4.2" stroke="#00000030" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+  o+='<path d="M27.8 37.2q4.2 3.2 8.4 0" stroke="#8d4a45" stroke-width="1.9" fill="none" stroke-linecap="round"/>';
+  if(A.bd==='stache')o+='<path d="M27.6 34.6q4.4-1.8 8.8 0-2 2.2-4.4 1.6-2.4.6-4.4-1.6z" fill="'+h+'"/>';
+  if(A.bd==='goatee')o+='<path d="M28.8 36.6q3.2 2.8 6.4 0-.8 5.4-3.2 5.4t-3.2-5.4z" fill="'+h+'"/>';
+  if(A.bd==='full')o+='<path d="M19.8 28.6c0 12.8 5.8 18.4 12.2 18.4s12.2-5.6 12.2-18.4c-1.4 7.6-3.4 11.2-6.2 12.6-1.4.7-2.6-.8-6-.8s-4.6 1.5-6 .8c-2.8-1.4-4.8-5-6.2-12.6z" fill="'+h+'"/>';
+  if(A.gl==='round')o+='<g fill="#ffffff1f" stroke="#2a2f38" stroke-width="1.5"><circle cx="26.8" cy="28.4" r="4.4"/><circle cx="37.2" cy="28.4" r="4.4"/></g><path d="M31.2 28.2h1.6M22.4 28h-2.8M41.6 28h2.8" stroke="#2a2f38" stroke-width="1.5" fill="none"/>';
+  if(A.gl==='square')o+='<g fill="#ffffff1f" stroke="#2a2f38" stroke-width="1.5"><rect x="22.2" y="24.4" width="9.2" height="8" rx="2.2"/><rect x="32.6" y="24.4" width="9.2" height="8" rx="2.2"/></g><path d="M31.4 28.2h1.2M22.2 27.4h-2.6M41.8 27.4h2.6" stroke="#2a2f38" stroke-width="1.5" fill="none"/>';
+  return o+'</g></svg>';
+}
+function avPick(q){const a=(q&&q.a)|0;return (a>=1&&a<=AVN)?a:(q&&q.g==='f'?5:(q&&q.g==='m'?1:7))}
+function avatarHTML(q,size){if(!q)return '';return '<span class="avw">'+avSVG(avPick(q),size||18)+'</span>'}
+function botSet(n,avoid){const out=[],used={};if(avoid)used[avoid]=1;
+  for(let i=0;i<n;i++){let k=BOTAV[0];
+    for(let j=0;j<BOTAV.length;j++){const c2=BOTAV[(i+j)%BOTAV.length];if(!used[c2]){k=c2;break}}
+    used[k]=1;out.push(k)}
+  return out;
+}
+
 // --- profile: name, gender, country ---
 const PK='mw_prof';
 function prof(){
-  try{const p=JSON.parse(localStorage.getItem(PK)||'{}')||{};
-    return {g:(p.g==='m'||p.g==='f')?p.g:'',c:(typeof p.c==='string'?p.c:'')};
-  }catch(e){return {g:'',c:''}}
+  try{const p=JSON.parse(localStorage.getItem(PK)||'{}')||{},av=p.a|0;
+    return {g:(p.g==='m'||p.g==='f')?p.g:'',c:(typeof p.c==='string'?p.c:''),a:(av>=1&&av<=AVN)?av:0};
+  }catch(e){return {g:'',c:'',a:0}}
 }
-function setProf(p){try{localStorage.setItem(PK,JSON.stringify({g:p.g||'',c:p.c||''}))}catch(e){}}
+function setProf(p){try{localStorage.setItem(PK,JSON.stringify({g:p.g||'',c:p.c||'',a:p.a|0}))}catch(e){}}
 function allFlags(){return (window.FLAGS||[]).concat(window.FLAGS2||[])}
 function flagUrl(c){if(!c)return'';const F=allFlags();for(let i=0;i<F.length;i++)if(F[i].c===c)return F[i].img||'';return''}
 function countries(){
@@ -383,6 +460,8 @@ function profileScreen(msg){
     <div style="margin-top:10px">${t('au_country')}</div>
     <select id="pfC" class="pf-sel"><option value="">${t('au_noCountry')}</option>${list.map(x=>`<option value="${x.c}"${x.c===p.c?' selected':''}>${esc(x.n)}</option>`).join('')}</select>
     <div id="pfF" style="margin:-4px 0 8px;font-size:13px;min-height:16px">${fu?`<img class="flg" src="${fu}" alt="">`:''}</div>
+    <div>${t('au_avatar')}</div>
+    <div class="avgrid" id="pfA">${Array.from({length:AVN},(_,i)=>`<button data-a="${i+1}" class="${(p.a|0)===i+1?'on':''}">${avSVG(i+1,40)}</button>`).join('')}</div>
     <div class="au-msg" id="pfM">${esc(msg||'')}</div>
     <button id="pfS">${t('au_save')}</button></div>
     <div class="au-note">${a?t('au_showNote'):t('au_guestProfNote')}</div>
@@ -396,6 +475,7 @@ function profileScreen(msg){
     document.getElementById('pgM').onclick=()=>{p.g='m';document.getElementById('pgM').className='on';document.getElementById('pgF').className='sec'};
     document.getElementById('pgF').onclick=()=>{p.g='f';document.getElementById('pgF').className='on';document.getElementById('pgM').className='sec'};
     document.getElementById('pfC').onchange=e=>{p.c=e.target.value||'';const el=document.getElementById('pfF');const u=flagUrl(p.c);if(el)el.innerHTML=u?`<img class="flg" src="${u}" alt="">`:''};
+    document.getElementById('pfA').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;p.a=+b.dataset.a;document.querySelectorAll('#pfA button').forEach(x=>x.className=(x===b?'on':''))};
     document.getElementById('pfB').onclick=()=>MW.menu();
     document.getElementById('pfR').onclick=()=>{if(confirm(t('m8_sure'))){try{localStorage.removeItem('mw_stats')}catch(e){}profileScreen(t('au_saved'))}};
     const o=document.getElementById('pfO');
@@ -411,7 +491,7 @@ function profileScreen(msg){
       if(n.length<2)return pm(t('au_shortName'));
       if(!p.g)return pm(t('au_pickGender'));
       const c=(document.getElementById('pfC').value||'');
-      setNm(n);setProf({g:p.g,c:c});
+      setNm(n);setProf({g:p.g,c:c,a:p.a|0});
       const a2=acct();
       if(!a2){pm(t('au_saved')+' · '+t('au_guestProfNote'));setTimeout(()=>MW.menu(),900);return}
       pm(t('au_busy'));
@@ -421,6 +501,7 @@ function profileScreen(msg){
         if(api.uid){
           await api.set('users/'+api.uid+'/name',n);
           try{await api.set('users/'+api.uid+'/profile',{g:p.g,c:c||null})}catch(e2){okP=false}
+          try{await api.set('users/'+api.uid+'/avatar',p.a||null)}catch(e3){}
         }
         pm(okP?t('au_saved'):t('au_saved')+' · '+t('au_err'));setTimeout(()=>MW.menu(),900);
       }catch(e){pm(t('au_saved')+' · '+t('au_err'));setTimeout(()=>MW.menu(),1200)}
@@ -432,8 +513,8 @@ function profileScreen(msg){
 // --- menu row ---
 function badgeHTML(q){
   if(!q)return '';
-  const c=flagUrl(q.c),g=q.g==='f'?'♀':q.g==='m'?'♂':'';
-  return (c?`<img class="flg" src="${c}" alt="">`:'')+(g?`<span class="gi">${g}</span>`:'');
+  const c=flagUrl(q.c);
+  return avatarHTML(q)+(c?`<img class="flg" src="${c}" alt="">`:'');
 }
 function menuHTML(){
   const a=acct(),p=prof();
@@ -455,5 +536,5 @@ function boot(){
   if(!went)entry();
   if(acct())setTimeout(()=>{verify()},500);
 }
-window.MWAuth={boot,entry,form,menuHTML,wireMenu,signOut:out,acct,sdk,fbApi,errMsg,verify,pull,save,mergeStats,stats:readStats,sync:()=>SYNC,prof,setProf,profile:profileScreen,badge:badgeHTML,flagUrl,name:nm};
+window.MWAuth={boot,entry,form,menuHTML,wireMenu,signOut:out,acct,sdk,fbApi,errMsg,verify,pull,save,mergeStats,stats:readStats,sync:()=>SYNC,prof,setProf,profile:profileScreen,badge:badgeHTML,flagUrl,name:nm,avatar:avatarHTML,avSVG,avN:AVN,bots:botSet};
 })();
