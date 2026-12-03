@@ -11,7 +11,7 @@
 [![Android APK](https://img.shields.io/badge/Android-APK-3ddc84?style=for-the-badge&logo=android&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
 [![Windows EXE](https://img.shields.io/badge/Windows-EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
 
-![Version](https://img.shields.io/badge/version-0.7-e0b04a?labelColor=1b2a49)
+![Version](https://img.shields.io/badge/version-0.8-e0b04a?labelColor=1b2a49)
 ![Languages](https://img.shields.io/badge/UI-العربية_%7C_English-2980b9?labelColor=1b2a49)
 ![Online](https://img.shields.io/badge/online-1--4_players-2e8b57?labelColor=1b2a49)
 ![PWA](https://img.shields.io/badge/PWA-installable-8e6bbf?labelColor=1b2a49)
@@ -67,7 +67,10 @@ A general-knowledge strategy game, in the spirit of "Saif Al-Ma3rifa". Answer qu
 - 🌐 **Play online with people**: 1 to 4 humans per room, each on their own phone, with optional computer players, a 30-second lobby and a chat. Powered by Firebase (free plan). The room language is the host's language.
 - 🃏 **Lifeline cards** (vs the computer and online): **Knight's Leap** swaps the question, **Twin Swords** strikes out two wrong answers, **Oracle's Light** plays the right answer for you. One of each per match. Online, every player gets one of each, and players on older versions simply play without the cards.
 - ⏱️ **15-second timer** on every question.
-- 🚩 **Flags category** with 194 country flags (offline; online matches use the original 68), plus 6 question categories with 300 questions per language (50 each). Questions come in a random order, and the game remembers what you saw so you do not get repeats until the whole pool is used.
+- 🚩 **Flags category** with 194 country flags (offline; online matches use the original 68), plus 8 question categories with 360 questions per language. Questions come in a random order, and the game remembers what you saw so you do not get repeats until the whole pool is used.
+- 🎚️ **Question difficulty**: every question is tagged easy, medium or hard. The level you pick sets the difficulty of the questions you get, and how strong the computer players are.
+- 📅 **Daily challenge**: 10 questions, the same for everyone playing in that language on that day, with your result and a day streak. Share your score with one tap.
+- 📊 **Your stats** (saved on your device): matches played, wins, correct-answer rate, best day streak, and a bar per category.
 - 🔤 **Arabic or English** interface and questions (أ ب ج د or A B C D answer badges). Each category has its own color.
 - 🎨 **Visual effects**: animated map, capture rings and sparks, confetti for the winner.
 - 🔊 **Sound and music** made in the browser (no audio files): 13 effects, a calm theme and a war theme. Volume and effects are in the settings menu (the ⚙️ button).
@@ -101,7 +104,7 @@ flowchart LR
 3. The host can add computer players. The lobby closes after 30 seconds.
 4. Each human plays on their own phone, and a chat is available in the room.
 
-Lifeline cards work online too (each player: one Knight's Leap, one Twin Swords, one Oracle's Light).
+Lifeline cards work online too (each player: one Knight's Leap, one Twin Swords, one Oracle's Light). The host's difficulty level sets the questions for the whole room.
 
 </details>
 
@@ -138,7 +141,10 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 - 🌐 **العب أونلاين مع ناس**: من 1 لـ 4 لاعبين في الغرفة، كل واحد على موبايله، ومعاهم كمبيوتر لو حبيت، ولوبي 30 ثانية وشات. شغال على Firebase (الخطة المجانية). لغة الغرفة هي لغة صاحب الغرفة.
 - 🃏 **كروت المساعدة** (ضد الكمبيوتر وأونلاين): **قفزة الفارس** بتغيّر السؤال، **السيفان** بيشطبوا إجابتين غلط، **نور الحكيم** بيجاوب الإجابة الصح عنك. كارت من كل نوع في المباراة. أونلاين كل لاعب معاه كارت من كل نوع، واللي على نسخة أقدم بيلعب من غير الكروت.
 - ⏱️ **عداد 15 ثانية** لكل سؤال.
-- 🚩 **قسم أعلام الدول** (194 علم أوفلاين، وأونلاين الـ 68 الأصليين) وفوقه 6 أقسام أسئلة (300 سؤال لكل لغة، 50 في كل قسم). الأسئلة بترتيب عشوائي واللعبة بتفتكر اللي ظهر لك فمفيش تكرار لحد ما الأسئلة كلها تخلص.
+- 🚩 **قسم أعلام الدول** (194 علم أوفلاين، وأونلاين الـ 68 الأصليين) وفوقه 8 أقسام أسئلة (360 سؤال لكل لغة). الأسئلة بترتيب عشوائي واللعبة بتفتكر اللي ظهر لك فمفيش تكرار لحد ما الأسئلة كلها تخلص.
+- 🎚️ **مستويات صعوبة للأسئلة**: كل سؤال متصنف سهل أو متوسط أو صعب. المستوى اللي تختاره بيحدد صعوبة الأسئلة اللي بتجاوب عليها وقوة لاعيبة الكمبيوتر.
+- 📅 **تحدي اليوم**: 10 أسئلة، نفس الأسئلة لكل اللي بيلعبوا بنفس اللغة في نفس اليوم، مع نتيجتك وعدد الأيام المتتالية. وتقدر تشارك نتيجتك بضغطة.
+- 📊 **إحصائياتك** (محفوظة على جهازك): عدد المباريات، الانتصارات، نسبة الإجابات الصح، أطول سلسلة أيام، وشريط لكل قسم.
 - 🔤 واجهة وأسئلة **عربي أو إنجليزي** (حروف أ ب ج د أو A B C D). وكل قسم له لونه.
 - 🎨 **مؤثرات بصرية**: خريطة متحركة وحلقات استيلاء وشرارات وقصاصات احتفال للفائز.
 - 🔊 **صوت وموسيقى** متصنعين جوه المتصفح (من غير ملفات صوت): 13 مؤثر ولحن هادي ولحن حرب. التحكم في الصوت والمؤثرات من قائمة الإعدادات (زرار ⚙️).
@@ -165,7 +171,7 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 3. صاحب الغرفة يقدر يضيف لاعبين كمبيوتر. واللوبي بيقفل بعد 30 ثانية.
 4. كل لاعب بيلعب على موبايله، وفيه شات في الغرفة.
 
-كروت المساعدة شغالة أونلاين كمان (لكل لاعب قفزة فارس وسيفان ونور الحكيم، كارت من كل نوع).
+كروت المساعدة شغالة أونلاين كمان (لكل لاعب قفزة فارس وسيفان ونور الحكيم، كارت من كل نوع). ومستوى الصعوبة اللي بيختاره صاحب الغرفة هو اللي بيحدد أسئلة الغرفة كلها.
 
 </details>
 
@@ -187,7 +193,8 @@ The installer files are rebuilt less often than the web version. For the latest 
 
 ## ⚠️ Notes
 
-- The questions were written with an AI assistant. In v0.7 every answer was checked against a Wikipedia page (one source per fact), and anything time-sensitive or disputed (records, rankings, populations) was removed. The Arabic wording was not reviewed by a native reader yet. If you spot a mistake, please open an issue.
+- The questions were written with an AI assistant. In v0.7 and v0.8 every answer was checked against a Wikipedia page (one source per fact), and anything time-sensitive or disputed (records, rankings, populations) was removed. The Arabic wording was not reviewed by a native reader yet. If you spot a mistake, please open an issue.
+- The easy/medium/hard tag on a question is a judgement call about how widely known the fact is, not a measured statistic. Of the 360 questions: about 140 easy, 163 medium and 62 hard.
 - Flags are shown as images, so they look the same on Windows, Android and iPhone.
 
 <div align="center">
