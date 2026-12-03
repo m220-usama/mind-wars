@@ -71,9 +71,9 @@ Object.assign(I18N.ar.cats,{flags:"أعلام الدول",arts:"فن وأدب",t
 I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
 I18N.ar.flagQ="لأي دولة هذا العلم؟";I18N.en.flagQ="Which country does this flag belong to?";
 I18N.ar.turnOf="الدور على:";I18N.en.turnOf="Turn:";I18N.ar.defend="دافع عن منطقتك";I18N.en.defend="Defend your region";I18N.ar.leave="خروج";I18N.en.leave="Leave";I18N.ar.sec="ث";I18N.en.sec="s";
-(function(){window.MWL=0;const DL=['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js'];window.MWEXP=DL.length;DL.forEach(u=>{const f=document.createElement('script');f.src=u;f.onload=f.onerror=()=>{window.MWL++};document.head.appendChild(f)});
+(function(){window.MWL=0;const DL=['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js','data/q_diff.js'];window.MWEXP=DL.length;DL.forEach(u=>{const f=document.createElement('script');f.src=u;f.onload=f.onerror=()=>{window.MWL++};document.head.appendChild(f)});
 const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:#12203b;margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:#e0b04a;transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagemo{font-size:64px;text-align:center;margin:8px 0}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
-const WAR_ROUNDS=12,BONUS=2,LEVELS={easy:.4,medium:.6,hard:.8};
+const WAR_ROUNDS=12,BONUS=2,LEVELS={easy:.4,medium:.6,hard:.8},QLVL={easy:1,medium:2,hard:3};
 const COLORS=['#2e8b57','#c0392b','#2980b9','#d68910'];
 const CONT_BASE={as:['#b5694a','#a05a3e'],af:['#c9a227','#b38f1f'],na:['#4a8fb3','#3d7a9a'],sa:['#6a994e','#5a8541'],eu:['#8e6bbf','#7a59a8'],oc:['#2a9d8f','#228b7e'],an:['#9fb4c7','#8aa0b5']};
 const REG=WORLD.regions,N=REG.length,IDX={};REG.forEach((r,i)=>IDX[r.id]=i);
@@ -101,8 +101,9 @@ function flagQ(){const F=NET?window.FLAGS:(window.FLAGS||[]).concat(window.FLAGS
 let POOLC={};
 function qPool(l){const x=window.QX&&QX[l]?QX[l]:[];const k=l+x.length;if(!POOLC[k])POOLC[k]=QUESTIONS[l].filter(q=>!RETIRED.has(q.id)).concat(x);return POOLC[k]}
 function shuf(q){const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return{id:q.id,category:q.category,q:q.q,options:idx.map(i=>q.options[i]),answer:idx.indexOf(q.answer)}}
-function pickQ(){if(Math.random()<1/7){const fq=flagQ();if(fq)return fq}
-  const pool=qPool(lang),key='mw_seen_'+lang;let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+function pickQ(lv){if(Math.random()<1/7){const fq=flagQ();if(fq)return fq}
+  let pool=qPool(lang);if(lv&&window.QD){const f=pool.filter(q=>QD[q.id]===lv);if(f.length)pool=f}
+  const key='mw_seen_'+lang+(lv||'');let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
   const sn=new Set(seen);let cand=pool.filter(q=>!sn.has(q.id));if(!cand.length){seen=[];cand=pool}
   const q=cand[Math.floor(Math.random()*cand.length)];seen.push(q.id);try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}
   return shuf(q)}
@@ -111,7 +112,7 @@ function menu(){
   const b=n=>`<button class="${cfg.bots===n?'on':'sec'}" data-b="${n}">${n}</button>`;
   const l=k=>`<button class="${cfg.level===k?'on':'sec'}" data-l="${k}">${t(k)}</button>`;
   $.innerHTML=`<h1>⚔️ ${t('title')}</h1><div class="card"><div>${t('bots')}</div><div class="row">${b(1)}${b(2)}${b(3)}</div>
-  <div style="margin-top:10px">${t('level')}</div><div class="row">${l('easy')}${l('medium')}${l('hard')}</div></div>
+  <div style="margin-top:10px">${t('level')}</div><div class="row">${l('easy')}${l('medium')}${l('hard')}</div><div style="font-size:12px;opacity:.75;margin-top:6px">${t('m8_lvHint')}</div></div>
   <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><div class="row"><button class="sec" id="dl">${t('m8_daily')}</button><button class="sec" id="st">${t('m8_stats')}</button></div><button class="sec" id="lg">${t('lang')}</button>`;
   $.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{cfg.bots=+x.dataset.b;menu()});
   $.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{cfg.level=x.dataset.l;menu()});
@@ -233,19 +234,19 @@ const turnMsg=(p,txt)=>NET?`${t('turnOf')} ${name(p)}`:txt;
 // returns true if seat p answers a question correctly (bot = dice, local = UI, remote = over the network)
 async function answerFor(p,msg){
   const k=kind(p);if(k==='bot')return botAnswers();
-  let q=pickQ();
+  const LV=QLVL[cfg.level]||0;let q=pickQ(LV);
   if(msg!==undefined)S.msg=msg;
   draw();
   if(k==='local'){
     const ll=NET?lifeOf(myUid):S.ll;
-    for(;;){const r=await ask(q,ll);if(r===-2){q=pickQ();draw();continue}const ok=r===q.answer;rec(q.category,ok);return ok}
+    for(;;){const r=await ask(q,ll);if(r===-2){q=pickQ(LV);draw();continue}const ok=r===q.answer;rec(q.category,ok);return ok}
   }
   const uid=seats[p].uid,L=lifeOf(uid);let r=null;
   for(let tries=0;;tries++){
     const strip={category:q.category,q:q.q,options:q.options};if(q.img)strip.img=q.img;
     strip.x={h:[0,1,2,3].filter(j=>j!==q.answer).sort(()=>Math.random()-.5).slice(0,2),a:q.answer};
     r=await NET.request(uid,{type:'q',q:strip},QTIME*1000+3500);
-    if(r&&r.s===1&&L.skip>0&&tries<3){L.skip--;q=pickQ();continue}
+    if(r&&r.s===1&&L.skip>0&&tries<3){L.skip--;q=pickQ(LV);continue}
     break}
   if(!r||r.s===1)return false;
   let ok=r.c===q.answer;
@@ -392,8 +393,8 @@ async function onTurn(turn){
 
 
 // ---- stats + daily challenge (v0.8) ----
-Object.assign(I18N.ar,{m8_daily:'📅 تحدي اليوم',m8_stats:'📊 إحصائياتي',m8_dTitle:'تحدي اليوم',m8_back:'رجوع',m8_q:'سؤال',m8_score:'نتيجتك',m8_streak:'أيام متتالية',m8_share:'شارك نتيجتك',m8_copied:'تم النسخ',m8_done:'لعبت تحدي النهارده. تعالى بكرة لتحدي جديد',m8_wait:'جاري تحميل الأسئلة... جرّب كمان لحظة',m8_games:'مباريات',m8_wins:'انتصارات',m8_acc:'الإجابات الصح',m8_best:'أطول سلسلة أيام',m8_cat:'حسب القسم',m8_reset:'مسح الإحصائيات',m8_sure:'متأكد إنك عايز تمسح الإحصائيات؟',m8_none:'لسه مفيش بيانات. العب مباراة أو تحدي اليوم'});
-Object.assign(I18N.en,{m8_daily:'📅 Daily challenge',m8_stats:'📊 My stats',m8_dTitle:'Daily challenge',m8_back:'Back',m8_q:'Question',m8_score:'Your score',m8_streak:'day streak',m8_share:'Share your result',m8_copied:'Copied',m8_done:"You played today's challenge. Come back tomorrow for a new one",m8_wait:'Loading questions... try again in a moment',m8_games:'Games',m8_wins:'Wins',m8_acc:'Correct answers',m8_best:'Best day streak',m8_cat:'By category',m8_reset:'Reset stats',m8_sure:'Reset all your stats?',m8_none:'No data yet. Play a match or the daily challenge'});
+Object.assign(I18N.ar,{m8_lvHint:'المستوى بيحدد صعوبة الأسئلة وقوة الكمبيوتر',m8_daily:'📅 تحدي اليوم',m8_stats:'📊 إحصائياتي',m8_dTitle:'تحدي اليوم',m8_back:'رجوع',m8_q:'سؤال',m8_score:'نتيجتك',m8_streak:'أيام متتالية',m8_share:'شارك نتيجتك',m8_copied:'تم النسخ',m8_done:'لعبت تحدي النهارده. تعالى بكرة لتحدي جديد',m8_wait:'جاري تحميل الأسئلة... جرّب كمان لحظة',m8_games:'مباريات',m8_wins:'انتصارات',m8_acc:'الإجابات الصح',m8_best:'أطول سلسلة أيام',m8_cat:'حسب القسم',m8_reset:'مسح الإحصائيات',m8_sure:'متأكد إنك عايز تمسح الإحصائيات؟',m8_none:'لسه مفيش بيانات. العب مباراة أو تحدي اليوم'});
+Object.assign(I18N.en,{m8_lvHint:'The level sets question difficulty and how strong the bots are',m8_daily:'📅 Daily challenge',m8_stats:'📊 My stats',m8_dTitle:'Daily challenge',m8_back:'Back',m8_q:'Question',m8_score:'Your score',m8_streak:'day streak',m8_share:'Share your result',m8_copied:'Copied',m8_done:"You played today's challenge. Come back tomorrow for a new one",m8_wait:'Loading questions... try again in a moment',m8_games:'Games',m8_wins:'Wins',m8_acc:'Correct answers',m8_best:'Best day streak',m8_cat:'By category',m8_reset:'Reset stats',m8_sure:'Reset all your stats?',m8_none:'No data yet. Play a match or the daily challenge'});
 const emptyStats=()=>({games:0,wins:0,q:0,right:0,cat:{},daily:null,best:0});
 function getStats(){try{return Object.assign(emptyStats(),JSON.parse(localStorage.getItem('mw_stats')||'{}'))}catch(e){return emptyStats()}}
 function saveStats(s){try{localStorage.setItem('mw_stats',JSON.stringify(s))}catch(e){}}
