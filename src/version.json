@@ -1,6 +1,6 @@
 {
- "v": "0.9.12",
+ "v": "0.9.13",
  "minNative": "0.2.0",
- "notes_ar": "تحديث الملفات المحفوظة على الجهاز بعد إصلاح شكل اللعبة",
- "notes_en": "Refreshes the files saved on the device after the styling fix"
+ "notes_ar": "قائمة الغرف المفتوحة أونلاين، وتحديث الملفات المحفوظة على الجهاز",
+ "notes_en": "A list of open online rooms, plus a refresh of the files saved on the device"
 }
