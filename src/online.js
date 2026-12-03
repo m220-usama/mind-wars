@@ -30,6 +30,16 @@ async function pubSet(){if(!isHost||!code||!pubOK)return;
 }
 async function pubDel(){if(!code)return;try{await FB.remove('pub/'+code)}catch(e){}}
 const clean=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
+const bq=q=>(window.MWAuth&&MWAuth.badge)?MWAuth.badge(q):'';
+const prof=()=>(window.MWAuth&&MWAuth.prof)?MWAuth.prof():{g:'',c:''};
+// If the database rules do not accept the extra fields yet, fall back to the plain record so rooms keep working.
+async function setPlayer(uid,rec){
+  try{await FB.set(P('players/'+uid),rec)}
+  catch(e){
+    if(rec.g||rec.c){const r=Object.assign({},rec);delete r.g;delete r.c;await FB.set(P('players/'+uid),r)}
+    else throw e;
+  }
+}
 async function load(){
   if(FB)return FB;
   if(window.MW_FB_ADAPTER)return FB=await window.MW_FB_ADAPTER();
@@ -61,7 +71,8 @@ function presence(){
   if(!FB||!code)return;
   const me=()=>curPlayers[FB.uid]||present[FB.uid]||{};
   const say=()=>{if(!FB||!code)return;const m=me();
-    FB.set(P('players/'+FB.uid),{name:clean(m.name||nm())||'?',j:m.j||FB.now()}).catch(()=>{});
+    const p=prof();
+    setPlayer(FB.uid,{name:clean(m.name||nm())||'?',j:m.j||FB.now(),g:p.g||null,c:p.c||null}).catch(()=>{});
     FB.dropOnDisconnect(P('players/'+FB.uid));};
   FB.on('.info/connected',v=>{if(v===true)say()});
 }
@@ -112,7 +123,8 @@ async function create(name,bots){
     do{c=Array.from({length:5},()=>CH[Math.floor(Math.random()*CH.length)]).join('');tries++}while(tries<8&&await FB.get('rooms/'+c+'/meta'));
     code=c;isHost=true;started=false;
     await FB.set(P('meta'),{host:FB.uid,status:'lobby',bots:!!bots,lang:MW.getLang(),level:MW.getCfg().level,t0:FB.now()});
-    await FB.set(P('players/'+FB.uid),{name,j:FB.now()});
+    const p=prof();
+    await setPlayer(FB.uid,{name,j:FB.now(),g:p.g||null,c:p.c||null});
     FB.dropOnDisconnect(P());
     lobby(name);
     pubOK=true;pubSet();
@@ -128,7 +140,8 @@ async function join(name,c){
     if(Object.keys(pl).length>=4)return showMain(t('full'));
     code=c;isHost=false;started=false;
     MW.setLang(meta.lang==='en'?'en':'ar',true);
-    await FB.set(P('players/'+FB.uid),{name,j:FB.now()});
+    const p=prof();
+    await setPlayer(FB.uid,{name,j:FB.now(),g:p.g||null,c:p.c||null});
     FB.dropOnDisconnect(P('players/'+FB.uid));
     lobby(name,meta);
   }catch(e){console.error(e);code=null;showMain(t('err'))}
@@ -138,7 +151,7 @@ function lobby(myName,meta){
   const render=()=>{
     const ids=Object.keys(curPlayers).sort((a,b)=>(curPlayers[a].j||0)-(curPlayers[b].j||0));
     const left=Math.max(0,Math.ceil((LOBBY_MS-(FB.now()-t0))/1000));
-    screen(`<h1>🌐 ${esc(code)}</h1><div class="card"><div>${t('players')} (${ids.length}/4)</div>${ids.map(u=>`<div class="pill" style="background:#35507f;display:block;margin:4px 0">${esc(clean(curPlayers[u].name))}${u===FB.uid?' ★':''}</div>`).join('')}
+    screen(`<h1>🌐 ${esc(code)}</h1><div class="card"><div>${t('players')} (${ids.length}/4)</div>${ids.map(u=>`<div class="pill" style="background:#35507f;display:block;margin:4px 0">${bq(curPlayers[u])}${esc(clean(curPlayers[u].name))}${u===FB.uid?' ★':''}</div>`).join('')}
     ${isHost&&ids.length<2&&!bots?`<div class="msg">${t('needTwo')}</div>`:`<div class="msg">${t('lobbyWait')} ${isHost?left+' '+t('secs'):''}</div>`}</div>
     ${isHost?`<button id="sn">${t('startNow')}</button>`:''}<button class="sec" id="bk">${t('back')}</button>`);
     menuBtn();const sn=document.getElementById('sn');if(sn)sn.onclick=()=>startMatch();
@@ -181,12 +194,12 @@ let starting=false;
 function startMatch(){
   if(started||starting||!isHost)return;starting=true;
   const ids=Object.keys(curPlayers).filter(u=>u!==FB.uid).sort((a,b)=>(curPlayers[a].j||0)-(curPlayers[b].j||0));
-  const humans=[FB.uid,...ids].filter(u=>curPlayers[u]).slice(0,4).map(u=>({type:'human',uid:u,name:clean(curPlayers[u].name)||'?'}));
+  const humans=[FB.uid,...ids].filter(u=>curPlayers[u]).slice(0,4).map(u=>({type:'human',uid:u,name:clean(curPlayers[u].name)||'?',g:curPlayers[u].g||'',c:curPlayers[u].c||''}));
   FB.get(P('meta')).then(m=>{
     starting=false;
     if(!m||started)return;
     let sts=humans.slice();
-    if(m.bots){while(sts.length<4)sts.push({type:'bot'})}
+    if(m.bots){while(sts.length<4)sts.push({type:'bot',g:Math.random()<.5?'m':'f'})}
     else if(sts.length<2)return;
     started=true;clearAll();
     if(isHost)pubDel();
