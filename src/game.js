@@ -148,7 +148,8 @@ function draw(extra='',onPick=null){
     if(k){FXL.push({i,k,t:Date.now()});const pr={place:4,cap:3,hit:2,claim:1};if(!snd||pr[k]>pr[snd])snd=k}}}
   if(snd)SND(snd);
   PV={o:S.owner.slice(),h:S.hp.slice()};
-  try{window.MWSound&&MWSound.mood(S.phase===3?'war':'calm')}catch(e){}
+  try{window.MWSound&&MWSound.mood(S.phase===3?(S.round>=WAR_ROUNDS-2?'final':'war'):'calm')}catch(e){}
+  if(S.phase===3&&S.round>=WAR_ROUNDS-2&&!S.fin){S.fin=1;SND('horn')}
   const nofx=document.body.classList.contains('nofx'),nowT=Date.now();
   FXL=FXL.filter(f=>nowT-f.t<1100);
   let fxm='',shk='';
@@ -460,7 +461,7 @@ window.MWTheme={get:()=>localStorage.getItem('mw_theme')||'night',set:setTheme,c
 applyTheme(localStorage.getItem('mw_theme')||'night');applyCb();
 
 // ---- updates (v0.5) ----
-const APP_V='0.9.1',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.9.2',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
