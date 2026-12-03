@@ -1,6 +1,6 @@
 {
- "v": "0.9.20",
+ "v": "0.9.21",
  "minNative": "0.2.0",
- "notes_ar": "صور رمزية جديدة بالكامل: 24 وش بشري و6 حيوانات ونباتات، اختار اللي يعجبك ويظهر جنب اسمك في اللعب والغرف وشاشة الفوز، ولكل بوت وش ثابت",
- "notes_en": "All-new illustrated avatars: 24 human faces plus 6 animals and plants. Pick one and it follows you through matches, rooms and the winner screen; every bot keeps a fixed face of its own"
+ "notes_ar": "زرار خروج أثناء اللعب (أونلاين بيكمل بوت مكان اللي خرج، حتى لو صاحب الغرفة)، ودوس على اسم أي لاعب تشوف صورته ومعلوماته وإحصائياته الحقيقية وتضيفه صديق، ولعب سريع من غير كود بيجمع 2 لـ4 لاعبين متاحين دلوقتي",
+ "notes_en": "A leave button during play (online, a bot takes over the seat of anyone who leaves, the host included), tap any player to see their picture, info and real stats and add them as a friend, and a quick match that gathers 2-4 players who are online right now with no room code"
 }
