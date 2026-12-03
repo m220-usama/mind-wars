@@ -5,12 +5,12 @@ Object.assign(I.ar,{onTitle:"اللعب أونلاين",yourName:"اسمك",crea
  fillBots:"املأ المقاعد الفاضية بكمبيوتر",lobbyWait:"بانتظار اللاعبين…",startNow:"ابدأ الآن",players:"اللاعبون",back:"رجوع",
  needTwo:"محتاجين لاعبين اثنين على الأقل",noRoom:"الغرفة مش موجودة",started:"المباراة بدأت بالفعل",full:"الغرفة ممتلئة (4)",
  conn:"جاري الاتصال…",noCfg:"ملف firebase-config.js مش موجود أو ناقص. أضفه في مجلد src.",err:"حصل خطأ في الاتصال",hostLeft:"صاحب الغرفة خرج",
- resume:"↩ ارجع للمباراة",resumeGone:"المباراة دي خلصت أو اتقفلت",resumeHost:"صاحب الغرفة خرج، فالمباراة وقفت. ابدأ غرفة جديدة",chat:"دردشة",send:"إرسال",msgPh:"اكتب رسالة…",langNote:"لغة المباراة هي لغة صاحب الغرفة",secs:"ث",host:"(صاحب الغرفة)"});
+ pubTitle:"الغرف المفتوحة",pubRefresh:"تحديث",pubLoad:"بجيب الغرف…",pubNone:"مفيش غرف مفتوحة دلوقتي. اعمل غرفة أو ابعت الكود لأصحابك",pubErr:"قائمة الغرف مش متاحة دلوقتي. تقدر تدخل بكود الغرفة",pubJoin:"دخول",resume:"↩ ارجع للمباراة",resumeGone:"المباراة دي خلصت أو اتقفلت",resumeHost:"صاحب الغرفة خرج، فالمباراة وقفت. ابدأ غرفة جديدة",chat:"دردشة",send:"إرسال",msgPh:"اكتب رسالة…",langNote:"لغة المباراة هي لغة صاحب الغرفة",secs:"ث",host:"(صاحب الغرفة)"});
 Object.assign(I.en,{onTitle:"Play online",yourName:"Your name",create:"Create room",join:"Join room",code:"Room code",joinGo:"Join",
  fillBots:"Fill empty seats with bots",lobbyWait:"Waiting for players…",startNow:"Start now",players:"Players",back:"Back",
  needTwo:"Need at least 2 players",noRoom:"Room not found",started:"Match already started",full:"Room is full (4)",
  conn:"Connecting…",noCfg:"firebase-config.js is missing or incomplete. Add it in the src folder.",err:"Connection error",hostLeft:"The host left",
- resume:"↩ Back to the match",resumeGone:"That match has ended or closed",resumeHost:"The host left, so the match stopped. Start a new room",chat:"Chat",send:"Send",msgPh:"Type a message…",langNote:"Match language is the host's language",secs:"s",host:"(host)"});
+ pubTitle:"Open rooms",pubRefresh:"Refresh",pubLoad:"Loading rooms…",pubNone:"No open rooms right now. Create one or share your code",pubErr:"The room list is not available right now. You can still join with a room code",pubJoin:"Join",resume:"↩ Back to the match",resumeGone:"That match has ended or closed",resumeHost:"The host left, so the match stopped. Start a new room",chat:"Chat",send:"Send",msgPh:"Type a message…",langNote:"Match language is the host's language",secs:"s",host:"(host)"});
 const t=k=>MW.t(k),esc=MW.esc,$=MW.$;
 const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LOBBY_MS=30000;
 let FB=null,code=null,isHost=false,subs=[],timers=[],started=false,seatList=null,turnId=0,present={},curPlayers={};
@@ -20,6 +20,15 @@ const MK='mw_match';
 const savedMatch=()=>{try{const m=JSON.parse(localStorage.getItem(MK)||'null');return m&&m.code?m:null}catch(e){return null}};
 const saveMatch=c=>{try{localStorage.setItem(MK,JSON.stringify({code:c,t:Date.now()}))}catch(e){}};
 const clearMatch=()=>{try{localStorage.removeItem(MK)}catch(e){}};
+const PUBT=10*60*1000;
+let pubOK=true;
+async function pubSet(){if(!isHost||!code||!pubOK)return;
+  try{const n=Object.keys(curPlayers||{}).length||1;
+    await FB.set('pub/'+code,{nm:clean(nm())||'?',pl:n,mx:4,lg:MW.getLang(),lv:MW.getCfg().level,t:FB.now()});
+    FB.dropOnDisconnect('pub/'+code);
+  }catch(e){pubOK=false}
+}
+async function pubDel(){if(!code)return;try{await FB.remove('pub/'+code)}catch(e){}}
 const clean=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
 async function load(){
   if(FB)return FB;
@@ -57,6 +66,7 @@ function presence(){
 function clearAll(){subs.forEach(u=>{try{u()}catch(e){}});subs=[];timers.forEach(clearInterval);timers=[]}
 function leaveRoom(){
   const c=code,h=isHost;starting=false;clearAll();
+  if(h&&code)pubDel();
   if(FB&&c){try{h?FB.remove('rooms/'+c):FB.remove('rooms/'+c+'/players/'+FB.uid)}catch(e){}}
   code=null;isHost=false;started=false;seatList=null;present={};curPlayers={};hideChat();clearMatch();
 }
@@ -70,12 +80,26 @@ function showMain(msg){
   ${savedMatch()?`<button class="sec" id="rs">${t('resume')}</button>`:''}
   <button id="cr">${t('create')}</button>
   <div style="margin-top:10px">${t('code')}</div><input id="cd" maxlength="5" autocapitalize="characters" style="text-transform:uppercase"><button class="sec" id="jn">${t('join')}</button></div>
+  <div class="card"><div style="font-weight:700">${t('pubTitle')}</div><div id="pubL"><div class="cat">${t('pubLoad')}</div></div><button class="sec" id="pubR">${t('pubRefresh')}</button></div>
   <div class="msg">${esc(msg||'')}</div><div class="cat" style="text-align:center">${t('langNote')}</div><button class="sec" id="bk">${t('back')}</button>`);
   menuBtn();
   $.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{MW.getCfg().level=b.dataset.l;showMain()});
   const name=()=>{const v=clean(document.getElementById('nm').value);if(!v){document.getElementById('nm').focus();return null}localStorage.setItem('mw_name',v);return v};
   document.getElementById('cr').onclick=()=>{const n=name();if(n)create(n,document.getElementById('bt').checked)};
   const rs=document.getElementById('rs');if(rs)rs.onclick=()=>resume();
+  const loadPub=async()=>{
+    const el=document.getElementById('pubL');if(!el)return;
+    el.innerHTML=`<div class="cat">${t('pubLoad')}</div>`;
+    try{
+      await load();
+      const v=await FB.get('pub')||{},now=FB.now();
+      const rows=Object.keys(v).map(c=>Object.assign({c},v[c]||{})).filter(r=>r&&now-(r.t||0)<PUBT).sort((x,y)=>(y.t||0)-(x.t||0)).slice(0,8);
+      el.innerHTML=rows.length?rows.map(r=>`<button class="sec pubj" data-c="${esc(r.c)}" style="text-align:start;font-weight:600">${esc(clean(r.nm))} · ${(r.pl||1)}/4 · ${esc(t(r.lv||'medium'))}</button>`).join(''):`<div class="cat">${t('pubNone')}</div>`;
+      el.querySelectorAll('.pubj').forEach(x=>x.onclick=()=>{const n=name();if(n)join(n,x.dataset.c)});
+    }catch(e){el.innerHTML=`<div class="cat">${t('pubErr')}</div>`}
+  };
+  const pr=document.getElementById('pubR');if(pr)pr.onclick=loadPub;
+  loadPub();
   document.getElementById('jn').onclick=()=>{const n=name();const c=document.getElementById('cd').value.trim().toUpperCase();if(n&&c)join(n,c)};
 }
 async function connect(){screen(`<h1>🌐</h1><div class="msg">${t('conn')}</div>`);try{await load();return true}catch(e){showMain(e&&e.message==='cfg'?t('noCfg'):t('err'));console.error(e);return false}}
@@ -89,6 +113,7 @@ async function create(name,bots){
     await FB.set(P('players/'+FB.uid),{name,j:FB.now()});
     FB.dropOnDisconnect(P());
     lobby(name);
+    pubOK=true;pubSet();
   }catch(e){console.error(e);code=null;showMain(t('err'))}
 }
 async function join(name,c){
@@ -117,7 +142,7 @@ function lobby(myName,meta){
     menuBtn();const sn=document.getElementById('sn');if(sn)sn.onclick=()=>startMatch();
   };
   presence();
-  sub(P('players'),v=>{curPlayers=v||{};present=curPlayers;if(!started)render();checkFull()},0);
+  sub(P('players'),v=>{curPlayers=v||{};present=curPlayers;if(!started){render();if(isHost)pubSet()}checkFull()},0);
   sub(P('meta'),m=>{
     if(!m){if(code&&!isHost&&!started){clearAll();code=null;hideChat();showMain(t('hostLeft'))}return}
     if(!isHost&&m.status==='play'&&!started){beginClient(m)}
@@ -162,6 +187,7 @@ function startMatch(){
     if(m.bots){while(sts.length<4)sts.push({type:'bot'})}
     else if(sts.length<2)return;
     started=true;clearAll();
+    if(isHost)pubDel();
     present=curPlayers;
     sub(P('players'),v=>{present=v||{}});
     showChat();
