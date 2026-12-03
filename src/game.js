@@ -118,7 +118,7 @@ function menu(){
   const l=k=>`<button class="${cfg.level===k?'on':'sec'}" data-l="${k}">${t(k)}</button>`;
   $.innerHTML=`<h1>⚔️ ${t('title')}</h1><div class="card"><div>${t('bots')}</div><div class="row">${b(1)}${b(2)}${b(3)}</div>
   <div style="margin-top:10px">${t('level')}</div><div class="row">${l('easy')}${l('medium')}${l('hard')}</div><div style="font-size:12px;opacity:.75;margin-top:6px">${t('m8_lvHint')}</div></div>
-  <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><div class="row"><button class="sec" id="dl">${t('m8_daily')}</button><button class="sec" id="st">${t('m8_stats')}</button></div><button class="sec" id="lg">${t('lang')}</button>`;
+  <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><div class="row"><button class="sec" id="dl">${t('m8_daily')}</button><button class="sec" id="st">${t('m8_stats')}</button></div><button class="sec" id="lg">${t('lang')}</button>${window.MWAuth?MWAuth.menuHTML():''}`;
   $.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{cfg.bots=+x.dataset.b;menu()});
   $.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{cfg.level=x.dataset.l;menu()});
   document.getElementById('go').onclick=()=>start();
@@ -126,6 +126,7 @@ function menu(){
   document.getElementById('dl').onclick=dailyPlay;
   document.getElementById('st').onclick=statsScreen;
   document.getElementById('lg').onclick=()=>{setLang(lang==='ar'?'en':'ar');menu()};
+  if(window.MWAuth)MWAuth.wireMenu();
 }
 function openOnline(){
   const go=()=>MWOnline.open();
@@ -521,7 +522,7 @@ window.MWTheme={get:()=>localStorage.getItem('mw_theme')||'night',set:setTheme,c
 applyTheme(localStorage.getItem('mw_theme')||'night');applyCb();
 
 // ---- updates (v0.5) ----
-const APP_V='0.9.11',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.9.14',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
@@ -565,4 +566,4 @@ async function nativeUpdates(){
 setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 
 window.MW={$,t,esc,menu,hostGame,clientGame,onState,onTurn,leaveGame,setLang,getLang:()=>lang,getCfg:()=>cfg,isActive:()=>!!S&&S.g===gen&&!!NET};
-menu();
+if(window.MWAuth&&MWAuth.boot)MWAuth.boot();else menu();
