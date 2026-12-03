@@ -11,6 +11,13 @@ Object.assign(I.en,{onTitle:"Play online",yourName:"Your name",create:"Create ro
  needTwo:"Need at least 2 players",noRoom:"Room not found",started:"Match already started",full:"Room is full (4)",
  conn:"Connecting…",noCfg:"firebase-config.js is missing or incomplete. Add it in the src folder.",err:"Connection error",hostLeft:"The host left",
  pubTitle:"Open rooms",pubRefresh:"Refresh",pubLoad:"Loading rooms…",pubNone:"No open rooms right now. Create one or share your code",pubErr:"The room list is not available right now. You can still join with a room code",pubJoin:"Join",needName:"Type your name above first",resume:"↩ Back to the match",resumeGone:"That match has ended or closed",resumeHost:"The host left, so the match stopped. Start a new room",chat:"Chat",send:"Send",msgPh:"Type a message…",langNote:"Match language is the host's language",secs:"s",host:"(host)"});
+Object.assign(I.ar,{qkBtn:'لعب سريع',qkFind:'بجيب لاعبين متاحين…',qkWait:'بنستنى لاعبين تانيين…',qkSlow:'مفيش حد غيرك دلوقتي، استنى شوية أو ارجع',qkOpen:'غرفة سريعة'});
+Object.assign(I.en,{qkBtn:'Quick match',qkFind:'Finding players…',qkWait:'Waiting for more players…',qkSlow:'Nobody else is here yet, hold on or go back',qkOpen:'Quick room'});
+Object.assign(I.ar,{ended:'المباراة وقفت',leftSeat:'خرج وبوت بيلعب مكانه'});Object.assign(I.en,{ended:'The match stopped',leftSeat:'left, a bot plays for them'});
+Object.assign(I.ar,{profAdd:'أضفه صديق',profFriend:'✓ صديق',profRemove:'امسحه من الأصدقاء',profClose:'إغلاق',profMale:'ذكر',profFemale:'أنثى',profYou:'ده انت',profYouTag:'انت',frTitle:'أصدقائي',frNone:'لسه مفيش أصدقاء. دوس على اسم أي لاعب في الغرفة أو في المباراة وضيفه.',frHint:'لمّا تعمل غرفة ابعت الكود لصاحبك من زرار المشاركة تحت',shareCode:'ابعت كود الغرفة',shareText:'العب معايا حرب العقول ⚔️ كود الغرفة: '});
+Object.assign(I.ar,{stGames:'مباريات',stWins:'انتصارات',stAcc:'إجابات صح',stNone:'إحصائياته مش متاحة'});
+Object.assign(I.en,{stGames:'Matches',stWins:'Wins',stAcc:'Correct answers',stNone:'Their stats are not available'},{
+profAdd:'Add friend',profFriend:'✓ Friend',profRemove:'Remove friend',profClose:'Close',profMale:'Male',profFemale:'Female',profYou:'That is you',profYouTag:'you',frTitle:'My friends',frNone:'No friends yet. Tap a player in the room or in the match and add them.',frHint:'When you open a room, send the code to your friend with the share button below',shareCode:'Share room code',shareText:'Play Mind Wars with me ⚔️ Room code: '});
 const t=k=>MW.t(k),esc=MW.esc,$=MW.$;
 const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LOBBY_MS=30000;
 let FB=null,code=null,isHost=false,subs=[],timers=[],started=false,seatList=null,turnId=0,present={},curPlayers={};
@@ -36,6 +43,7 @@ const prof=()=>(window.MWAuth&&MWAuth.prof)?MWAuth.prof():{g:'',c:''};
 async function setPlayer(uid,rec){
   try{await FB.set(P('players/'+uid),rec)}
   catch(e){
+    if(rec.st!==undefined){const r1=Object.assign({},rec);delete r1.st;try{await FB.set(P('players/'+uid),r1);return}catch(e1){}}
     if(rec.a!==undefined){const r0=Object.assign({},rec);delete r0.a;try{await FB.set(P('players/'+uid),r0);return}catch(e0){}}
     if(rec.g||rec.c){const r=Object.assign({},rec);delete r.g;delete r.c;delete r.a;await FB.set(P('players/'+uid),r)}
     else throw e;
@@ -71,9 +79,9 @@ function sub(p,cb,lim){const u=FB.on(p,cb,lim);subs.push(u);return u}
 function presence(){
   if(!FB||!code)return;
   const me=()=>curPlayers[FB.uid]||present[FB.uid]||{};
-  const say=()=>{if(!FB||!code)return;const m=me();
+  const say=()=>{if(!FB||!code||goneMe)return;const m=me();
     const p=prof();
-    setPlayer(FB.uid,{name:clean(m.name||nm())||'?',j:m.j||FB.now(),g:p.g||null,c:p.c||null,a:p.a||null}).catch(()=>{});
+    setPlayer(FB.uid,{name:clean(m.name||nm())||'?',j:m.j||FB.now(),g:p.g||null,c:p.c||null,a:p.a||null,st:mystats()}).catch(()=>{});
     FB.dropOnDisconnect(P('players/'+FB.uid));};
   FB.on('.info/connected',v=>{if(v===true)say()});
 }
@@ -92,13 +100,16 @@ function showMain(msg){
   <div style="margin-top:10px"><label><input type="checkbox" id="bt" checked> ${t('fillBots')}</label></div>
   <div class="row" style="margin-top:6px">${['easy','medium','hard'].map(k=>`<button class="${MW.getCfg().level===k?'on':'sec'}" data-l="${k}">${t(k)}</button>`).join('')}</div>
   ${savedMatch()?`<button class="sec" id="rs">${t('resume')}</button>`:''}
+  <button id="qk">⚡ ${t('qkBtn')}</button>
   <button id="cr">${t('create')}</button>
   <div style="margin-top:10px">${t('code')}</div><input id="cd" maxlength="5" autocapitalize="characters" style="text-transform:uppercase"><button class="sec" id="jn">${t('join')}</button></div>
+  <div class="card"><div style="font-weight:700">👥 ${t('frTitle')}</div><div id="frL">${friendsHTML()}</div></div>
   <div class="card"><div style="font-weight:700">${t('pubTitle')}</div><div id="pubL"><div class="cat">${t('pubLoad')}</div></div><button class="sec" id="pubR">${t('pubRefresh')}</button></div>
   <div class="msg">${esc(msg||'')}</div><div class="cat" style="text-align:center">${t('langNote')}</div><button class="sec" id="bk">${t('back')}</button>`);
   menuBtn();
   $.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{MW.getCfg().level=b.dataset.l;showMain()});
   const name=()=>{const v=clean(document.getElementById('nm').value);if(!v){document.getElementById('nm').focus();return null}localStorage.setItem('mw_name',v);return v};
+  document.getElementById('qk').onclick=()=>{const n=name();if(n)quickMatch(n)};
   document.getElementById('cr').onclick=()=>{const n=name();if(n)create(n,document.getElementById('bt').checked)};
   const rs=document.getElementById('rs');if(rs)rs.onclick=()=>resume();
   const loadPub=async()=>{
@@ -112,6 +123,7 @@ function showMain(msg){
       el.querySelectorAll('.pubj').forEach(x=>x.onclick=()=>{const n=name();if(!n){const m=document.querySelector('.msg');if(m)m.textContent=t('needName');return}join(n,x.dataset.c)});
     }catch(e){el.innerHTML=`<div class="cat">${t('pubErr')}</div>`}
   };
+  $.querySelectorAll('.fr').forEach(b=>b.onclick=()=>profileCard(b.dataset.f));
   const pr=document.getElementById('pubR');if(pr)pr.onclick=loadPub;
   loadPub();
   document.getElementById('jn').onclick=()=>{const n=name();const c=document.getElementById('cd').value.trim().toUpperCase();if(n&&c)join(n,c)};
@@ -125,10 +137,41 @@ async function create(name,bots){
     code=c;isHost=true;started=false;
     await FB.set(P('meta'),{host:FB.uid,status:'lobby',bots:!!bots,lang:MW.getLang(),level:MW.getCfg().level,t0:FB.now()});
     const p=prof();
-    await setPlayer(FB.uid,{name,j:FB.now(),g:p.g||null,c:p.c||null,a:p.a||null});
+    await setPlayer(FB.uid,{name,j:FB.now(),g:p.g||null,c:p.c||null,a:p.a||null,st:mystats()});
     FB.dropOnDisconnect(P());
     lobby(name);
     pubOK=true;pubSet();
+  }catch(e){console.error(e);code=null;showMain(t('err'))}
+}
+const QKS=['QK1','QK2','QK3','QK4','QK5','QK6'],QKSTALE=120000;
+async function quickMatch(name){
+  if(!await connect())return;
+  screen(`<h1>⚡ ${t('qkBtn')}</h1><div class="msg">${t('qkFind')}</div>`);
+  try{
+    for(const c of QKS){
+      let meta=null,pl=null;
+      try{meta=await FB.get('rooms/'+c+'/meta')}catch(e){meta=null}
+      if(!meta)return createQuick(c,name,false);
+      if(meta.status==='lobby'&&meta.quick){
+        const age=FB.now()-(meta.t0||0);
+        try{pl=await FB.get('rooms/'+c+'/players')}catch(e){pl=null}
+        const n=Object.keys(pl||{}).length;
+        if(age<QKSTALE&&n<4)return join(name,c);
+        if(age>=QKSTALE)return createQuick(c,name,true);
+      }
+    }
+    return createQuick(QKS[Math.floor(Math.random()*QKS.length)],name,true);
+  }catch(e){console.error(e);showMain(t('err'))}
+}
+async function createQuick(c,name,replace){
+  try{
+    code=c;isHost=true;started=false;
+    if(replace){try{await FB.remove('rooms/'+c+'/players')}catch(e){}}
+    await FB.set(P('meta'),{host:FB.uid,status:'lobby',bots:false,quick:true,lang:MW.getLang(),level:MW.getCfg().level,t0:FB.now()});
+    const p=prof();
+    await setPlayer(FB.uid,{name:clean(name||nm())||'?',j:FB.now(),g:p.g||null,c:p.c||null,a:p.a||null,st:mystats()});
+    FB.dropOnDisconnect(P());
+    lobby(name||nm(),null,true);
   }catch(e){console.error(e);code=null;showMain(t('err'))}
 }
 async function join(name,c){
@@ -142,20 +185,24 @@ async function join(name,c){
     code=c;isHost=false;started=false;
     MW.setLang(meta.lang==='en'?'en':'ar',true);
     const p=prof();
-    await setPlayer(FB.uid,{name,j:FB.now(),g:p.g||null,c:p.c||null,a:p.a||null});
+    await setPlayer(FB.uid,{name,j:FB.now(),g:p.g||null,c:p.c||null,a:p.a||null,st:mystats()});
     FB.dropOnDisconnect(P('players/'+FB.uid));
     lobby(name,meta);
   }catch(e){console.error(e);code=null;showMain(t('err'))}
 }
-function lobby(myName,meta){
-  let t0=meta?meta.t0:FB.now(),bots=meta?meta.bots:true;
+function lobby(myName,meta,quick){
+  const QK=quick||!!(meta&&meta.quick);
+  let t0=meta?meta.t0:FB.now(),bots=QK?false:(meta?meta.bots:true);
+  const WIN=QK?12000:LOBBY_MS;
   const render=()=>{
     const ids=Object.keys(curPlayers).sort((a,b)=>(curPlayers[a].j||0)-(curPlayers[b].j||0));
-    const left=Math.max(0,Math.ceil((LOBBY_MS-(FB.now()-t0))/1000));
-    screen(`<h1>🌐 ${esc(code)}</h1><div class="card"><div>${t('players')} (${ids.length}/4)</div>${ids.map(u=>`<div class="pill" style="background:#35507f;display:block;margin:4px 0">${bq(curPlayers[u])}${esc(clean(curPlayers[u].name))}${u===FB.uid?' ★':''}</div>`).join('')}
-    ${isHost&&ids.length<2&&!bots?`<div class="msg">${t('needTwo')}</div>`:`<div class="msg">${t('lobbyWait')} ${isHost?left+' '+t('secs'):''}</div>`}</div>
-    ${isHost?`<button id="sn">${t('startNow')}</button>`:''}<button class="sec" id="bk">${t('back')}</button>`);
+    const left=Math.max(0,Math.ceil((WIN-(FB.now()-t0))/1000));
+    screen(`<h1>${QK?'⚡':'🌐'} ${esc(code)}</h1><div class="card"><div>${t('players')} (${ids.length}/4)</div>${ids.map(u=>`<div class="pill tap" data-u="${esc(u)}" style="background:#35507f;display:block;margin:4px 0">${bq(curPlayers[u])}${esc(clean(curPlayers[u].name))}${u===FB.uid?' ★':''}</div>`).join('')}
+    ${QK&&ids.length<2?`<div class="msg">${t('qkWait')}</div>`:isHost&&ids.length<2&&!bots?`<div class="msg">${t('needTwo')}</div>`:`<div class="msg">${t('lobbyWait')} ${isHost?left+' '+t('secs'):''}</div>`}</div>
+    ${isHost?`<button id="sn">${t('startNow')}</button>`:''}<button class="sec" id="shc">📤 ${t('shareCode')}</button><button class="sec" id="bk">${t('back')}</button>`);
     menuBtn();const sn=document.getElementById('sn');if(sn)sn.onclick=()=>startMatch();
+    const shc=document.getElementById('shc');if(shc)shc.onclick=()=>shareRoom();
+    $.querySelectorAll('.pill[data-u]').forEach(e=>e.onclick=()=>profileCard(e.dataset.u));
   };
   presence();
   sub(P('players'),v=>{curPlayers=v||{};present=curPlayers;if(!started){render();if(isHost)pubSet()}checkFull()},0);
@@ -165,19 +212,19 @@ function lobby(myName,meta){
   });
   showChat();
   if(isHost){timers.push(setInterval(()=>{if(started)return;render();checkFull();
-    const n=Object.keys(curPlayers).length;if(FB.now()-t0>=LOBBY_MS&&(n>=2||bots))startMatch()},1000))}
+    const n=Object.keys(curPlayers).length;if(FB.now()-t0>=WIN&&(n>=2||bots))startMatch()},1000))}
   function checkFull(){if(isHost&&!started&&Object.keys(curPlayers).length>=4)startMatch()}
   render();
 }
 function net(){
-  const n={uid:FB.uid,host:isHost,present:u=>!!present[u],
+  const n={uid:FB.uid,host:isHost,present:u=>!!present[u]&&!present[u].left,left:u=>{const p=present[u];return !!(p&&p.left)},
     publish:s=>FB.set(P('state'),s),
     respond:(id,v)=>{const o={id,c:v.c};if(v.s)o.s=v.s;if(Array.isArray(v.u)&&v.u.length)o.u=v.u.slice(0,3).map(String);return FB.set(P('resp/'+FB.uid),o)},
     request:(uid,turn,ms)=>new Promise(res=>{
       const id=++turnId;let un=null,done=false;
       const fin=v=>{if(done)return;done=true;clearTimeout(to);try{un&&un()}catch(e){}res(v)};
       const to=setTimeout(()=>fin(null),ms);
-      un=FB.on(P('resp/'+uid),v=>{if(v&&v.id===id)fin(v)});
+      un=FB.on(P('resp/'+uid),v=>{if(v&&v.left)fin(null);else if(v&&v.id===id)fin(v)});
       const o=JSON.parse(JSON.stringify(Object.assign({},turn,{id,uid})));
       FB.set(P('turn'),o).catch(()=>fin(null));
     }),
@@ -188,7 +235,7 @@ function net(){
           MW.hostGame(sts,net(),m.level).then(()=>{});
         });
       }).catch(()=>{});},
-    leave:()=>leaveRoom()};
+    leave:()=>quitMatch()};
   return n;
 }
 let starting=false;
@@ -226,12 +273,13 @@ function beginClient(m){
   presence();
   MW.clientGame(sts,n);
   saveMatch(code);
-  sub(P('players'),v=>{present=v||{}});
+  sub(P('players'),v=>{present=v||{};seatGone(v)});
   sub(P('state'),s=>MW.onState(s));
   sub(P('turn'),v=>MW.onTurn(v));
   let mn=m.n||1;
   sub(P('meta'),mm=>{
-    if(!mm&&code){clearAll();code=null;hideChat();if(MW.isActive()){const done=document.getElementById('ag');if(!done){alert(t('hostLeft'));MW.leaveGame()}}return}
+    if(!mm&&code){clearAll();code=null;hideChat();if(MW.isActive()){const done=document.getElementById('ag');if(!done){alert(MW.isFinal&&MW.isFinal()?t('ended'):t('hostLeft'));MW.leaveGame()}}return}
+    if(mm&&mm.status==='play'&&mm.host===FB.uid&&!isHost){takeOver(mm);return}
     if(mm&&mm.status==='play'&&(mm.n||1)!==mn){mn=mm.n||1;MW.clientGame(Array.from(mm.seats||[]),net())}
   });
   showChat();
@@ -254,12 +302,116 @@ async function resume(){
     presence();
     MW.clientGame(sts,n);
     saveMatch(code);
-    sub(P('players'),v=>{present=v||{}});
+    sub(P('players'),v=>{present=v||{};seatGone(v)});
     sub(P('state'),s=>MW.onState(s));
     sub(P('turn'),v=>MW.onTurn(v));
-    sub(P('meta'),mm=>{if(!mm&&code){clearAll();code=null;clearMatch();hideChat();if(MW.isActive()){const done=document.getElementById('ag');if(!done){alert(t('hostLeft'));MW.leaveGame()}}}});
+    sub(P('meta'),mm=>{if(!mm&&code){clearAll();code=null;clearMatch();hideChat();if(MW.isActive()){const done=document.getElementById('ag');if(!done){alert(MW.isFinal&&MW.isFinal()?t('ended'):t('hostLeft'));MW.leaveGame()}}return}if(mm&&mm.status==='play'&&mm.host===FB.uid&&!isHost)takeOver(mm)});
     showChat();
   }catch(e){showMain(t('err'))}
+}
+function seatGone(v){
+  const m=v||{};
+  for(const u in m){if(m[u]&&m[u].left&&!SEENLEFT[u]){SEENLEFT[u]=1;if(MW.onLeft)MW.onLeft(clean(m[u].name||'')||'?')}}
+}
+const SEENLEFT={};
+// ---- player card + friends (saved on this device) ----
+const FK='mw_friends';
+const mystats=()=>{try{const s=JSON.parse(localStorage.getItem('mw_stats')||'{}');return {g:s.games||0,w:s.wins||0,a:s.q?Math.round((s.right||0)/s.q*100):0}}catch(e){return{g:0,w:0,a:0}}};
+const friendMap=()=>{try{const v=JSON.parse(localStorage.getItem(FK)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
+const friendSave=f=>{try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}};
+function ctryName(c){const F=(window.FLAGS||[]).concat(window.FLAGS2||[]),ar=MW.getLang()!=='en';for(const f of F)if(f&&f.c===c)return ar?(f.ar||f.en||c):(f.en||f.ar||c);return c||''}
+function seatOf(uid){
+  const p=(curPlayers&&curPlayers[uid])||null;if(p)return {name:p.name,g:p.g,c:p.c,a:p.a};
+  const st=(seatList||[]).find(s=>s.uid===uid);if(st)return {name:st.name,g:st.g,c:st.c,a:st.a};
+  return null;
+}
+function profileCard(uid){
+  if(!uid||!FB)return;
+  const f=friendMap()[uid],r=seatOf(uid)||f||{};
+  const isF=!!f,me=uid===FB.uid;
+  const av=(window.MWAuth&&MWAuth.avatar)?MWAuth.avatar({a:r.a||0,g:r.g||''},132):'';
+  const fl=r.c?`<img src="${MWAuth.flagUrl(r.c)}" alt="" style="width:22px;height:15px;vertical-align:-2px"> ${esc(ctryName(r.c))}`:'';
+  const gd=r.g==='f'?t('profFemale'):r.g==='m'?t('profMale'):'';
+  const raw=(curPlayers&&curPlayers[uid]&&curPlayers[uid].st)||(me?mystats():((f&&f.st)||null));
+  const stH=raw?`<div style="margin-top:10px"><div class="bar"><span>${t('stGames')}</span><b>${raw.g||0}</b></div><div class="bar"><span>${t('stWins')}</span><b>${raw.w||0}</b></div><div class="bar"><span>${t('stAcc')}</span><b>${raw.a||0}%</b></div></div>`:`<div class="cat" style="margin-top:10px">${t('stNone')}</div>`;
+  const old=document.getElementById('mwpf');if(old)old.remove();
+  const d=document.createElement('div');d.id='mwpf';
+  d.style.cssText='position:fixed;inset:0;z-index:95;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px';
+  d.innerHTML=`<div style="max-width:330px;width:100%"><div class="card" style="text-align:center;padding:16px">
+    <div style="display:flex;justify-content:center">${av}</div>
+    <h2 style="margin:8px 0 2px">${esc(clean(r.name||'?'))}</h2>
+    <div class="cat">${gd}${gd&&fl?' · ':''}${fl}${me?' · '+t('profYouTag'):''}</div>
+    ${stH}
+    <div class="row" style="margin-top:14px">${me?'':`<button id="pfA" class="${isF?'sec':''}">${isF?t('profFriend'):t('profAdd')}</button>`}<button class="sec" id="pfX">${t('profClose')}</button></div>
+  </div></div>`;
+  document.body.appendChild(d);
+  d.onclick=e=>{if(e.target===d)d.remove()};
+  d.querySelector('#pfX').onclick=()=>d.remove();
+  const a=d.querySelector('#pfA');
+  if(a)a.onclick=()=>{
+    const fm=friendMap();
+    if(fm[uid]){delete fm[uid];a.textContent=t('profAdd');a.className='';}
+    else{fm[uid]={name:clean(r.name||'?'),g:r.g||'',c:r.c||'',a:r.a||0,t:Date.now(),st:raw||null};a.textContent=t('profFriend');a.className='sec';}
+    friendSave(fm);try{if(window.MW&&MW.menu&&document.getElementById('frL'))showMain()}catch(e){}
+  };
+}
+function shareRoom(){
+  const txt=t('shareText')+code+' · https://m220-usama.github.io/mind-wars/';
+  try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}
+  try{navigator.clipboard.writeText(txt)}catch(e){}
+}
+function friendsHTML(){
+  const fm=friendMap(),ids=Object.keys(fm).sort((a,b)=>(fm[b].t||0)-(fm[a].t||0));
+  if(!ids.length)return `<div class="cat">${t('frNone')}</div>`;
+  return ids.map(u=>`<button class="sec fr" data-f="${esc(u)}" style="display:flex;align-items:center;gap:8px;width:100%;margin:4px 0;text-align:start;font-weight:600">${(window.MWAuth&&MWAuth.avatar)?MWAuth.avatar({a:fm[u].a||0,g:fm[u].g||''},30):''}${esc(clean(fm[u].name||'?'))}</button>`).join('')+`<div class="cat" style="margin-top:4px">${t('frHint')}</div>`;
+}
+// ---- leaving a running match ----
+// Offline the game just stops. Online the seat stays in the match and a bot plays it,
+// so the others carry on; the host's seat works the same way and the engine moves to
+// the next real player. When the last real player leaves, the room is closed.
+let goneMe=false;
+async function cancelDrop(p){
+  try{
+    if(FB&&FB.cancelDrop){await FB.cancelDrop(p);return}
+    if(window.MWAuth&&MWAuth.sdk){const s=await MWAuth.sdk();await s.D.onDisconnect(s.D.ref(s.db,p)).cancel()}
+  }catch(e){}
+}
+async function quitMatch(){
+  const c=code,me=FB&&FB.uid;
+  if(!c||!me||!started){return leaveRoom()}
+  let meta=null,pl={};
+  try{meta=await FB.get(P('meta'));pl=(await FB.get(P('players')))||{}}catch(e){}
+  goneMe=true;
+  try{
+    const mine=Object.assign({},pl[me]||{name:clean(nm())||'?'},{left:1});
+    try{await FB.set(P('players/'+me),mine)}catch(e){try{await FB.remove(P('players/'+me))}catch(e2){}}
+    try{await FB.set(P('resp/'+me),{left:1})}catch(e){}
+    if(meta&&meta.status==='play'){
+      const others=Object.keys(pl).filter(u=>u!==me&&!pl[u].left);
+      if(!others.length){try{await FB.remove('rooms/'+c)}catch(e){}}
+      else if(isHost){
+        const nxt=others.sort((a,b)=>((pl[a].j||0)-(pl[b].j||0)))[0];
+        try{await FB.set(P('meta'),Object.assign({},meta,{host:nxt}))}
+        catch(e){try{await FB.remove('rooms/'+c)}catch(e2){}}
+        await cancelDrop('rooms/'+c);
+      }
+    }
+  }catch(e){}
+  clearAll();code=null;isHost=false;started=false;starting=false;seatList=null;present={};curPlayers={};hideChat();clearMatch();
+}
+// the host left: the next real player keeps the match going from the last state it saw
+function takeOver(mm){
+  if(!MW.isActive())return;
+  const fin=!!(MW.isFinal&&MW.isFinal());
+  isHost=true;started=true;goneMe=false;
+  clearAll();
+  present=curPlayers;
+  const n=net();
+  presence();
+  if(fin)MW.showFinal();else MW.hostGame(Array.from(mm.seats||[]),n,mm.level,(MW.snap&&MW.snap())||null);
+  sub(P('players'),v=>{present=v||{}});
+  sub(P('meta'),m2=>{if(!m2&&code){clearAll();code=null;hideChat();if(MW.isActive()){const d=document.getElementById('ag');if(!d){alert(t('ended'));MW.leaveGame()}}}});
+  showChat();
 }
 // ---- chat ----
 function ensureChat(){
@@ -295,5 +447,5 @@ function sendChat(){
   const me=curPlayers[FB.uid]||present[FB.uid];
   FB.push(P('chat'),{uid:FB.uid,name:clean((me&&me.name)||nm())||'?',text:txt,t:FB.now()}).catch(()=>{});
 }
-window.MWOnline={open:()=>showMain(),close:()=>{if(code)leaveRoom();else hideChat()},_dbg:()=>({code,isHost,started})};
+window.MWOnline={open:()=>showMain(),close:()=>{if(code)leaveRoom();else hideChat()},profile:uid=>profileCard(uid),friends:()=>friendMap(),_dbg:()=>({code,isHost,started})};
 })();
