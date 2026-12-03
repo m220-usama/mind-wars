@@ -1,7 +1,7 @@
 // Mind Wars v0.6 (lifelines, answer badges, category colors, bot names; v0.5 graphics + sound): territory quiz on a world map (24 regions) vs 1-3 bots. Timed questions and a flags category.
 const QTIME=15;
 const SND=n=>{try{window.MWSound&&MWSound.sfx(n)}catch(e){}};
-const CATI={history:'📜',geography:'🌍',science:'🔬',religion:'🕌',sports:'⚽',world:'🌐',flags:'🚩'};
+const CATI={history:'📜',geography:'🌍',science:'🔬',religion:'🕌',sports:'⚽',world:'🌐',flags:'🚩',arts:'🎨',tech:'💻'};
 let PV=null,FXL=[];
 const V5CSS=`
 body{background:radial-gradient(1200px 600px at 50% -10%,#2b4378 0%,#1b2a49 55%,#101b33 100%) fixed}
@@ -60,18 +60,18 @@ const V6CSS=`
 .lifes button.life:disabled{filter:grayscale(1);opacity:.45}
 `;
 (function(){const st=document.createElement('style');st.textContent=V6CSS;document.head.appendChild(st)})();
-const CATC={history:'#e0b04a',geography:'#2ea36b',science:'#3a9ad9',religion:'#16a085',sports:'#e8743b',world:'#9b6bd6',flags:'#e04a5e'};
+const CATC={history:'#e0b04a',geography:'#2ea36b',science:'#3a9ad9',religion:'#16a085',sports:'#e8743b',world:'#9b6bd6',flags:'#e04a5e',arts:'#d96fa5',tech:'#4fb0c6'};
 const LET={ar:['أ','ب','ج','د'],en:['A','B','C','D']};
 const BOTN={ar:['الصقر','الأسد الذهبي','الثعلب الماكر','الفهد','العقرب','النسر الملكي'],en:['Falcon','Golden Lion','Sly Fox','Panther','Scorpion','Royal Eagle']};
 const LIFE=[['skip','🐎'],['half','⚔️'],['ans','🔮']];
 Object.assign(I18N.ar,{L_skip:'قفزة الفارس',L_half:'السيفان',L_ans:'نور الحكيم',L_skipD:'سؤال جديد بدل ده',L_halfD:'يشطب إجابتين غلط',L_ansD:'يجاوب الصح عنك'});
 Object.assign(I18N.en,{L_skip:"Knight's Leap",L_half:'Twin Swords',L_ans:"Oracle's Light",L_skipD:'Swap for a new question',L_halfD:'Removes two wrong answers',L_ansD:'Reveals and plays the right answer'});
 (function(){const sc=document.createElement('script');sc.src='sound.js';document.head.appendChild(sc);const st=document.createElement('style');st.textContent=V5CSS;document.head.appendChild(st)})();
-Object.assign(I18N.ar.cats,{flags:"أعلام الدول"});Object.assign(I18N.en.cats,{flags:"Flags"});
+Object.assign(I18N.ar.cats,{flags:"أعلام الدول",arts:"فن وأدب",tech:"تكنولوجيا"});Object.assign(I18N.en.cats,{flags:"Flags",arts:"Arts & Literature",tech:"Technology"});
 I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
 I18N.ar.flagQ="لأي دولة هذا العلم؟";I18N.en.flagQ="Which country does this flag belong to?";
 I18N.ar.turnOf="الدور على:";I18N.en.turnOf="Turn:";I18N.ar.defend="دافع عن منطقتك";I18N.en.defend="Defend your region";I18N.ar.leave="خروج";I18N.en.leave="Leave";I18N.ar.sec="ث";I18N.en.sec="s";
-(function(){['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js'].forEach(u=>{const f=document.createElement('script');f.src=u;document.head.appendChild(f)});
+(function(){['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js'].forEach(u=>{const f=document.createElement('script');f.src=u;document.head.appendChild(f)});
 const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:#12203b;margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:#e0b04a;transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagemo{font-size:64px;text-align:center;margin:8px 0}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
 const WAR_ROUNDS=12,BONUS=2,LEVELS={easy:.4,medium:.6,hard:.8};
 const COLORS=['#2e8b57','#c0392b','#2980b9','#d68910'];
@@ -389,7 +389,7 @@ async function onTurn(turn){
 }
 
 // ---- updates (v0.5) ----
-const APP_V='0.7.0',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.8.0',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
