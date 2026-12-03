@@ -38,6 +38,12 @@
     <td align="center"><img src="docs/screenshots/final.jpg" width="100%"><br><sub>Winner | الفائز</sub></td>
     <td align="center"><img src="docs/screenshots/online.jpg" width="100%"><br><sub>Play online | اللعب أونلاين</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/profile.jpg" width="100%"><br><sub>Profile | الملف الشخصي</sub></td>
+    <td align="center"><img src="docs/screenshots/quick.jpg" width="100%"><br><sub>Quick match | لعب سريع</sub></td>
+    <td align="center"><img src="docs/screenshots/card.jpg" width="100%"><br><sub>Player card | بطاقة اللاعب</sub></td>
+    <td></td>
+  </tr>
 </table>
 
 ---
