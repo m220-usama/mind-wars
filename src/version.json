@@ -1,6 +1,6 @@
 {
- "v": "0.9.7",
+ "v": "0.9.9",
  "minNative": "0.2.0",
- "notes_ar": "زرار بلّغ عن سؤال غلط جوه اللعبة: بيفتح صفحة بلاغ جاهزة على GitHub",
- "notes_en": "Report a wrong question from inside the game: opens a ready-to-send GitHub report"
+ "notes_ar": "أونلاين: اللعبة بتستناك لو النت قطع، وتقدر ترجع للمباراة لو قفلت الصفحة أو التطبيق",
+ "notes_en": "Online: the game waits if your connection drops, and you can come back to a match after closing the page or the app"
 }
