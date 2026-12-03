@@ -1,6 +1,6 @@
 {
- "v": "0.9.4",
+ "v": "0.9.6",
  "minNative": "0.2.0",
- "notes_ar": "كروت مساعدة جديدة (وقت إضافي + سؤال تاني) وإنجازات مع شاشة إحصائيات محدثة",
- "notes_en": "New lifeline cards (extra time, another question) and achievements with an updated stats screen"
+ "notes_ar": "أسماء جديدة لكروت المساعدة (توقف الزمن ودرب آخر) وإصلاح كارت سؤال تاني أونلاين",
+ "notes_en": "New names for the two lifeline cards (Time Stop, Another Path) and a fix for Another Path in online play"
 }
