@@ -71,7 +71,7 @@ Object.assign(I18N.ar.cats,{flags:"أعلام الدول",arts:"فن وأدب",t
 I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
 I18N.ar.flagQ="لأي دولة هذا العلم؟";I18N.en.flagQ="Which country does this flag belong to?";
 I18N.ar.turnOf="الدور على:";I18N.en.turnOf="Turn:";I18N.ar.defend="دافع عن منطقتك";I18N.en.defend="Defend your region";I18N.ar.leave="خروج";I18N.en.leave="Leave";I18N.ar.sec="ث";I18N.en.sec="s";
-(function(){window.MWL=0;const DL=['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js','data/q_diff.js'];window.MWEXP=DL.length;DL.forEach(u=>{const f=document.createElement('script');f.src=u;f.onload=f.onerror=()=>{window.MWL++};document.head.appendChild(f)});
+(function(){window.MWL=0;const DL=['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js','data/q_diff.js'];window.MWEXP=DL.length;DL.forEach(u=>{const f=document.createElement('script');f.src=u;f.onload=f.onerror=()=>{window.MWL++;if(window.MWL>=window.MWEXP){try{if(document.getElementById('go'))menu()}catch(e){}}};document.head.appendChild(f)});
 const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:var(--mapB);margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagemo{font-size:64px;text-align:center;margin:8px 0}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
 const WAR_ROUNDS=12,BONUS=2,LEVELS={easy:.4,medium:.6,hard:.8},QLVL={easy:1,medium:2,hard:3};
 const COLORS_N=['#2e8b57','#c0392b','#2980b9','#d68910'],COLORS_CB=['#0072b2','#d55e00','#009e73','#cc79a7'];
@@ -119,13 +119,12 @@ function menu(){
   const l=k=>`<button class="${cfg.level===k?'on':'sec'}" data-l="${k}">${t(k)}</button>`;
   $.innerHTML=`<h1>⚔️ ${t('title')}</h1><div class="card"><div>${t('bots')}</div><div class="row">${b(1)}${b(2)}${b(3)}</div>
   <div style="margin-top:10px">${t('level')}</div><div class="row">${l('easy')}${l('medium')}${l('hard')}</div><div style="font-size:12px;opacity:.75;margin-top:6px">${t('m8_lvHint')}</div></div>
-  <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><div class="row"><button class="sec" id="dl">${t('m8_daily')}</button><button class="sec" id="st">${t('m8_stats')}</button></div><button class="sec" id="lg">${t('lang')}</button>${window.MWAuth?MWAuth.menuHTML():''}`;
+  <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><button class="sec" id="dl">${t('m8_daily')}</button><button class="sec" id="lg">${t('lang')}</button>${window.MWAuth?MWAuth.menuHTML():''}`;
   $.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{cfg.bots=+x.dataset.b;menu()});
   $.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{cfg.level=x.dataset.l;menu()});
   document.getElementById('go').onclick=()=>start();
   document.getElementById('on').onclick=openOnline;
   document.getElementById('dl').onclick=dailyPlay;
-  document.getElementById('st').onclick=statsScreen;
   document.getElementById('lg').onclick=()=>{setLang(lang==='ar'?'en':'ar');menu()};
   if(window.MWAuth)MWAuth.wireMenu();
 }
@@ -465,12 +464,16 @@ Object.assign(I18N.en,{ach_title:'Achievements',ach_firstWin:'First win',ach_str
 function toast(msg){try{const d=document.createElement('div');d.className='achtoast';d.textContent='🏅 '+msg;document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),600)},3600)}catch(e){}}
 function unlock(id){try{const s=getStats();s.ach=s.ach||{};if(s.ach[id])return;s.ach[id]=Date.now();saveStats(s);SND('ping');toast(t('ach_'+id))}catch(e){}}
 function chkContinent(){try{if(!S||S.g!==gen)return;const me=seats.findIndex(x=>x.uid===myUid);if(me<0)return;const by={};REG.forEach((r,i)=>{if(S.owner[i]===me){(by[r.cont]=by[r.cont]||[]).push(i)}});for(const c in by){const all=[];REG.forEach((r,i)=>{if(r.cont===c)all.push(i)});if(all.length>=2&&all.every(i=>S.owner[i]===me)){unlock('continent');return}}}catch(e){}}
-function statsScreen(){
-  document.body.classList.remove('ingame');gen++;const s=getStats();
+function statsHTML(){
+  const s=getStats();
   const cats=Object.keys(s.cat).filter(c=>s.cat[c][1]>0);
   const rows=cats.map(c=>{const p=pct(s.cat[c][0],s.cat[c][1]);return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${CATI[c]||''} ${t('cats')[c]||c}</span><b>${p}% <small style="opacity:.7">(${s.cat[c][0]}/${s.cat[c][1]})</small></b></div><div class="tbar"><i style="width:${p}%;background:${CATC[c]||'#e0b04a'}"></i></div></div>`}).join('');
+  return `${s.q||s.games?`<div class="card"><div class="bar"><span>${t('m8_games')}</span><b>${s.games}</b></div><div class="bar"><span>${t('m8_wins')}</span><b>${s.wins} (${pct(s.wins,s.games)}%)</b></div><div class="bar"><span>${t('m8_acc')}</span><b>${pct(s.right,s.q)}% (${s.right}/${s.q})</b></div><div class="bar"><span>${t('m8_best')}</span><b>${s.best}</b></div></div>${rows?`<div class="card"><div style="font-weight:700">${t('m8_cat')}</div>${rows}</div>`:''}<div class="card"><div style="font-weight:700">${t('ach_title')}</div><div class="achg">${ACH.map(a=>`<div class="ach ${(s.ach&&s.ach[a])?'got':''}"><span>${(s.ach&&s.ach[a])?'🏅':'🔒'}</span>${t('ach_'+a)}</div>`).join('')}</div></div>`:`<div class="card">${t('m8_none')}</div>`}`;
+}
+function statsScreen(){
+  document.body.classList.remove('ingame');gen++;
   const acc=window.MWAuth?MWAuth.acct():null;
-  $.innerHTML=`<h1>${t('m8_stats')}</h1><div class="cat" style="text-align:center;margin:-8px 0 8px">${acc?'👤 ':'📱 '}${t(acc?'au_statsAcc':'au_statsGuest')}</div>${s.q||s.games?`<div class="card"><div class="bar"><span>${t('m8_games')}</span><b>${s.games}</b></div><div class="bar"><span>${t('m8_wins')}</span><b>${s.wins} (${pct(s.wins,s.games)}%)</b></div><div class="bar"><span>${t('m8_acc')}</span><b>${pct(s.right,s.q)}% (${s.right}/${s.q})</b></div><div class="bar"><span>${t('m8_best')}</span><b>${s.best}</b></div></div>${rows?`<div class="card"><div style="font-weight:700">${t('m8_cat')}</div>${rows}</div>`:''}<div class="card"><div style="font-weight:700">${t('ach_title')}</div><div class="achg">${ACH.map(a=>`<div class="ach ${(s.ach&&s.ach[a])?'got':''}"><span>${(s.ach&&s.ach[a])?'🏅':'🔒'}</span>${t('ach_'+a)}</div>`).join('')}</div></div>`:`<div class="card">${t('m8_none')}</div>`}<button id="sb">${t('m8_back')}</button><button class="sec" id="sr">${t('m8_reset')}</button>`;
+  $.innerHTML=`<h1>${t('m8_stats')}</h1><div class="cat" style="text-align:center;margin:-8px 0 8px">${acc?'👤 ':'📱 '}${t(acc?'au_statsAcc':'au_statsGuest')}</div>${statsHTML()}<button id="sb">${t('m8_back')}</button><button class="sec" id="sr">${t('m8_reset')}</button>`;
   document.getElementById('sb').onclick=()=>menu();
   document.getElementById('sr').onclick=()=>{if(confirm(t('m8_sure'))){localStorage.removeItem('mw_stats');statsScreen()}};
 }
@@ -568,5 +571,5 @@ async function nativeUpdates(){
 }
 setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 
-window.MW={$,t,esc,bq,menu,hostGame,clientGame,onState,onTurn,leaveGame,setLang,getLang:()=>lang,getCfg:()=>cfg,isActive:()=>!!S&&S.g===gen&&!!NET};
+window.MW={$,t,esc,bq,menu,statsHTML,statsScreen,hostGame,clientGame,onState,onTurn,leaveGame,setLang,getLang:()=>lang,getCfg:()=>cfg,isActive:()=>!!S&&S.g===gen&&!!NET};
 if(window.MWAuth&&MWAuth.boot)MWAuth.boot();else menu();
