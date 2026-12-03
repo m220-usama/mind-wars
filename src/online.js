@@ -140,6 +140,13 @@ function net(){
       const o=JSON.parse(JSON.stringify(Object.assign({},turn,{id,uid})));
       FB.set(P('turn'),o).catch(()=>fin(null));
     }),
+    rematch:sts=>{if(!isHost||!code)return;
+      FB.get(P('meta')).then(m=>{if(!m)return;const n=(m.n||0)+1;
+        FB.set(P('meta'),Object.assign({},m,{status:'play',n,seats:sts})).then(()=>{
+          MW.setLang(m.lang==='en'?'en':'ar',true);
+          MW.hostGame(sts,net(),m.level).then(()=>{});
+        });
+      }).catch(()=>{});},
     leave:()=>leaveRoom()};
   return n;
 }
@@ -180,7 +187,11 @@ function beginClient(m){
   sub(P('players'),v=>{present=v||{}});
   sub(P('state'),s=>MW.onState(s));
   sub(P('turn'),v=>MW.onTurn(v));
-  sub(P('meta'),mm=>{if(!mm&&code){clearAll();code=null;hideChat();if(MW.isActive()){const done=document.getElementById('ag');if(!done){alert(t('hostLeft'));MW.leaveGame()}}}});
+  let mn=m.n||1;
+  sub(P('meta'),mm=>{
+    if(!mm&&code){clearAll();code=null;hideChat();if(MW.isActive()){const done=document.getElementById('ag');if(!done){alert(t('hostLeft'));MW.leaveGame()}}return}
+    if(mm&&mm.status==='play'&&(mm.n||1)!==mn){mn=mm.n||1;MW.clientGame(Array.from(mm.seats||[]),net())}
+  });
   showChat();
 }
 // Re-enter a match that is still running after the page or the app was closed.
