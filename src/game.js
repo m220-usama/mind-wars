@@ -71,7 +71,7 @@ Object.assign(I18N.ar.cats,{flags:"أعلام الدول",arts:"فن وأدب",t
 I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
 I18N.ar.flagQ="لأي دولة هذا العلم؟";I18N.en.flagQ="Which country does this flag belong to?";
 I18N.ar.turnOf="الدور على:";I18N.en.turnOf="Turn:";I18N.ar.defend="دافع عن منطقتك";I18N.en.defend="Defend your region";I18N.ar.leave="خروج";I18N.en.leave="Leave";I18N.ar.sec="ث";I18N.en.sec="s";
-(function(){window.MWL=0;const DL=['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js','data/q_diff.js'];window.MWEXP=DL.length;DL.forEach(u=>{const f=document.createElement('script');f.src=u;f.onload=f.onerror=()=>{window.MWL++;if(window.MWL>=window.MWEXP){try{if(document.getElementById('go'))menu()}catch(e){}}};document.head.appendChild(f)});
+(function(){window.MWL=0;const DL=['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js','data/q_diff.js','data/q_edit.js'];window.MWEXP=DL.length;DL.forEach(u=>{const f=document.createElement('script');f.src=u;f.onload=f.onerror=()=>{window.MWL++;if(window.MWL>=window.MWEXP){try{if(document.getElementById('go'))menu()}catch(e){}}};document.head.appendChild(f)});
 const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:var(--mapB);margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagemo{font-size:64px;text-align:center;margin:8px 0}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
 const WAR_ROUNDS=12,BONUS=2,LEVELS={easy:.4,medium:.6,hard:.8},QLVL={easy:1,medium:2,hard:3};
 const COLORS_N=['#2e8b57','#c0392b','#2980b9','#d68910'],COLORS_CB=['#0072b2','#d55e00','#009e73','#cc79a7'];
@@ -94,14 +94,14 @@ const name=p=>{const q=seats[p];return q.type==='bot'?BOTN[lang][((p-1)+(S&&S.bo
 const count=p=>S.owner.filter(o=>o===p).length;
 function score(p){let s=count(p);for(const c in CONT_IDS){const ids=CONT_IDS[c];if(ids.length>1&&ids.every(i=>S.owner[i]===p))s+=BONUS}return s}
 function bonusOf(p){let b=0;for(const c in CONT_IDS){const ids=CONT_IDS[c];if(ids.length>1&&ids.every(i=>S.owner[i]===p))b++}return b}
-const RETIRED=new Set(['wor60','spo47','spo91','spo43','sci24']);
+const RETIRED=new Set(['spo43','sci24']);
 const flagEmo=c=>String.fromCodePoint(...[...String(c).toUpperCase()].map(ch=>127397+ch.charCodeAt(0)));
 function flagQ(){const F=NET?window.FLAGS:(window.FLAGS||[]).concat(window.FLAGS2||[]);if(!F||F.length<4)return null;const a=F[Math.floor(Math.random()*F.length)];const opts=[a];
   while(opts.length<4){const b=F[Math.floor(Math.random()*F.length)];if(!opts.includes(b))opts.push(b)}
   opts.sort(()=>Math.random()-.5);
   return{category:'flags',q:t('flagQ'),img:a.img,fc:a.c,options:opts.map(o=>lang==='ar'?o.ar:o.en),answer:opts.indexOf(a)}}
 let POOLC={};
-function qPool(l){const x=window.QX&&QX[l]?QX[l]:[];const k=l+x.length;if(!POOLC[k])POOLC[k]=QUESTIONS[l].filter(q=>!RETIRED.has(q.id)).concat(x);return POOLC[k]}
+function qPool(l){if(window.QEDIT)QEDIT.apply();const x=window.QX&&QX[l]?QX[l]:[];const k=l+x.length+(window.QEDIT?'e':'');if(!POOLC[k])POOLC[k]=QUESTIONS[l].filter(q=>!RETIRED.has(q.id)).concat(x);return POOLC[k]}
 function shuf(q){const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return{id:q.id,category:q.category,q:q.q,options:idx.map(i=>q.options[i]),answer:idx.indexOf(q.answer)}}
 function pickQ(lv,cat){if(cat==='flags'){const fq=flagQ();if(fq)return fq}
   if(!cat&&Math.random()<1/7){const fq=flagQ();if(fq)return fq}
