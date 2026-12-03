@@ -33,3 +33,7 @@ body.ingame #app{max-width:1180px}
 body.ingame #app{max-width:760px}
 .mapwrap{max-height:calc(100vh - 200px);overflow-y:auto}
 }
+.achtoast{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:95;max-width:92vw;text-align:center;font-weight:700;padding:10px 14px;border-radius:12px;border:1px solid var(--acc);background:linear-gradient(var(--cardA),var(--cardB));box-shadow:0 8px 24px #0008;transition:opacity .5s}
+.achg{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ach{display:flex;gap:8px;align-items:center;font-size:14px;opacity:.55}
+.ach.got{opacity:1;font-weight:700}
