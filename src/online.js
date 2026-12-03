@@ -317,8 +317,9 @@ const SEENLEFT={};
 // ---- player card + friends (saved on this device) ----
 const FK='mw_friends';
 const mystats=()=>{try{const s=JSON.parse(localStorage.getItem('mw_stats')||'{}');return {g:s.games||0,w:s.wins||0,a:s.q?Math.round((s.right||0)/s.q*100):0}}catch(e){return{g:0,w:0,a:0}}};
-const friendMap=()=>{try{const v=JSON.parse(localStorage.getItem(FK)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
-const friendSave=f=>{try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}};
+const friendRaw=()=>{try{const v=JSON.parse(localStorage.getItem(FK)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
+const friendMap=()=>{const r=friendRaw(),o={};Object.keys(r).forEach(k=>{if(r[k]&&!r[k].x)o[k]=r[k]});return o};
+const friendSave=f=>{try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}try{if(window.MWAuth&&MWAuth.pushFriends)MWAuth.pushFriends()}catch(e){}};
 function ctryName(c){const F=(window.FLAGS||[]).concat(window.FLAGS2||[]),ar=MW.getLang()!=='en';for(const f of F)if(f&&f.c===c)return ar?(f.ar||f.en||c):(f.en||f.ar||c);return c||''}
 function seatOf(uid){
   const p=(curPlayers&&curPlayers[uid])||null;if(p)return {name:p.name,g:p.g,c:p.c,a:p.a};
@@ -349,8 +350,8 @@ function profileCard(uid){
   d.querySelector('#pfX').onclick=()=>d.remove();
   const a=d.querySelector('#pfA');
   if(a)a.onclick=()=>{
-    const fm=friendMap();
-    if(fm[uid]){delete fm[uid];a.textContent=t('profAdd');a.className='';}
+    const fm=friendRaw();
+    if(fm[uid]&&!fm[uid].x){fm[uid]={x:Date.now()};a.textContent=t('profAdd');a.className='';}
     else{fm[uid]={name:clean(r.name||'?'),g:r.g||'',c:r.c||'',a:r.a||0,t:Date.now(),st:raw||null};a.textContent=t('profFriend');a.className='sec';}
     friendSave(fm);try{if(window.MW&&MW.menu&&document.getElementById('frL'))showMain()}catch(e){}
   };
