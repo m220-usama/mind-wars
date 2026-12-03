@@ -64,8 +64,8 @@ const CATC={history:'#e0b04a',geography:'#2ea36b',science:'#3a9ad9',religion:'#1
 const LET={ar:['أ','ب','ج','د'],en:['A','B','C','D']};
 const BOTN={ar:['الصقر','الأسد الذهبي','الثعلب الماكر','الفهد','العقرب','النسر الملكي'],en:['Falcon','Golden Lion','Sly Fox','Panther','Scorpion','Royal Eagle']};
 const LIFE=[['skip','🐎'],['half','⚔️'],['ans','🔮'],['time','⏳'],['same','🔁']];
-Object.assign(I18N.ar,{L_time:'وقت إضافي',L_timeD:'١٠ ثواني زيادة على السؤال',L_same:'سؤال تاني',L_sameD:'سؤال تاني من نفس القسم',L_skip:'قفزة الفارس',L_half:'السيفان',L_ans:'نور الحكيم',L_skipD:'سؤال جديد بدل ده',L_halfD:'يشطب إجابتين غلط',L_ansD:'يجاوب الصح عنك'});
-Object.assign(I18N.en,{L_time:'Extra time',L_timeD:'Adds 10 seconds to this question',L_same:'Another question',L_sameD:'A new question from the same category',L_skip:"Knight's Leap",L_half:'Twin Swords',L_ans:"Oracle's Light",L_skipD:'Swap for a new question',L_halfD:'Removes two wrong answers',L_ansD:'Reveals and plays the right answer'});
+Object.assign(I18N.ar,{L_time:'توقف الزمن',L_timeD:'١٠ ثواني زيادة على السؤال',L_same:'درب آخر',L_sameD:'سؤال تاني من نفس القسم',L_skip:'قفزة الفارس',L_half:'السيفان',L_ans:'نور الحكيم',L_skipD:'سؤال جديد بدل ده',L_halfD:'يشطب إجابتين غلط',L_ansD:'يجاوب الصح عنك'});
+Object.assign(I18N.en,{L_time:'Time Stop',L_timeD:'Adds 10 seconds to this question',L_same:'Another Path',L_sameD:'A new question from the same category',L_skip:"Knight's Leap",L_half:'Twin Swords',L_ans:"Oracle's Light",L_skipD:'Swap for a new question',L_halfD:'Removes two wrong answers',L_ansD:'Reveals and plays the right answer'});
 (function(){const sc=document.createElement('script');sc.src='sound.js';document.head.appendChild(sc);const st=document.createElement('style');st.textContent=V5CSS;document.head.appendChild(st)})();
 Object.assign(I18N.ar.cats,{flags:"أعلام الدول",arts:"فن وأدب",tech:"تكنولوجيا"});Object.assign(I18N.en.cats,{flags:"Flags",arts:"Arts & Literature",tech:"Technology"});
 I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
@@ -102,12 +102,15 @@ function flagQ(){const F=NET?window.FLAGS:(window.FLAGS||[]).concat(window.FLAGS
 let POOLC={};
 function qPool(l){const x=window.QX&&QX[l]?QX[l]:[];const k=l+x.length;if(!POOLC[k])POOLC[k]=QUESTIONS[l].filter(q=>!RETIRED.has(q.id)).concat(x);return POOLC[k]}
 function shuf(q){const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return{id:q.id,category:q.category,q:q.q,options:idx.map(i=>q.options[i]),answer:idx.indexOf(q.answer)}}
-function pickQ(lv,cat){if(!cat&&Math.random()<1/7){const fq=flagQ();if(fq)return fq}
-  let pool=qPool(lang);if(cat)pool=pool.filter(q=>q.category===cat);
+function pickQ(lv,cat){if(cat==='flags'){const fq=flagQ();if(fq)return fq}
+  if(!cat&&Math.random()<1/7){const fq=flagQ();if(fq)return fq}
+  const all=qPool(lang);let pool=all;if(cat){const f=all.filter(q=>q.category===cat);if(f.length)pool=f}
   if(lv&&window.QD){const f=pool.filter(q=>QD[q.id]===lv);if(f.length)pool=f}
   const key='mw_seen_'+lang+(lv||'');let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
   const sn=new Set(seen);let cand=pool.filter(q=>!sn.has(q.id));if(!cand.length){seen=[];cand=pool}
-  const q=cand[Math.floor(Math.random()*cand.length)];seen.push(q.id);try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}
+  if(!cand.length)cand=all;
+  const q=cand[Math.floor(Math.random()*cand.length)];if(!q)return null;
+  seen.push(q.id);try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}
   return shuf(q)}
 function menu(){
   gen++;PV=null;FXL=[];NET=null;busy=false;pending=null;myUid='me';document.body.classList.remove('ingame');try{window.MWSound&&MWSound.mood('calm')}catch(e){}lang=localStorage.getItem('mw_lang')||'ar';setLang(lang);if(window.MWOnline&&MWOnline.close)MWOnline.close();
@@ -473,7 +476,7 @@ window.MWTheme={get:()=>localStorage.getItem('mw_theme')||'night',set:setTheme,c
 applyTheme(localStorage.getItem('mw_theme')||'night');applyCb();
 
 // ---- updates (v0.5) ----
-const APP_V='0.9.4',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.9.6',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
