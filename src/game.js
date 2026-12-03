@@ -192,6 +192,26 @@ const choose=(ids,hint,skip)=>new Promise(res=>{
   const sk=document.getElementById('sk');if(sk)sk.onclick=()=>fin(-1);
   if(NET)tm=setTimeout(()=>fin(skip?-1:ids[Math.floor(Math.random()*ids.length)]),PICKMS);
 });
+Object.assign(I18N.ar,{rep:'⚑ بلّغ عن سؤال غلط',repTitle:'[سؤال] ',repH:'إيه الغلط في السؤال؟ اكتب هنا:',repQ:'السؤال',repCat:'القسم',repOpt:'الاختيارات',repAns:'الإجابة الصح حسب اللعبة',repLang:'اللغة',repVer:'نسخة اللعبة',repUnk:'مش معروفة',repImg:'صورة العلم'});
+Object.assign(I18N.en,{rep:'⚑ Report a wrong question',repTitle:'[question] ',repH:'What is wrong with the question? Write here:',repQ:'Question',repCat:'Category',repOpt:'Options',repAns:'Correct answer in the game',repLang:'Language',repVer:'Game version',repUnk:'unknown',repImg:'Flag image'});
+// opens a GitHub issue already filled with the question, so a wrong fact can be reported in one tap
+function reportQ(q,ans){
+  try{
+    const cat=((CATI[q.category]||'')+' '+(t('cats')[q.category]||q.category||'')).trim();
+    const opts=(q.options||[]).map((o,i)=>LET[lang][i]+') '+o).join('  ');
+    const ansTxt=(ans!=null&&q.options&&q.options[ans]!=null)?q.options[ans]:t('repUnk');
+    const body=[t('repH'),'',
+      t('repQ')+': '+q.q,
+      t('repCat')+': '+cat,
+      t('repOpt')+': '+opts,
+      t('repAns')+': '+ansTxt,
+      (/^https:\/\/flagcdn\.com\//.test(String(q.img||''))?t('repImg')+': '+q.img:null),
+      t('repLang')+': '+(lang==='ar'?'العربية':'English'),
+      t('repVer')+': '+APP_V].filter(x=>x!==null).join('\n');
+    const url='https://github.com/m220-usama/mind-wars/issues/new?title='+encodeURIComponent(t('repTitle')+String(q.q||'').slice(0,70))+'&body='+encodeURIComponent(body);
+    window.open(url,'_blank','noopener');
+  }catch(e){}
+}
 // q has .answer for local/host play; without it (client side) returns the chosen index only.
 function ask(q,ll,used){
   const ANS=q.answer!=null?q.answer:(q.x?q.x.a:null);
@@ -199,8 +219,9 @@ function ask(q,ll,used){
     const m=document.createElement('div');m.className='card qcard';
     m.style.setProperty('--cc',CATC[q.category]||'#e0b04a');
     const lifeH=ll?`<div class="lifes">${LIFE.map(([k,ic])=>`<button class="life" data-l="${k}" title="${esc(t('L_'+k+'D'))}"${ll[k]>0?'':' disabled'}><b>${ic}</b>${t('L_'+k)}<i>${ll[k]}</i></button>`).join('')}</div>`:'';
-    m.innerHTML=`<div class="cat">${CATI[q.category]||''} ${t('cats')[q.category]}</div><div class="tbar"><i></i></div><div class="tnum"></div>${lifeH}<p>${esc(q.q)}</p>${q.img&&/^(data:image\/|https:\/\/flagcdn\.com\/)/.test(q.img)?`<img class="flagimg" src="${q.img}" alt="">`:''}${q.options.map((o,i)=>`<button class="opt" data-o="${i}"><span class="lt">${LET[lang][i]}</span><span class="tx">${esc(o)}</span></button>`).join('')}`;
+    m.innerHTML=`<div class="cat">${CATI[q.category]||''} ${t('cats')[q.category]}</div><div class="tbar"><i></i></div><div class="tnum"></div>${lifeH}<p>${esc(q.q)}</p>${q.img&&/^(data:image\/|https:\/\/flagcdn\.com\/)/.test(q.img)?`<img class="flagimg" src="${q.img}" alt="">`:''}${q.options.map((o,i)=>`<button class="opt" data-o="${i}"><span class="lt">${LET[lang][i]}</span><span class="tx">${esc(o)}</span></button>`).join('')}<button class="rep" type="button" id="repq">${t('rep')}</button>`;
     document.getElementById('ex').appendChild(m);
+    const rq=m.querySelector('#repq');if(rq)rq.onclick=e=>{e.preventDefault();e.stopPropagation();reportQ(q,ANS)};
     const fim=m.querySelector('.flagimg');if(fim&&q.fc)fim.onerror=()=>{const d=document.createElement('div');d.className='flagemo';d.textContent=flagEmo(q.fc);fim.replaceWith(d)};
     const all=m.querySelectorAll('.opt'),bar=m.querySelector('.tbar i'),num=m.querySelector('.tnum');
     let done=false,lastSec=99,total=QTIME*1000,end=Date.now()+total;
@@ -476,7 +497,7 @@ window.MWTheme={get:()=>localStorage.getItem('mw_theme')||'night',set:setTheme,c
 applyTheme(localStorage.getItem('mw_theme')||'night');applyCb();
 
 // ---- updates (v0.5) ----
-const APP_V='0.9.6',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.9.7',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
