@@ -1,6 +1,6 @@
 {
-  "v": "0.6.0",
-  "minNative": "0.2.0",
-  "notes_ar": "كروت مساعدة (قفزة الفارس، السيفان، نور الحكيم) وحروف أ ب ج د وألوان للأقسام وأسماء جديدة للخصوم",
-  "notes_en": "Lifeline cards, answer badges, category colors and new bot names"
+ "v": "0.7.0",
+ "minNative": "0.2.0",
+ "notes_ar": "٣٠٠ سؤال متراجَع من مصادر، أعلام كل الدول، ترتيب عشوائي أفضل، وكروت المساعدة في اللعب أونلاين",
+ "notes_en": "300 source-checked questions, all country flags, better random order, lifelines in online play"
 }
