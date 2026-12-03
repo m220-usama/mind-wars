@@ -71,6 +71,10 @@ Object.assign(I18N.ar.cats,{flags:"أعلام الدول",arts:"فن وأدب",t
 I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
 I18N.ar.flagQ="لأي دولة هذا العلم؟";I18N.en.flagQ="Which country does this flag belong to?";
 I18N.ar.turnOf="الدور على:";I18N.en.turnOf="Turn:";I18N.ar.defend="دافع عن منطقتك";I18N.en.defend="Defend your region";I18N.ar.leave="خروج";I18N.en.leave="Leave";I18N.ar.sec="ث";I18N.en.sec="s";
+I18N.ar.leaveQ="تسيب المباراة؟";I18N.en.leaveQ="Leave the match?";
+I18N.ar.leaveQOn="لو خرجت هيكمل بوت مكانك، والمباراة بتكمل لباقي اللاعبين.";I18N.en.leaveQOn="A bot will finish the match in your place, and the match carries on for everyone else.";
+I18N.ar.leaveQOff="لو خرجت المباراة هتقف.";I18N.en.leaveQOff="The match will stop if you leave.";
+I18N.ar.leftBot="خرج وبوت بيلعب مكانه:";I18N.en.leftBot="left, a bot plays for them:";
 (function(){window.MWL=0;const DL=['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js','data/q_diff.js','data/q_edit.js'];window.MWEXP=DL.length;DL.forEach(u=>{const f=document.createElement('script');f.src=u;f.onload=f.onerror=()=>{window.MWL++;if(window.MWL>=window.MWEXP){try{if(document.getElementById('go'))menu()}catch(e){}}};document.head.appendChild(f)});
 const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:var(--mapB);margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagemo{font-size:64px;text-align:center;margin:8px 0}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
 const WAR_ROUNDS=12,BONUS=2,LEVELS={easy:.4,medium:.6,hard:.8},QLVL={easy:1,medium:2,hard:3};
@@ -82,7 +86,7 @@ const ADJ=REG.map(r=>r.adj.map(a=>IDX[a]));
 const contShade={};REG.forEach((r,i)=>{contShade[r.cont]=(contShade[r.cont]||0);r.shade=contShade[r.cont]++%2});
 const CONT_IDS={};REG.forEach((r,i)=>(CONT_IDS[r.cont]=CONT_IDS[r.cont]||[]).push(i));
 let lang=localStorage.getItem('mw_lang')||'ar',S=null,cfg={bots:2,level:'medium'},zoomPct=(window.innerWidth>=700?100:220);
-let NET=null,myUid='me',seats=[],gen=0,busy=false,pending=null,handled=0,PICKMS=25000;
+let NET=null,myUid='me',seats=[],gen=0,busy=false,pending=null,handled=0,PICKMS=25000,LASTSNAP=null;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bq=q=>(window.MWAuth&&MWAuth.badge)?MWAuth.badge(q):'';
 const kind=p=>{const q=seats[p];if(q.type==='bot')return'bot';if(q.uid===myUid)return'local';return NET&&NET.present(q.uid)?'remote':'bot'};
@@ -175,19 +179,21 @@ function draw(extra='',onPick=null){
   const base=REG.map((r,i)=>sel.includes(i)?'':`<path d="${r.path}" fill="${fillOf(i)}" stroke="${fillOf(i)}"/>`).join('');
   const top=sel.map(i=>`<path class="sel" data-i="${i}" d="${REG[i].path}" fill="${fillOf(i)}"/><circle class="hit" data-i="${i}" cx="${REG[i].cx}" cy="${REG[i].cy}" r="5"/>`).join('');
   const labels=REG.map((r,i)=>`<text class="lbl" x="${r.cx}" y="${r.cy}">${S.cap[i]?'🏰':''}${rs(i)}${S.hp[i]>1?' ♥♥':''}</text>`).join('');
-  const sc=[...Array(S.np).keys()].map(p=>`<span class="pill" style="background:${COLORS[p]}">${bq(seats[p])}${esc(name(p))}: ${score(p)}</span>`).join('');
+  const sc=[...Array(S.np).keys()].map(p=>`<span class="pill${NET?' tap':''}" data-p="${p}" style="background:${COLORS[p]}">${bq(seats[p])}${esc(name(p))}: ${score(p)}</span>`).join('');
   const ph=S.phase===1?t('phase1'):S.phase===2?t('phase2'):t('phase3')+' · '+t('round')+' '+S.round+'/'+WAR_ROUNDS;
   document.body.classList.add('ingame');
-  $.innerHTML=`<div class="board"><div class="bar bphase"><b>${ph}</b><span class="zoom">${NET?`<button class="sec" id="lv">${t('leave')}</button>`:''}${t('zoom')}<button class="sec" data-z="-1">−</button><button class="sec" data-z="1">+</button></span></div><div class="bar bscore">${sc}</div>
+  $.innerHTML=`<div class="board"><div class="bar bphase"><b>${ph}</b><span class="zoom"><button class="sec" id="lv">${t('leave')}</button>${t('zoom')}<button class="sec" data-z="-1">−</button><button class="sec" data-z="1">+</button></span></div><div class="bar bscore">${sc}</div>
   <div class="mapwrap" dir="ltr"><svg viewBox="0 0 ${WORLD.w} ${WORLD.h}" ${shk||''} style="width:${zoomPct}%">${base}${top}${labels}${fxm}</svg></div><div class="chips bchips">${sel.length?sel.map(i=>`<button class="sec" data-i="${i}">${rn(i)}</button>`).join(''):''}</div><div class="msg bmsg">${esc(S.msg||'')}</div><div id="ex" class="bex">${extra}</div></div>`;
   const w=document.querySelector('.mapwrap');
   w.scrollLeft=sl!==null?sl:Math.max(0,w.scrollWidth*.56-w.clientWidth/2);
   $.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zoomPct=Math.max(100,Math.min(500,zoomPct+(+b.dataset.z)*80));draw(extra,onPick)});
-  const lv=document.getElementById('lv');if(lv)lv.onclick=()=>{if(confirm(t('leave')+'?'))leaveGame()};
+  const lv=document.getElementById('lv');if(lv)lv.onclick=()=>{if(confirm(t('leaveQ')+'\n'+(NET?t('leaveQOn'):t('leaveQOff'))))leaveGame()};
+  if(NET)$.querySelectorAll('.bscore [data-p]').forEach(e=>e.onclick=()=>{const s=seats[+e.dataset.p];if(s&&s.uid&&s.uid!==myUid&&window.MWOnline&&MWOnline.profile)MWOnline.profile(s.uid)});
   if(onPick)$.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>onPick(+e.dataset.i));
   if(S.phase>=2)chkContinent();
 }
-function leaveGame(){const n=NET;gen++;NET=null;if(n&&n.leave)n.leave();menu()}
+function quitTo(n,next){if(n&&n.leave){Promise.resolve(n.leave()).then(next,next)}else next()}
+function leaveGame(){const n=NET;gen++;NET=null;quitTo(n,menu)}
 // choose a region (or skip). Online: times out to a random pick (or skip).
 const choose=(ids,hint,skip)=>new Promise(res=>{
   S.ok=ids;let done=false,tm=null;
@@ -265,12 +271,14 @@ function botCapital(p){
   const pool=far.length?far:free;const i=pool[Math.floor(Math.random()*pool.length)];S.owner[i]=p;S.hp[i]=2;S.cap[i]=true;
 }
 const turnMsg=(p,txt)=>NET?`${t('turnOf')} ${name(p)}`:txt;
+function repairCapitals(){for(let p=0;p<S.np;p++){if(count(p)>0)continue;const f=freeRegions();if(!f.length)return;const i=f[Math.floor(Math.random()*f.length)];S.owner[i]=p;S.hp[i]=2;S.cap[i]=true}}
 Object.assign(I18N.ar,{mm:'🏠 القائمة الرئيسية',rm:'↩ العب تاني',waitR:'لو صاحب الغرفة بدأ مباراة جديدة هتدخل معاه تلقائي',backWait:'انقطع… بانتظار رجوعه:',backOk:'رجع ✔'});
 Object.assign(I18N.en,{mm:'🏠 Main menu',rm:'↩ Play again',waitR:'If the host starts a new match you will join it automatically',backWait:'disconnected, waiting for',backOk:'back ✔'});
 // Give a human who dropped a moment to come back before their turn is played for them.
 const GRACE=20000,WAITED={};
 async function waitBack(p){
   if(!NET)return;const s=seats[p];if(!s||s.type==='bot'||s.uid===myUid)return;
+  if(NET.left&&NET.left(s.uid))return;
   if(NET.present(s.uid)){delete WAITED[s.uid];return}
   // already waited for this player a moment ago: play for them instead of stalling every turn
   if(WAITED[s.uid]&&Date.now()-WAITED[s.uid]<120000)return;
@@ -357,7 +365,7 @@ async function attackTurn(p){
   draw();await fight(p,i);
 }
 const alive=()=>[...Array(S.np).keys()].filter(p=>count(p)>0);
-const over=()=>alive().length<=1||!alive().some(p=>seats[p].type!=='bot');
+const over=()=>alive().length<=1||!alive().some(p=>kind(p)!=='bot');
 function finalHTML(){
   const sc=[...Array(S.np).keys()].map(p=>[p,score(p),count(p),bonusOf(p)]).sort((a,b)=>b[1]-a[1]);
   const rows=sc.map(([p,s,c,b])=>`<div class="bar"><span class="pill" style="background:${COLORS[p]}">${bq(seats[p])}${esc(name(p))}</span><span>${c} ${t('regions')}${b?` + ${b}× ${t('bonus')} (+${b*BONUS})`:''} = <b>${s}</b> ${t('pts')}</span></div>`).join('');
@@ -383,12 +391,21 @@ function confetti(){
 }
 function showFinal(){
   S.final=true;S.msg='';draw(finalHTML());finalFx();
-  const ag=document.getElementById('ag');if(ag)ag.onclick=()=>{const n=NET;if(n&&n.leave)n.leave();menu()};
+  const ag=document.getElementById('ag');if(ag)ag.onclick=()=>{const n=NET;gen++;NET=null;quitTo(n,menu)};
   const rm=document.getElementById('rm');if(rm)rm.onclick=()=>{try{if(NET&&NET.rematch)NET.rematch(seats.slice());else if(!NET)start()}catch(e){}};
 }
-async function loop(){
+async function loop(resume){
   const G=gen;
   try{
+  if(resume){
+    S.owner=Array.from({length:N},(_,i)=>resume.owner&&resume.owner[i]!=null?resume.owner[i]:-1);
+    S.hp=Array.from({length:N},(_,i)=>resume.hp&&resume.hp[i]!=null?resume.hp[i]:1);
+    S.cap=Array.from({length:N},(_,i)=>!!(resume.cap&&resume.cap[i]));
+    S.phase=Math.max(2,Math.min(3,resume.phase||2));
+    S.round=Math.max(0,resume.round||0);
+    if(resume.hll)S.hll=resume.hll;
+    repairCapitals();draw();await sleep(700);
+  }else{
   S.phase=1;
   const humans=[...Array(S.np).keys()].filter(p=>seats[p].type!=='bot');
   for(const p of humans){
@@ -396,14 +413,16 @@ async function loop(){
     const c=await pickFor(p,ids,'placeCap',false);S.owner[c]=p;S.hp[c]=2;S.cap[c]=true;S.msg='';draw();
   }
   for(let p=0;p<S.np;p++)if(seats[p].type==='bot')botCapital(p);
+  }
   S.phase=2;S.msg='';draw();await sleep(500);
-  while(freeRegions().length){
+  claim:while(freeRegions().length){
     for(let p=0;p<S.np&&freeRegions().length;p++){
+      if(over())break claim;
       await claimTurn(p);draw();await sleep(kind(p)==='bot'?700:500);
     }
   }
   S.phase=3;
-  for(S.round=1;S.round<=WAR_ROUNDS;S.round++){
+  for(S.round=(resume&&resume.phase>=3&&S.round>0)?S.round:1;S.round<=WAR_ROUNDS;S.round++){
     S.msg='';draw();
     for(let p=0;p<S.np;p++){
       if(over())break;
@@ -415,10 +434,10 @@ async function loop(){
   }catch(e){if(e!=='abort')console.error(e)}
 }
 // ---- online hooks (online.js calls these) ----
-function hostGame(sts,net,level){
+function hostGame(sts,net,level,resume){
   gen++;PV=null;FXL=[];NET=net;myUid=net.uid;seats=sts;if(level)cfg.level=level;busy=false;pending=null;lastPub='';
   S={g:gen,np:seats.length,acc:LEVELS[cfg.level],owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,deck:null,ok:null};
-  return loop();
+  return loop(resume||null);
 }
 function clientGame(sts,net){
   gen++;PV=null;FXL=[];NET=net;myUid=net.uid;seats=sts;busy=false;pending=null;handled=0;
@@ -427,6 +446,7 @@ function clientGame(sts,net){
 }
 function applySnap(sn){
   if(!S||!NET||NET.host)return;
+  LASTSNAP=sn;
   S.owner=Array.from({length:N},(_,i)=>sn.owner&&sn.owner[i]!=null?sn.owner[i]:-1);
   S.hp=Array.from({length:N},(_,i)=>sn.hp&&sn.hp[i]!=null?sn.hp[i]:1);
   S.cap=Array.from({length:N},(_,i)=>!!(sn.cap&&sn.cap[i]));
@@ -435,7 +455,7 @@ function applySnap(sn){
   const pl=S.ln;S.ln=Array.isArray(sn.ln)?Array.from(sn.ln).map(Number):null;if(S.ln&&!pl)SND('atk');
   if(S.final)showFinalClient();else draw();
 }
-function showFinalClient(){draw(finalHTML());finalFx();const ag=document.getElementById('ag');if(ag)ag.onclick=()=>{const n=NET;if(n&&n.leave)n.leave();menu()}}
+function showFinalClient(){draw(finalHTML());finalFx();const ag=document.getElementById('ag');if(ag)ag.onclick=()=>{const n=NET;gen++;NET=null;quitTo(n,menu)}}
 function onState(sn){if(!sn)return;if(busy){pending=sn;return}applySnap(sn)}
 async function onTurn(turn){
   if(!turn||!NET||NET.host||turn.uid!==myUid||handled===turn.id)return;
@@ -573,5 +593,6 @@ async function nativeUpdates(){
 }
 setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 
-window.MW={$,t,esc,bq,menu,statsHTML,statsScreen,hostGame,clientGame,onState,onTurn,leaveGame,setLang,getLang:()=>lang,getCfg:()=>cfg,isActive:()=>!!S&&S.g===gen&&!!NET};
+function onLeft(nm){if(!S||S.g!==gen)return;S.msg=t('leftBot')+' '+nm;draw()}
+window.MW={$,t,esc,bq,menu,statsHTML,statsScreen,hostGame,clientGame,onState,onTurn,leaveGame,setLang,getLang:()=>lang,getCfg:()=>cfg,isActive:()=>!!S&&S.g===gen&&!!NET,snap:()=>LASTSNAP,isFinal:()=>!!(S&&S.final),onLeft,showFinal};
 if(window.MWAuth&&MWAuth.boot)MWAuth.boot();else menu();
