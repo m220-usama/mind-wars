@@ -20,3 +20,16 @@ button.sec{background:var(--secB);color:var(--secF)}button.on{background:var(--b
 .msg{min-height:22px;text-align:center;color:var(--acc);margin:6px 0}.cat{font-size:12px;opacity:.7}
 .zoom{display:flex;gap:6px;justify-content:flex-end;font-size:13px;align-items:center}.zoom button{width:auto;padding:4px 12px;margin:2px}
 .opt.sel{outline:3px solid var(--acc)}
+.board{display:block}
+@media (min-width:900px){
+#app{max-width:640px}
+body.ingame #app{max-width:1180px}
+.board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"phase phase" "map score" "map chips" "map msg" "map ex";grid-template-rows:auto auto auto auto 1fr;gap:8px 18px;align-items:start}
+.bphase{grid-area:phase}.bscore{grid-area:score}.bchips{grid-area:chips}.bmsg{grid-area:msg}.bex{grid-area:ex}
+.mapwrap{grid-area:map;max-height:calc(100vh - 150px);overflow-y:auto}
+.bmsg{min-height:0}
+}
+@media (min-width:700px) and (max-width:899px){
+body.ingame #app{max-width:760px}
+.mapwrap{max-height:calc(100vh - 200px);overflow-y:auto}
+}
