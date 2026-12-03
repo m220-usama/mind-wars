@@ -71,8 +71,8 @@ Object.assign(I18N.ar.cats,{flags:"أعلام الدول"});Object.assign(I18N.e
 I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
 I18N.ar.flagQ="لأي دولة هذا العلم؟";I18N.en.flagQ="Which country does this flag belong to?";
 I18N.ar.turnOf="الدور على:";I18N.en.turnOf="Turn:";I18N.ar.defend="دافع عن منطقتك";I18N.en.defend="Defend your region";I18N.ar.leave="خروج";I18N.en.leave="Leave";I18N.ar.sec="ث";I18N.en.sec="s";
-(function(){const f=document.createElement('script');f.src='data/flags.js';document.head.appendChild(f);
-const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:#12203b;margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:#e0b04a;transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
+(function(){['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js'].forEach(u=>{const f=document.createElement('script');f.src=u;document.head.appendChild(f)});
+const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:#12203b;margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:#e0b04a;transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagemo{font-size:64px;text-align:center;margin:8px 0}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
 const WAR_ROUNDS=12,BONUS=2,LEVELS={easy:.4,medium:.6,hard:.8};
 const COLORS=['#2e8b57','#c0392b','#2980b9','#d68910'];
 const CONT_BASE={as:['#b5694a','#a05a3e'],af:['#c9a227','#b38f1f'],na:['#4a8fb3','#3d7a9a'],sa:['#6a994e','#5a8541'],eu:['#8e6bbf','#7a59a8'],oc:['#2a9d8f','#228b7e'],an:['#9fb4c7','#8aa0b5']};
@@ -92,11 +92,20 @@ const name=p=>{const q=seats[p];return q.type==='bot'?BOTN[lang][((p-1)+(S&&S.bo
 const count=p=>S.owner.filter(o=>o===p).length;
 function score(p){let s=count(p);for(const c in CONT_IDS){const ids=CONT_IDS[c];if(ids.length>1&&ids.every(i=>S.owner[i]===p))s+=BONUS}return s}
 function bonusOf(p){let b=0;for(const c in CONT_IDS){const ids=CONT_IDS[c];if(ids.length>1&&ids.every(i=>S.owner[i]===p))b++}return b}
-function flagQ(){const F=window.FLAGS;if(!F||F.length<4)return null;const a=F[Math.floor(Math.random()*F.length)];const opts=[a];
+const RETIRED=new Set(['wor60','spo47','spo91','spo43','sci24']);
+const flagEmo=c=>String.fromCodePoint(...[...String(c).toUpperCase()].map(ch=>127397+ch.charCodeAt(0)));
+function flagQ(){const F=NET?window.FLAGS:(window.FLAGS||[]).concat(window.FLAGS2||[]);if(!F||F.length<4)return null;const a=F[Math.floor(Math.random()*F.length)];const opts=[a];
   while(opts.length<4){const b=F[Math.floor(Math.random()*F.length)];if(!opts.includes(b))opts.push(b)}
   opts.sort(()=>Math.random()-.5);
-  return{category:'flags',q:t('flagQ'),img:a.img,options:opts.map(o=>lang==='ar'?o.ar:o.en),answer:opts.indexOf(a)}}
-function pickQ(){if(Math.random()<1/7){const fq=flagQ();if(fq)return fq}const pool=QUESTIONS[lang];if(!S.deck||!S.deck.length)S.deck=pool.map((_,i)=>i).sort(()=>Math.random()-.5);return pool[S.deck.pop()]}
+  return{category:'flags',q:t('flagQ'),img:a.img,fc:a.c,options:opts.map(o=>lang==='ar'?o.ar:o.en),answer:opts.indexOf(a)}}
+let POOLC={};
+function qPool(l){const x=window.QX&&QX[l]?QX[l]:[];const k=l+x.length;if(!POOLC[k])POOLC[k]=QUESTIONS[l].filter(q=>!RETIRED.has(q.id)).concat(x);return POOLC[k]}
+function shuf(q){const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return{id:q.id,category:q.category,q:q.q,options:idx.map(i=>q.options[i]),answer:idx.indexOf(q.answer)}}
+function pickQ(){if(Math.random()<1/7){const fq=flagQ();if(fq)return fq}
+  const pool=qPool(lang),key='mw_seen_'+lang;let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+  const sn=new Set(seen);let cand=pool.filter(q=>!sn.has(q.id));if(!cand.length){seen=[];cand=pool}
+  const q=cand[Math.floor(Math.random()*cand.length)];seen.push(q.id);try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}
+  return shuf(q)}
 function menu(){
   gen++;PV=null;FXL=[];NET=null;busy=false;pending=null;myUid='me';try{window.MWSound&&MWSound.mood('calm')}catch(e){}lang=localStorage.getItem('mw_lang')||'ar';setLang(lang);if(window.MWOnline&&MWOnline.close)MWOnline.close();
   const b=n=>`<button class="${cfg.bots===n?'on':'sec'}" data-b="${n}">${n}</button>`;
@@ -174,13 +183,15 @@ const choose=(ids,hint,skip)=>new Promise(res=>{
   if(NET)tm=setTimeout(()=>fin(skip?-1:ids[Math.floor(Math.random()*ids.length)]),PICKMS);
 });
 // q has .answer for local/host play; without it (client side) returns the chosen index only.
-function ask(q,ll){
+function ask(q,ll,used){
+  const ANS=q.answer!=null?q.answer:(q.x?q.x.a:null);
   return new Promise(res=>{
     const m=document.createElement('div');m.className='card qcard';
     m.style.setProperty('--cc',CATC[q.category]||'#e0b04a');
     const lifeH=ll?`<div class="lifes">${LIFE.map(([k,ic])=>`<button class="life" data-l="${k}" title="${esc(t('L_'+k+'D'))}"${ll[k]>0?'':' disabled'}><b>${ic}</b>${t('L_'+k)}<i>${ll[k]}</i></button>`).join('')}</div>`:'';
-    m.innerHTML=`<div class="cat">${CATI[q.category]||''} ${t('cats')[q.category]}</div><div class="tbar"><i></i></div><div class="tnum"></div>${lifeH}<p>${esc(q.q)}</p>${q.img&&/^data:image\//.test(q.img)?`<img class="flagimg" src="${q.img}" alt="">`:''}${q.options.map((o,i)=>`<button class="opt" data-o="${i}"><span class="lt">${LET[lang][i]}</span><span class="tx">${esc(o)}</span></button>`).join('')}`;
+    m.innerHTML=`<div class="cat">${CATI[q.category]||''} ${t('cats')[q.category]}</div><div class="tbar"><i></i></div><div class="tnum"></div>${lifeH}<p>${esc(q.q)}</p>${q.img&&/^(data:image\/|https:\/\/flagcdn\.com\/)/.test(q.img)?`<img class="flagimg" src="${q.img}" alt="">`:''}${q.options.map((o,i)=>`<button class="opt" data-o="${i}"><span class="lt">${LET[lang][i]}</span><span class="tx">${esc(o)}</span></button>`).join('')}`;
     document.getElementById('ex').appendChild(m);
+    const fim=m.querySelector('.flagimg');if(fim&&q.fc)fim.onerror=()=>{const d=document.createElement('div');d.className='flagemo';d.textContent=flagEmo(q.fc);fim.replaceWith(d)};
     const all=m.querySelectorAll('.opt'),bar=m.querySelector('.tbar i'),num=m.querySelector('.tnum');
     let done=false,lastSec=99;const end=Date.now()+QTIME*1000;
     const tick=()=>{const left=Math.max(0,end-Date.now());const sc2=Math.ceil(left/1000);if(!done&&left>0&&left<5000&&sc2!==lastSec){lastSec=sc2;SND('tick')}bar.style.width=(left/(QTIME*1000)*100)+'%';bar.classList.toggle('low',left<5000);num.textContent=Math.ceil(left/1000)+' '+t('sec');if(left<=0&&!done)finish(-1)};
@@ -194,11 +205,11 @@ function ask(q,ll){
       await sleep(i>=0?900:1400);res(i)}
     all.forEach(b=>b.onclick=()=>finish(+b.dataset.o));
     if(ll)m.querySelectorAll('.life').forEach(b=>b.onclick=async()=>{
-      const k=b.dataset.l;if(done||!(ll[k]>0)||q.answer==null)return;
-      ll[k]--;SND('ping');m.querySelectorAll('.life').forEach(x=>{if(x.dataset.l===k){x.querySelector('i').textContent=ll[k];x.disabled=true}});
+      const k=b.dataset.l;if(done||!(ll[k]>0)||ANS==null)return;
+      ll[k]--;if(used)used.push(k);SND('ping');m.querySelectorAll('.life').forEach(x=>{if(x.dataset.l===k){x.querySelector('i').textContent=ll[k];x.disabled=true}});
       if(k==='skip'){done=true;clearInterval(timer);all.forEach(x=>x.disabled=true);await sleep(250);res(-2);return}
-      if(k==='half'){const wr=[0,1,2,3].filter(j=>j!==q.answer&&!all[j].classList.contains('gone')).sort(()=>Math.random()-.5).slice(0,2);wr.forEach(j=>{all[j].classList.add('gone');all[j].disabled=true});b.disabled=true;return}
-      if(k==='ans'){all[q.answer].classList.add('glow');b.disabled=true;m.querySelectorAll('.life').forEach(x=>x.disabled=true);await sleep(900);finish(q.answer)}
+      if(k==='half'){const wr=(q.answer!=null?[0,1,2,3].filter(j=>j!==q.answer&&!all[j].classList.contains('gone')).sort(()=>Math.random()-.5).slice(0,2):q.x.h.filter(j=>j!==ANS&&j>=0&&j<4));wr.forEach(j=>{all[j].classList.add('gone');all[j].disabled=true});b.disabled=true;return}
+      if(k==='ans'){all[ANS].classList.add('glow');b.disabled=true;m.querySelectorAll('.life').forEach(x=>x.disabled=true);await sleep(900);finish(ANS)}
     });
     m.scrollIntoView({block:'nearest'});
   });
@@ -224,13 +235,22 @@ async function answerFor(p,msg){
   if(msg!==undefined)S.msg=msg;
   draw();
   if(k==='local'){
-    const ll=NET?null:S.ll;
+    const ll=NET?lifeOf(myUid):S.ll;
     for(;;){const r=await ask(q,ll);if(r===-2){q=pickQ();draw();continue}return r===q.answer}
   }
-  const strip={category:q.category,q:q.q,options:q.options};if(q.img)strip.img=q.img;
-  const r=await NET.request(seats[p].uid,{type:'q',q:strip},QTIME*1000+3500);
-  return !!r&&r.c===q.answer;
+  const uid=seats[p].uid,L=lifeOf(uid);let r=null;
+  for(let tries=0;;tries++){
+    const strip={category:q.category,q:q.q,options:q.options};if(q.img)strip.img=q.img;
+    strip.x={h:[0,1,2,3].filter(j=>j!==q.answer).sort(()=>Math.random()-.5).slice(0,2),a:q.answer};
+    r=await NET.request(uid,{type:'q',q:strip},QTIME*1000+3500);
+    if(r&&r.s===1&&L.skip>0&&tries<3){L.skip--;q=pickQ();continue}
+    break}
+  if(!r||r.s===1)return false;
+  let ok=r.c===q.answer;
+  (Array.isArray(r.u)?r.u:[]).forEach(k=>{if(k==='half'||k==='ans'){if(L[k]>0)L[k]--;else ok=false}});
+  return ok;
 }
+function lifeOf(uid){S.hll=S.hll||{};return S.hll[uid]=S.hll[uid]||{skip:1,half:1,ans:1}}
 // pick a region for seat p (local UI or remote); returns index or -1 (skip)
 async function pickFor(p,ids,hintKey,skip){
   const k=kind(p);
@@ -341,7 +361,7 @@ function hostGame(sts,net,level){
 }
 function clientGame(sts,net){
   gen++;PV=null;FXL=[];NET=net;myUid=net.uid;seats=sts;busy=false;pending=null;handled=0;
-  S={g:gen,np:seats.length,acc:.5,owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,ok:null};
+  S={g:gen,np:seats.length,acc:.5,owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,ok:null,cl:{skip:1,half:1,ans:1}};
   draw();
 }
 function applySnap(sn){
@@ -359,17 +379,17 @@ async function onTurn(turn){
   if(!turn||!NET||NET.host||turn.uid!==myUid||handled===turn.id)return;
   handled=turn.id;busy=true;const G=gen;SND('ping');
   try{
-    let c;
-    if(turn.type==='q'){S.msg='';draw();c=await ask(turn.q)}
+    let c,extra=null;
+    if(turn.type==='q'){S.msg='';draw();const used=[];c=await ask(turn.q,turn.q&&turn.q.x?S.cl:null,used);if(c===-2){c=-1;extra={s:1}}else if(used.length)extra={u:used}}
     else{const ids=Array.from(turn.ids||[]);c=await choose(ids,t(turn.hint),!!turn.skip)}
     if(G!==gen)return;
-    NET.respond(turn.id,{c});
+    NET.respond(turn.id,Object.assign({c},extra||{}));
   }catch(e){if(e!=='abort')console.error(e)}
   finally{if(G===gen){busy=false;S.ok=null;if(pending){const p=pending;pending=null;applySnap(p)}else draw()}}
 }
 
 // ---- updates (v0.5) ----
-const APP_V='0.6.0',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.7.0',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
