@@ -28,7 +28,8 @@ button.sec{background:var(--secB);color:var(--secF)}button.on{background:var(--b
 body.ingame #app{max-width:1180px}
 .board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"phase phase" "map score" "map chips" "map msg" "map ex";grid-template-rows:auto auto auto auto 1fr;gap:8px 18px;align-items:start}
 .bphase{grid-area:phase}.bscore{grid-area:score}.bchips{grid-area:chips}.bmsg{grid-area:msg}.bex{grid-area:ex}
-.mapwrap{grid-area:map;max-height:calc(100vh - 150px);overflow-y:auto}
+.mapwrap{grid-area:map;max-height:none;height:calc(100vh - 160px);overflow-y:hidden;display:flex;align-items:center}
+.mapwrap svg{height:100%}
 .bmsg{min-height:0}
 }
 @media (min-width:700px) and (max-width:899px){
