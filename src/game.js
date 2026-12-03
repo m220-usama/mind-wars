@@ -81,7 +81,7 @@ const REG=WORLD.regions,N=REG.length,IDX={};REG.forEach((r,i)=>IDX[r.id]=i);
 const ADJ=REG.map(r=>r.adj.map(a=>IDX[a]));
 const contShade={};REG.forEach((r,i)=>{contShade[r.cont]=(contShade[r.cont]||0);r.shade=contShade[r.cont]++%2});
 const CONT_IDS={};REG.forEach((r,i)=>(CONT_IDS[r.cont]=CONT_IDS[r.cont]||[]).push(i));
-let lang=localStorage.getItem('mw_lang')||'ar',S=null,cfg={bots:2,level:'medium'},zoomPct=220;
+let lang=localStorage.getItem('mw_lang')||'ar',S=null,cfg={bots:2,level:'medium'},zoomPct=(window.innerWidth>=700?100:220);
 let NET=null,myUid='me',seats=[],gen=0,busy=false,pending=null,handled=0,PICKMS=25000;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kind=p=>{const q=seats[p];if(q.type==='bot')return'bot';if(q.uid===myUid)return'local';return NET&&NET.present(q.uid)?'remote':'bot'};
@@ -109,7 +109,7 @@ function pickQ(lv){if(Math.random()<1/7){const fq=flagQ();if(fq)return fq}
   const q=cand[Math.floor(Math.random()*cand.length)];seen.push(q.id);try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}
   return shuf(q)}
 function menu(){
-  gen++;PV=null;FXL=[];NET=null;busy=false;pending=null;myUid='me';try{window.MWSound&&MWSound.mood('calm')}catch(e){}lang=localStorage.getItem('mw_lang')||'ar';setLang(lang);if(window.MWOnline&&MWOnline.close)MWOnline.close();
+  gen++;PV=null;FXL=[];NET=null;busy=false;pending=null;myUid='me';document.body.classList.remove('ingame');try{window.MWSound&&MWSound.mood('calm')}catch(e){}lang=localStorage.getItem('mw_lang')||'ar';setLang(lang);if(window.MWOnline&&MWOnline.close)MWOnline.close();
   const b=n=>`<button class="${cfg.bots===n?'on':'sec'}" data-b="${n}">${n}</button>`;
   const l=k=>`<button class="${cfg.level===k?'on':'sec'}" data-l="${k}">${t(k)}</button>`;
   $.innerHTML=`<h1>⚔️ ${t('title')}</h1><div class="card"><div>${t('bots')}</div><div class="row">${b(1)}${b(2)}${b(3)}</div>
@@ -168,9 +168,9 @@ function draw(extra='',onPick=null){
   const labels=REG.map((r,i)=>`<text class="lbl" x="${r.cx}" y="${r.cy}">${S.cap[i]?'🏰':''}${rs(i)}${S.hp[i]>1?' ♥♥':''}</text>`).join('');
   const sc=[...Array(S.np).keys()].map(p=>`<span class="pill" style="background:${COLORS[p]}">${esc(name(p))}: ${score(p)}</span>`).join('');
   const ph=S.phase===1?t('phase1'):S.phase===2?t('phase2'):t('phase3')+' · '+t('round')+' '+S.round+'/'+WAR_ROUNDS;
-  const chips=sel.length?`<div class="chips">${sel.map(i=>`<button class="sec" data-i="${i}">${rn(i)}</button>`).join('')}</div>`:'';
-  $.innerHTML=`<div class="bar"><b>${ph}</b><span class="zoom">${NET?`<button class="sec" id="lv">${t('leave')}</button>`:''}${t('zoom')}<button class="sec" data-z="-1">−</button><button class="sec" data-z="1">+</button></span></div><div class="bar">${sc}</div>
-  <div class="mapwrap" dir="ltr"><svg viewBox="0 0 ${WORLD.w} ${WORLD.h}" ${shk||''} style="width:${zoomPct}%">${base}${top}${labels}${fxm}</svg></div>${chips}<div class="msg">${esc(S.msg||'')}</div><div id="ex">${extra}</div>`;
+  document.body.classList.add('ingame');
+  $.innerHTML=`<div class="board"><div class="bar bphase"><b>${ph}</b><span class="zoom">${NET?`<button class="sec" id="lv">${t('leave')}</button>`:''}${t('zoom')}<button class="sec" data-z="-1">−</button><button class="sec" data-z="1">+</button></span></div><div class="bar bscore">${sc}</div>
+  <div class="mapwrap" dir="ltr"><svg viewBox="0 0 ${WORLD.w} ${WORLD.h}" ${shk||''} style="width:${zoomPct}%">${base}${top}${labels}${fxm}</svg></div><div class="chips bchips">${sel.length?sel.map(i=>`<button class="sec" data-i="${i}">${rn(i)}</button>`).join(''):''}</div><div class="msg bmsg">${esc(S.msg||'')}</div><div id="ex" class="bex">${extra}</div></div>`;
   const w=document.querySelector('.mapwrap');
   w.scrollLeft=sl!==null?sl:Math.max(0,w.scrollWidth*.56-w.clientWidth/2);
   $.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zoomPct=Math.max(100,Math.min(500,zoomPct+(+b.dataset.z)*80));draw(extra,onPick)});
@@ -309,7 +309,7 @@ function finalHTML(){
   return `<div class="card"><div class="trophy">🏆</div><h2 style="text-align:center">${t('win')}: ${esc(name(sc[0][0]))}</h2>${rows}</div><button id="ag">${t('again')}</button>`;
 }
 function finalFx(){
-  if(S.fxDone)return;S.fxDone=true;
+  document.body.classList.remove('ingame');if(S.fxDone)return;S.fxDone=true;
   const sc=[...Array(S.np).keys()].map(p=>[p,score(p)]).sort((a,b)=>b[1]-a[1]);
   const me=seats.findIndex(x=>x.uid===myUid);const win=sc[0][0]===me;
   recGame(win);SND(win?'win':'lose');if(win)confetti();
@@ -403,7 +403,7 @@ function rec(cat,ok){const s=getStats();s.q++;if(ok)s.right++;const c=s.cat[cat]
 function recGame(win){const s=getStats();s.games++;if(win)s.wins++;saveStats(s)}
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 function statsScreen(){
-  gen++;const s=getStats();
+  document.body.classList.remove('ingame');gen++;const s=getStats();
   const cats=Object.keys(s.cat).filter(c=>s.cat[c][1]>0);
   const rows=cats.map(c=>{const p=pct(s.cat[c][0],s.cat[c][1]);return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${CATI[c]||''} ${t('cats')[c]||c}</span><b>${p}% <small style="opacity:.7">(${s.cat[c][0]}/${s.cat[c][1]})</small></b></div><div class="tbar"><i style="width:${p}%;background:${CATC[c]||'#e0b04a'}"></i></div></div>`}).join('');
   $.innerHTML=`<h1>${t('m8_stats')}</h1>${s.q||s.games?`<div class="card"><div class="bar"><span>${t('m8_games')}</span><b>${s.games}</b></div><div class="bar"><span>${t('m8_wins')}</span><b>${s.wins} (${pct(s.wins,s.games)}%)</b></div><div class="bar"><span>${t('m8_acc')}</span><b>${pct(s.right,s.q)}% (${s.right}/${s.q})</b></div><div class="bar"><span>${t('m8_best')}</span><b>${s.best}</b></div></div>${rows?`<div class="card"><div style="font-weight:700">${t('m8_cat')}</div>${rows}</div>`:''}`:`<div class="card">${t('m8_none')}</div>`}<button id="sb">${t('m8_back')}</button><button class="sec" id="sr">${t('m8_reset')}</button>`;
@@ -427,7 +427,7 @@ function dailyResult(d){
 }
 async function dailyPlay(){
   if((window.MWL||0)<(window.MWEXP||0)){alert(t('m8_wait'));return}
-  gen++;const G=gen;PV=null;NET=null;const k=dayKey(),st=getStats();
+  document.body.classList.remove('ingame');gen++;const G=gen;PV=null;NET=null;const k=dayKey(),st=getStats();
   if(st.daily&&st.daily.date===k){$.innerHTML='';dailyResult(st.daily);return}
   const qs=dailyQs(k),marks=[];let score=0;
   $.innerHTML=`<h1>📅 ${t('m8_dTitle')}</h1><div class="card" id="dp" style="text-align:center"></div><div id="ex"></div><button class="sec" id="db">${t('m8_back')}</button>`;
@@ -460,7 +460,7 @@ window.MWTheme={get:()=>localStorage.getItem('mw_theme')||'night',set:setTheme,c
 applyTheme(localStorage.getItem('mw_theme')||'night');applyCb();
 
 // ---- updates (v0.5) ----
-const APP_V='0.9.0',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.9.1',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
