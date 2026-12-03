@@ -1,6 +1,6 @@
 {
- "v": "0.9.18",
+ "v": "0.9.19",
  "minNative": "0.2.0",
- "notes_ar": "مراجعة الأسئلة: صياغة أوضح لعشرات الأسئلة، و40 سؤال جديد، ورجوع 3 أسئلة بتواريخ محددة",
- "notes_en": "Question review: clearer wording on dozens of questions, 40 new questions, and 3 questions restored with dated wording"
+ "notes_ar": "صور رمزية مرسومة: اختار شكل يعجبك من 24 وش، ويظهر جنب اسمك في المباراة وقائمة الغرف، ولكل بوت وش ثابت",
+ "notes_en": "Drawn avatars: pick one of 24 faces; it shows next to your name in matches and the room list, and every bot gets its own fixed face"
 }
