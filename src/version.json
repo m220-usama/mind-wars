@@ -1,6 +1,6 @@
 {
- "v": "0.9.0",
+ "v": "0.9.1",
  "minNative": "0.2.0",
- "notes_ar": "مظهر جديد: ثيمات ليلي ورملي وأخضر، وألوان خريطة بديلة لعمى الألوان",
- "notes_en": "New look: night, sand and green themes, plus alternative map colours for colour blindness"
+ "notes_ar": "شاشة الكمبيوتر والتابلت بقت أحسن: الخريطة أكبر والسؤال جنب الخريطة",
+ "notes_en": "Better desktop and tablet screens: a bigger map with the question card next to it"
 }
