@@ -1,6 +1,6 @@
 {
- "v": "0.8.1",
+ "v": "0.8.2",
  "minNative": "0.2.0",
- "notes_ar": "تحدي يومي جديد: ١٠ أسئلة كل يوم بنفس الترتيب للكل، وصفحة إحصائياتك (مباريات، انتصارات، دقة الإجابات، وأداؤك في كل قسم)",
- "notes_en": "New daily challenge: 10 questions every day, the same for everyone, plus a stats screen (matches, wins, accuracy and per-category performance)"
+ "notes_ar": "مستويات صعوبة حقيقية للأسئلة: سهل/متوسط/صعب. المستوى بيحدد صعوبة الأسئلة اللي بتجاوب عليها وقوة الكمبيوتر",
+ "notes_en": "Real question difficulty levels: easy/medium/hard. The level sets how hard your questions are and how strong the bots are"
 }
