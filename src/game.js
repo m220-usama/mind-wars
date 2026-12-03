@@ -4,26 +4,26 @@ const SND=n=>{try{window.MWSound&&MWSound.sfx(n)}catch(e){}};
 const CATI={history:'📜',geography:'🌍',science:'🔬',religion:'🕌',sports:'⚽',world:'🌐',flags:'🚩',arts:'🎨',tech:'💻'};
 let PV=null,FXL=[];
 const V5CSS=`
-body{background:radial-gradient(1200px 600px at 50% -10%,#2b4378 0%,#1b2a49 55%,#101b33 100%) fixed}
+body{background:radial-gradient(1200px 600px at 50% -10%,var(--bgA) 0%,var(--bgB) 55%,var(--bgC) 100%) fixed}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 30%,#e0b04a18 0,transparent 40%),radial-gradient(circle at 80% 70%,#2980b925 0,transparent 45%);animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(3%,-2%) scale(1.08)}}
 #app{position:relative}
-h1{letter-spacing:1px;background:linear-gradient(#fff1c4,#e0b04a);-webkit-background-clip:text;background-clip:text;color:transparent;animation:glow 3s ease-in-out infinite alternate}
+h1{letter-spacing:1px;background:linear-gradient(var(--h1a),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;animation:glow 3s ease-in-out infinite alternate}
 @keyframes glow{from{filter:drop-shadow(0 0 2px #e0b04a55)}to{filter:drop-shadow(0 0 10px #e0b04acc)}}
-button{background:linear-gradient(#f0c35f,#d9a23a);box-shadow:0 3px 0 #a87a1f,0 6px 14px #0006;transition:transform .08s,box-shadow .08s}
-button:active{transform:translateY(3px);box-shadow:0 0 0 #a87a1f,0 2px 6px #0006}
-button.sec{background:linear-gradient(#456aa5,#35507f);box-shadow:0 3px 0 #22365a,0 6px 14px #0005}
-.card{background:linear-gradient(#2a4170,#223859);border:1px solid #ffffff1f;box-shadow:0 8px 24px #0006}
+button{background:linear-gradient(var(--btnA),var(--btnB));color:var(--btnF);box-shadow:0 3px 0 var(--btnC),0 6px 14px var(--shadow);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:0 0 0 var(--btnC),0 2px 6px var(--shadow)}
+button.sec{background:linear-gradient(var(--secA),var(--secB));color:var(--secF);box-shadow:0 3px 0 var(--secC),0 6px 14px var(--shadow)}
+.card{background:linear-gradient(var(--cardA),var(--cardB));border:1px solid var(--line);box-shadow:0 8px 24px var(--shadow)}
 .qcard{animation:cardin .3s ease-out}
 @keyframes cardin{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
 .qcard .opt{animation:optin .35s both}.qcard .opt:nth-of-type(1){animation-delay:.05s}.qcard .opt:nth-of-type(2){animation-delay:.12s}.qcard .opt:nth-of-type(3){animation-delay:.19s}.qcard .opt:nth-of-type(4){animation-delay:.26s}
 @keyframes optin{from{transform:translateX(18px);opacity:0}to{transform:none;opacity:1}}
-.mapwrap{background:radial-gradient(circle at 50% 40%,#1c3f6e 0%,#12284a 60%,#0b1a33 100%);box-shadow:inset 0 0 40px #000a,0 6px 20px #0006;border:1px solid #ffffff18}
-.mapwrap path{stroke:#ffffff55 !important;stroke-width:.25}
-.mapwrap path.sel{stroke:#ffe27a !important;stroke-width:1.2;filter:drop-shadow(0 0 1.5px #ffd54a)}
+.mapwrap{background:radial-gradient(circle at 50% 40%,var(--mapA) 0%,var(--mapB) 60%,var(--mapC) 100%);box-shadow:inset 0 0 40px #0005,0 6px 20px var(--shadow);border:1px solid var(--line)}
+.mapwrap path{stroke:var(--mapS) !important;stroke-width:.25}
+.mapwrap path.sel{stroke:var(--accL) !important;stroke-width:1.2;filter:drop-shadow(0 0 1.5px var(--accL))}
 .pill{box-shadow:0 2px 6px #0006;border:1px solid #ffffff44;font-weight:700}
 .tbar{height:10px;border-radius:6px;box-shadow:inset 0 1px 3px #000a}
-.opt{background:linear-gradient(#456aa5,#35507f);border:1px solid #ffffff22}
+.opt{background:linear-gradient(var(--optA),var(--optB));color:var(--optF);border:1px solid var(--line)}
 .opt.right{background:linear-gradient(#37a56a,#2e8b57)}.opt.wrong{background:linear-gradient(#d44a3a,#c0392b);animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .msg{font-weight:700;text-shadow:0 1px 6px #0008}
@@ -47,7 +47,7 @@ body.nofx::before{display:none}
 const V6CSS=`
 .qcard{border-top:4px solid var(--cc,#e0b04a);box-shadow:0 8px 24px #0006,0 0 22px color-mix(in srgb,var(--cc,#e0b04a) 35%,transparent)}
 .qcard .cat{color:var(--cc,#e0b04a);opacity:1;font-weight:700}
-.qcard .opt{display:flex;align-items:center;gap:10px;text-align:start;box-shadow:0 3px 0 #22365a}
+.qcard .opt{display:flex;align-items:center;gap:10px;text-align:start;box-shadow:0 3px 0 var(--optS,#22365a)}
 .qcard .opt .lt{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--cc,#35507f);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;box-shadow:0 2px 0 #0004}
 .qcard .opt .tx{flex:1}
 .qcard .opt.gone{opacity:.25;text-decoration:line-through;pointer-events:none}
@@ -72,9 +72,10 @@ I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
 I18N.ar.flagQ="لأي دولة هذا العلم؟";I18N.en.flagQ="Which country does this flag belong to?";
 I18N.ar.turnOf="الدور على:";I18N.en.turnOf="Turn:";I18N.ar.defend="دافع عن منطقتك";I18N.en.defend="Defend your region";I18N.ar.leave="خروج";I18N.en.leave="Leave";I18N.ar.sec="ث";I18N.en.sec="s";
 (function(){window.MWL=0;const DL=['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js','data/q_diff.js'];window.MWEXP=DL.length;DL.forEach(u=>{const f=document.createElement('script');f.src=u;f.onload=f.onerror=()=>{window.MWL++};document.head.appendChild(f)});
-const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:#12203b;margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:#e0b04a;transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagemo{font-size:64px;text-align:center;margin:8px 0}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
+const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:var(--mapB);margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagemo{font-size:64px;text-align:center;margin:8px 0}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
 const WAR_ROUNDS=12,BONUS=2,LEVELS={easy:.4,medium:.6,hard:.8},QLVL={easy:1,medium:2,hard:3};
-const COLORS=['#2e8b57','#c0392b','#2980b9','#d68910'];
+const COLORS_N=['#2e8b57','#c0392b','#2980b9','#d68910'],COLORS_CB=['#0072b2','#d55e00','#009e73','#cc79a7'];
+let COLORS=COLORS_N.slice();
 const CONT_BASE={as:['#b5694a','#a05a3e'],af:['#c9a227','#b38f1f'],na:['#4a8fb3','#3d7a9a'],sa:['#6a994e','#5a8541'],eu:['#8e6bbf','#7a59a8'],oc:['#2a9d8f','#228b7e'],an:['#9fb4c7','#8aa0b5']};
 const REG=WORLD.regions,N=REG.length,IDX={};REG.forEach((r,i)=>IDX[r.id]=i);
 const ADJ=REG.map(r=>r.adj.map(a=>IDX[a]));
@@ -447,8 +448,19 @@ async function dailyPlay(){
   dailyResult(d);
 }
 
+// ---- themes + colour-blind map (v0.9) ----
+Object.assign(I18N.ar,{m9_theme:'المظهر',m9_night:'ليلي',m9_sand:'رملي',m9_green:'أخضر',m9_cb:'ألوان الخريطة لعمى الألوان'});
+Object.assign(I18N.en,{m9_theme:'Theme',m9_night:'Night',m9_sand:'Sand',m9_green:'Green',m9_cb:'Colour-blind map colours'});
+const THEMES=['night','sand','green'],THCOL={night:'#1b2a49',sand:'#f3e7d3',green:'#0f2a22'};
+function applyTheme(th){if(THEMES.indexOf(th)<0)th='night';document.body.classList.remove('th-sand','th-green');if(th!=='night')document.body.classList.add('th-'+th);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',THCOL[th])}
+function setTheme(th){try{localStorage.setItem('mw_theme',th)}catch(e){}applyTheme(th)}
+function applyCb(){COLORS=((localStorage.getItem('mw_cb')==='1')?COLORS_CB:COLORS_N).slice();try{if(S&&S.g===gen)draw()}catch(e){}}
+function setCb(v){try{localStorage.setItem('mw_cb',v?'1':'0')}catch(e){}applyCb()}
+window.MWTheme={get:()=>localStorage.getItem('mw_theme')||'night',set:setTheme,cb:()=>localStorage.getItem('mw_cb')==='1',setCb:setCb,ui:()=>({title:t('m9_theme'),night:t('m9_night'),sand:t('m9_sand'),green:t('m9_green'),cb:t('m9_cb')})};
+applyTheme(localStorage.getItem('mw_theme')||'night');applyCb();
+
 // ---- updates (v0.5) ----
-const APP_V='0.8.1',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.9.0',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
