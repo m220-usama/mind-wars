@@ -261,8 +261,8 @@ function botCapital(p){
   const pool=far.length?far:free;const i=pool[Math.floor(Math.random()*pool.length)];S.owner[i]=p;S.hp[i]=2;S.cap[i]=true;
 }
 const turnMsg=(p,txt)=>NET?`${t('turnOf')} ${name(p)}`:txt;
-Object.assign(I18N.ar,{backWait:'انقطع… بانتظار رجوعه:',backOk:'رجع ✔'});
-Object.assign(I18N.en,{backWait:'disconnected, waiting for',backOk:'back ✔'});
+Object.assign(I18N.ar,{mm:'🏠 القائمة الرئيسية',rm:'↩ العب تاني',waitR:'لو صاحب الغرفة بدأ مباراة جديدة هتدخل معاه تلقائي',backWait:'انقطع… بانتظار رجوعه:',backOk:'رجع ✔'});
+Object.assign(I18N.en,{mm:'🏠 Main menu',rm:'↩ Play again',waitR:'If the host starts a new match you will join it automatically',backWait:'disconnected, waiting for',backOk:'back ✔'});
 // Give a human who dropped a moment to come back before their turn is played for them.
 const GRACE=20000,WAITED={};
 async function waitBack(p){
@@ -357,7 +357,8 @@ const over=()=>alive().length<=1||!alive().some(p=>seats[p].type!=='bot');
 function finalHTML(){
   const sc=[...Array(S.np).keys()].map(p=>[p,score(p),count(p),bonusOf(p)]).sort((a,b)=>b[1]-a[1]);
   const rows=sc.map(([p,s,c,b])=>`<div class="bar"><span class="pill" style="background:${COLORS[p]}">${esc(name(p))}</span><span>${c} ${t('regions')}${b?` + ${b}× ${t('bonus')} (+${b*BONUS})`:''} = <b>${s}</b> ${t('pts')}</span></div>`).join('');
-  return `<div class="card"><div class="trophy">🏆</div><h2 style="text-align:center">${t('win')}: ${esc(name(sc[0][0]))}</h2>${rows}</div><button id="ag">${t('again')}</button>`;
+  const rmH=(!NET||(NET&&NET.host))?`<button id="rm">${t('rm')}</button>`:`<div class="cat" style="text-align:center;margin:6px 0">${t('waitR')}</div>`;
+  return `<div class="card"><div class="trophy">🏆</div><h2 style="text-align:center">${t('win')}: ${esc(name(sc[0][0]))}</h2>${rows}</div>${rmH}<button class="sec" id="ag">${t('mm')}</button>`;
 }
 function finalFx(){
   document.body.classList.remove('ingame');if(S.fxDone)return;S.fxDone=true;
@@ -379,6 +380,7 @@ function confetti(){
 function showFinal(){
   S.final=true;S.msg='';draw(finalHTML());finalFx();
   const ag=document.getElementById('ag');if(ag)ag.onclick=()=>{const n=NET;if(n&&n.leave)n.leave();menu()};
+  const rm=document.getElementById('rm');if(rm)rm.onclick=()=>{try{if(NET&&NET.rematch)NET.rematch(seats.slice());else if(!NET)start()}catch(e){}};
 }
 async function loop(){
   const G=gen;
@@ -519,7 +521,7 @@ window.MWTheme={get:()=>localStorage.getItem('mw_theme')||'night',set:setTheme,c
 applyTheme(localStorage.getItem('mw_theme')||'night');applyCb();
 
 // ---- updates (v0.5) ----
-const APP_V='0.9.9',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.9.11',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
