@@ -11,7 +11,7 @@
 [![Android APK](https://img.shields.io/badge/Android-APK-3ddc84?style=for-the-badge&logo=android&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
 [![Windows EXE](https://img.shields.io/badge/Windows-EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
 
-![Version](https://img.shields.io/badge/version-0.8-e0b04a?labelColor=1b2a49)
+![Version](https://img.shields.io/badge/version-0.9-e0b04a?labelColor=1b2a49)
 ![Languages](https://img.shields.io/badge/UI-العربية_%7C_English-2980b9?labelColor=1b2a49)
 ![Online](https://img.shields.io/badge/online-1--4_players-2e8b57?labelColor=1b2a49)
 ![PWA](https://img.shields.io/badge/PWA-installable-8e6bbf?labelColor=1b2a49)
@@ -65,7 +65,7 @@ A general-knowledge strategy game, in the spirit of "Saif Al-Ma3rifa". Answer qu
 - 🗺️ **24 regions** on 7 continents, drawn on a zoomable world map.
 - 🤖 **Play vs the computer**: 1 to 3 opponents, easy / medium / hard. Opponents get new names each game (Falcon, Golden Lion, Sly Fox...).
 - 🌐 **Play online with people**: 1 to 4 humans per room, each on their own phone, with optional computer players, a 30-second lobby and a chat. Powered by Firebase (free plan). The room language is the host's language.
-- 🃏 **Lifeline cards** (vs the computer and online): **Knight's Leap** swaps the question, **Twin Swords** strikes out two wrong answers, **Oracle's Light** plays the right answer for you. One of each per match. Online, every player gets one of each, and players on older versions simply play without the cards.
+- 🃏 **5 lifeline cards** (vs the computer and online): **Knight's Leap** swaps the question, **Twin Swords** strikes out two wrong answers, **Oracle's Light** plays the right answer for you, **Time Stop** adds 10 seconds to the question, and **Another Path** gives you a new question from the same category. One of each per match. Online, every player gets one of each, and players on older versions simply play without the cards.
 - ⏱️ **15-second timer** on every question.
 - 🚩 **Flags category** with 194 country flags (offline; online matches use the original 68), plus 8 question categories with 360 questions per language. Questions come in a random order, and the game remembers what you saw so you do not get repeats until the whole pool is used.
 - 🎚️ **Question difficulty**: every question is tagged easy, medium or hard. The level you pick sets the difficulty of the questions you get, and how strong the computer players are.
@@ -73,7 +73,10 @@ A general-knowledge strategy game, in the spirit of "Saif Al-Ma3rifa". Answer qu
 - 📊 **Your stats** (saved on your device): matches played, wins, correct-answer rate, best day streak, and a bar per category.
 - 🔤 **Arabic or English** interface and questions (أ ب ج د or A B C D answer badges). Each category has its own color.
 - 🎨 **Visual effects**: animated map, capture rings and sparks, confetti for the winner.
-- 🔊 **Sound and music** made in the browser (no audio files): 13 effects, a calm theme and a war theme. Volume and effects are in the settings menu (the ⚙️ button).
+- 🔊 **Sound and music** made in the browser (no audio files): 14 effects and three music moods (calm, war, and a faster final-round track). Volume and effects are in the settings menu (the ⚙️ button), and the 🔊 button mutes everything with one tap from any screen.
+- 🏅 **Achievements**: 6 medals (first win, 10 correct in a row, continent controlled, played today's challenge, 3-day daily streak, 100 questions). A gold banner pops when one unlocks, and they are listed on your stats screen.
+- 🎨 **Three themes** (night, sand, green) and a **colour-blind friendly map palette**, both in the settings menu.
+- 💻 **Tablet and PC layout**: the map and the scores sit side by side on a wide screen, so a bigger screen gets more map.
 - 📲 **Installable (PWA)** and works offline vs the computer. A card tells you when a new version is ready.
 
 </details>
@@ -104,7 +107,7 @@ flowchart LR
 3. The host can add computer players. The lobby closes after 30 seconds.
 4. Each human plays on their own phone, and a chat is available in the room.
 
-Lifeline cards work online too (each player: one Knight's Leap, one Twin Swords, one Oracle's Light). The host's difficulty level sets the questions for the whole room.
+Lifeline cards work online too (each player gets one of each of the 5 cards). The host's difficulty level sets the questions for the whole room.
 
 </details>
 
@@ -139,7 +142,7 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 - 🗺️ **24 منطقة** على 7 قارات على خريطة عالم تقدر تكبّرها.
 - 🤖 **العب ضد الكمبيوتر**: من 1 لـ 3 خصوم، سهل / متوسط / صعب. وأسماء الخصوم بتتغير كل مرة (الصقر، الأسد الذهبي، الثعلب الماكر...).
 - 🌐 **العب أونلاين مع ناس**: من 1 لـ 4 لاعبين في الغرفة، كل واحد على موبايله، ومعاهم كمبيوتر لو حبيت، ولوبي 30 ثانية وشات. شغال على Firebase (الخطة المجانية). لغة الغرفة هي لغة صاحب الغرفة.
-- 🃏 **كروت المساعدة** (ضد الكمبيوتر وأونلاين): **قفزة الفارس** بتغيّر السؤال، **السيفان** بيشطبوا إجابتين غلط، **نور الحكيم** بيجاوب الإجابة الصح عنك. كارت من كل نوع في المباراة. أونلاين كل لاعب معاه كارت من كل نوع، واللي على نسخة أقدم بيلعب من غير الكروت.
+- 🃏 **5 كروت مساعدة** (ضد الكمبيوتر وأونلاين): **قفزة الفارس** بتغيّر السؤال، **السيفان** بيشطبوا إجابتين غلط، **نور الحكيم** بيجاوب الإجابة الصح عنك، **توقف الزمن** بيزود 10 ثواني للسؤال، و**درب آخر** بيديك سؤال جديد من نفس القسم. كارت من كل نوع في المباراة. أونلاين كل لاعب معاه كارت من كل نوع، واللي على نسخة أقدم بيلعب من غير الكروت.
 - ⏱️ **عداد 15 ثانية** لكل سؤال.
 - 🚩 **قسم أعلام الدول** (194 علم أوفلاين، وأونلاين الـ 68 الأصليين) وفوقه 8 أقسام أسئلة (360 سؤال لكل لغة). الأسئلة بترتيب عشوائي واللعبة بتفتكر اللي ظهر لك فمفيش تكرار لحد ما الأسئلة كلها تخلص.
 - 🎚️ **مستويات صعوبة للأسئلة**: كل سؤال متصنف سهل أو متوسط أو صعب. المستوى اللي تختاره بيحدد صعوبة الأسئلة اللي بتجاوب عليها وقوة لاعيبة الكمبيوتر.
@@ -147,7 +150,10 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 - 📊 **إحصائياتك** (محفوظة على جهازك): عدد المباريات، الانتصارات، نسبة الإجابات الصح، أطول سلسلة أيام، وشريط لكل قسم.
 - 🔤 واجهة وأسئلة **عربي أو إنجليزي** (حروف أ ب ج د أو A B C D). وكل قسم له لونه.
 - 🎨 **مؤثرات بصرية**: خريطة متحركة وحلقات استيلاء وشرارات وقصاصات احتفال للفائز.
-- 🔊 **صوت وموسيقى** متصنعين جوه المتصفح (من غير ملفات صوت): 13 مؤثر ولحن هادي ولحن حرب. التحكم في الصوت والمؤثرات من قائمة الإعدادات (زرار ⚙️).
+- 🔊 **صوت وموسيقى** متصنعين جوه المتصفح (من غير ملفات صوت): 14 مؤثر وتلات ألحان (هادي، حرب، ولحن أسرع في الجولة الأخيرة). التحكم في الصوت والمؤثرات من قائمة الإعدادات (زرار ⚙️)، وزرار 🔊 بيسكّت كل حاجة بضغطة من أي شاشة.
+- 🏅 **إنجازات**: 6 ميداليات (أول انتصار، ١٠ إجابات صح ورا بعض، سيطرة على قارة، لعبت تحدي اليوم، ٣ أيام تحدي متتالية، ١٠٠ سؤال). وبيطلع لك بانر ذهبي لما تفتح إنجاز، وبتتلاقي كلها في شاشة إحصائياتك.
+- 🎨 **تلات مظاهر** (ليلي، رملي، أخضر) و**ألوان خريطة مناسبة لعمى الألوان**، الاتنين في قائمة الإعدادات.
+- 💻 **تصميم للتابلت والكمبيوتر**: الخريطة والنتايج جنب بعض على الشاشة الكبيرة، فالشاشة الأكبر بتاخد خريطة أكبر.
 - 📲 **بيتثبت كتطبيق (PWA)** وبيشتغل بدون إنترنت ضد الكمبيوتر. وبيظهر لك كارت لما فيه نسخة جديدة.
 
 </details>
@@ -171,7 +177,7 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 3. صاحب الغرفة يقدر يضيف لاعبين كمبيوتر. واللوبي بيقفل بعد 30 ثانية.
 4. كل لاعب بيلعب على موبايله، وفيه شات في الغرفة.
 
-كروت المساعدة شغالة أونلاين كمان (لكل لاعب قفزة فارس وسيفان ونور الحكيم، كارت من كل نوع). ومستوى الصعوبة اللي بيختاره صاحب الغرفة هو اللي بيحدد أسئلة الغرفة كلها.
+كروت المساعدة شغالة أونلاين كمان (لكل لاعب الكروت الخمسة، كارت من كل نوع). ومستوى الصعوبة اللي بيختاره صاحب الغرفة هو اللي بيحدد أسئلة الغرفة كلها.
 
 </details>
 
