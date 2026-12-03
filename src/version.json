@@ -1,6 +1,6 @@
 {
- "v": "0.9.6",
+ "v": "0.9.7",
  "minNative": "0.2.0",
- "notes_ar": "أسماء جديدة لكروت المساعدة (توقف الزمن ودرب آخر) وإصلاح كارت سؤال تاني أونلاين",
- "notes_en": "New names for the two lifeline cards (Time Stop, Another Path) and a fix for Another Path in online play"
+ "notes_ar": "زرار بلّغ عن سؤال غلط جوه اللعبة: بيفتح صفحة بلاغ جاهزة على GitHub",
+ "notes_en": "Report a wrong question from inside the game: opens a ready-to-send GitHub report"
 }
