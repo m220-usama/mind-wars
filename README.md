@@ -1,72 +1,197 @@
-# Mind Wars | حرب العقول
+<div align="center">
 
-**▶ Play now / العب الآن: https://m220-usama.github.io/mind-wars/**
+<img src="docs/screenshots/banner.jpg" alt="Mind Wars | حرب العقول" width="100%">
 
-(On a phone: Chrome menu > Install app, or Safari Share > Add to Home Screen.)
+# ⚔️ Mind Wars | حرب العقول
 
-<p>
-<img src="docs/screenshots/menu.jpg" width="23%" alt="Menu">
-<img src="docs/screenshots/claim.jpg" width="23%" alt="Claim regions">
-<img src="docs/screenshots/war.jpg" width="23%" alt="War round">
-<img src="docs/screenshots/english.jpg" width="23%" alt="English UI">
-</p>
+**Conquer the world map with your knowledge.**<br>
+**اغزو خريطة العالم بمعلوماتك.**
 
-## العربية
+[![Play now](https://img.shields.io/badge/▶_Play_now-العب_الآن-e0b04a?style=for-the-badge&labelColor=1b2a49)](https://m220-usama.github.io/mind-wars/)
+[![Android APK](https://img.shields.io/badge/Android-APK-3ddc84?style=for-the-badge&logo=android&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
+[![Windows EXE](https://img.shields.io/badge/Windows-EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
 
-لعبة استراتيجية معلومات عامة شبيهة بـ "سيف المعرفة": بتجاوب على أسئلة عشان تستولي على مناطق من خريطة العالم وتهزم خصومك.
+![Version](https://img.shields.io/badge/version-0.6-e0b04a?labelColor=1b2a49)
+![Languages](https://img.shields.io/badge/UI-العربية_%7C_English-2980b9?labelColor=1b2a49)
+![Online](https://img.shields.io/badge/online-1--4_players-2e8b57?labelColor=1b2a49)
+![PWA](https://img.shields.io/badge/PWA-installable-8e6bbf?labelColor=1b2a49)
+![Free](https://img.shields.io/badge/100%25-free-c0392b?labelColor=1b2a49)
 
-- 24 منطقة على 7 قارات
-- العب ضد 1 إلى 3 كمبيوتر (سهل / متوسط / صعب)
-- 103 سؤال لكل لغة، 6 تصنيفات
-- واجهة عربي أو إنجليزي
-- بتتثبت كتطبيق وبتشتغل بدون إنترنت
-- اللعب أونلاين مع ناس: قريبا
+[English](#english) · [العربية](#العربية) · [Screenshots](#-screenshots) · [Downloads](#-downloads)
 
-### القواعد
-1. اختار عاصمتك على الخريطة (بحياتين).
-2. مرحلة الاستيلاء: جاوب صح تاخد منطقة فاضية جنب أرضك.
-3. مرحلة الحرب (12 جولة): هاجم منطقة مجاورة. تضرب لو جاوبت صح والمدافع جاوب غلط. المنطقة بتقع لما حياتها تخلص.
-4. امتلاك كل مناطق قارة (فيها منطقتين أو أكتر) يدي +2 نقطة.
-5. صاحب أكتر نقاط يكسب.
+</div>
 
-الأسئلة اتكتبت بمساعدة الذكاء الاصطناعي وتحتاج مراجعة معلومات.
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/menu.jpg" width="100%"><br><sub>Menu | القائمة</sub></td>
+    <td align="center"><img src="docs/screenshots/claim.jpg" width="100%"><br><sub>Claim regions | الاستيلاء</sub></td>
+    <td align="center"><img src="docs/screenshots/question.jpg" width="100%"><br><sub>Question | سؤال</sub></td>
+    <td align="center"><img src="docs/screenshots/lifelines.jpg" width="100%"><br><sub>Lifelines | كروت المساعدة</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/war.jpg" width="100%"><br><sub>War phase | الحرب</sub></td>
+    <td align="center"><img src="docs/screenshots/english.jpg" width="100%"><br><sub>English UI | واجهة إنجليزية</sub></td>
+    <td align="center"><img src="docs/screenshots/final.jpg" width="100%"><br><sub>Winner | الفائز</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.jpg" width="100%"><br><sub>Settings | الإعدادات</sub></td>
+  </tr>
+</table>
+
+---
+
+## 🚀 Play in 10 seconds
+
+1. Open **https://m220-usama.github.io/mind-wars/** on your phone or PC.
+2. Phone: Chrome menu → **Install app** (iPhone: Safari Share → **Add to Home Screen**).
+3. Pick opponents and start. When a new version is out, the game shows an **Update** card.
+
+---
 
 ## English
 
-A Saif Al-Ma3rifa style general-knowledge strategy game. Answer questions to conquer regions on a world map and beat your opponents.
+<details open>
+<summary><b>What is it?</b></summary>
 
-- 24 regions across 7 continents
-- Play against 1 to 3 computer players (easy / medium / hard)
-- 103 questions per language, 6 categories
-- Arabic or English interface
-- Installable PWA, works offline
-- Online play vs people: planned
+A general-knowledge strategy game, in the spirit of "Saif Al-Ma3rifa". Answer questions to claim regions on a world map, then attack your rivals and hold your land. Built for phones first, and it also runs on PC. Everything is free: no ads, no accounts, no cards.
 
-### Rules
-1. Pick your capital on the map (2 lives).
-2. Claim phase: answer right to claim a free region next to your land.
-3. War phase (12 rounds): attack a neighbouring region. You hit if you answer right and the defender answers wrong. A region falls at 0 lives.
-4. Owning every region of a continent with 2+ regions gives +2 points.
+</details>
+
+<details open>
+<summary><b>✨ Features</b></summary>
+
+- 🗺️ **24 regions** on 7 continents, drawn on a zoomable world map.
+- 🤖 **Play vs the computer**: 1 to 3 opponents, easy / medium / hard. Opponents get new names each game (Falcon, Golden Lion, Sly Fox...).
+- 🌐 **Play online with people**: 1 to 4 humans per room, each on their own phone, with optional computer players, a 30-second lobby and a chat. Powered by Firebase (free plan). The room language is the host's language.
+- 🃏 **Lifeline cards** (vs the computer): **Knight's Leap** swaps the question, **Twin Swords** strikes out two wrong answers, **Oracle's Light** plays the right answer for you. One of each per match.
+- ⏱️ **15-second timer** on every question.
+- 🚩 **Flags category** with 68 country flags, plus 6 question categories (103 questions per language).
+- 🔤 **Arabic or English** interface and questions (أ ب ج د or A B C D answer badges). Each category has its own color.
+- 🎨 **Visual effects**: animated map, capture rings and sparks, confetti for the winner.
+- 🔊 **Sound and music** made in the browser (no audio files): 13 effects, a calm theme and a war theme. Volume and effects are in the settings menu (the ⚙️ button).
+- 📲 **Installable (PWA)** and works offline vs the computer. A card tells you when a new version is ready.
+
+</details>
+
+<details>
+<summary><b>🎮 How to play</b></summary>
+
+```mermaid
+flowchart LR
+  A[1. Pick your capital<br>2 lives] --> B[2. Claim phase<br>answer right = take a free region]
+  B --> C[3. War phase<br>12 rounds of attacks]
+  C --> D[4. Score and winner]
+```
+
+1. **Capital**: pick your capital on the map. It has 2 lives.
+2. **Claim**: answer right to claim a free region next to your land.
+3. **War (12 rounds)**: attack a neighbouring region. You hit when you answer right and the defender answers wrong. A region falls when its lives reach 0.
+4. **Bonus**: owning every region of a continent (with 2 or more regions) gives +2 points.
 5. Most points wins.
 
-Questions were written by an AI assistant: fact-check before publishing.
+</details>
 
-## Run locally
+<details>
+<summary><b>🌍 Online play</b></summary>
+
+1. Open the game and tap **Play online**.
+2. One player creates a room and shares the room code. Friends join with the code.
+3. The host can add computer players. The lobby closes after 30 seconds.
+4. Each human plays on their own phone, and a chat is available in the room.
+
+Lifeline cards are not available in online matches yet.
+
+</details>
+
+<details>
+<summary><b>🛠️ Run it yourself</b></summary>
+
 ```
 cd src
 python3 -m http.server 8000
 ```
-Open http://localhost:8000
 
-## Layout
-- `src/` game: index.html, game.js, i18n.js, style.css, sw.js, manifest.json
-- `src/data/world.js` map data built by `tools/build_world.py` from Natural Earth 110m countries (public domain, naturalearthdata.com)
-- `src/data/questions.js` and `questions.{ar,en}.json` built by `tools/build_questions.py`. Add questions to the list in that script and run it.
-- `docs/design-v0.2.md` design notes
-- `docs/screenshots/` images used in this README
+Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build step). Online play uses Firebase Realtime Database and anonymous sign-in (free Spark plan).
 
-## Roadmap
-1. Sounds and animations
-2. More questions (300+ per language)
-3. Online play: server, accounts, matchmaking
-4. Native app wrapper (Capacitor)
+</details>
+
+---
+
+## العربية
+
+<div dir="rtl">
+
+<details open>
+<summary><b>إيه هي اللعبة؟</b></summary>
+
+لعبة استراتيجية معلومات عامة شبيهة بـ "سيف المعرفة": بتجاوب على الأسئلة عشان تستولي على مناطق من خريطة العالم، وبعدين تهاجم خصومك وتحافظ على أرضك. متصممة للموبايل الأول وبتشتغل على الكمبيوتر كمان. كل حاجة مجانية: من غير إعلانات ولا حساب ولا كروت.
+
+</details>
+
+<details open>
+<summary><b>✨ المميزات</b></summary>
+
+- 🗺️ **24 منطقة** على 7 قارات على خريطة عالم تقدر تكبّرها.
+- 🤖 **العب ضد الكمبيوتر**: من 1 لـ 3 خصوم، سهل / متوسط / صعب. وأسماء الخصوم بتتغير كل مرة (الصقر، الأسد الذهبي، الثعلب الماكر...).
+- 🌐 **العب أونلاين مع ناس**: من 1 لـ 4 لاعبين في الغرفة، كل واحد على موبايله، ومعاهم كمبيوتر لو حبيت، ولوبي 30 ثانية وشات. شغال على Firebase (الخطة المجانية). لغة الغرفة هي لغة صاحب الغرفة.
+- 🃏 **كروت المساعدة** (ضد الكمبيوتر): **قفزة الفارس** بتغيّر السؤال، **السيفان** بيشطبوا إجابتين غلط، **نور الحكيم** بيجاوب الإجابة الصح عنك. كارت من كل نوع في المباراة.
+- ⏱️ **عداد 15 ثانية** لكل سؤال.
+- 🚩 **قسم أعلام الدول** (68 علم) وفوقه 6 أقسام أسئلة (103 سؤال لكل لغة).
+- 🔤 واجهة وأسئلة **عربي أو إنجليزي** (حروف أ ب ج د أو A B C D). وكل قسم له لونه.
+- 🎨 **مؤثرات بصرية**: خريطة متحركة وحلقات استيلاء وشرارات وقصاصات احتفال للفائز.
+- 🔊 **صوت وموسيقى** متصنعين جوه المتصفح (من غير ملفات صوت): 13 مؤثر ولحن هادي ولحن حرب. التحكم في الصوت والمؤثرات من قائمة الإعدادات (زرار ⚙️).
+- 📲 **بيتثبت كتطبيق (PWA)** وبيشتغل بدون إنترنت ضد الكمبيوتر. وبيظهر لك كارت لما فيه نسخة جديدة.
+
+</details>
+
+<details>
+<summary><b>🎮 طريقة اللعب</b></summary>
+
+1. **العاصمة**: اختار عاصمتك على الخريطة (ليها حياتين).
+2. **الاستيلاء**: جاوب صح تاخد منطقة فاضية جنب أرضك.
+3. **الحرب (12 جولة)**: هاجم منطقة مجاورة. تضرب لو جاوبت صح والمدافع جاوب غلط. المنطقة بتقع لما حياتها تخلص.
+4. **البونص**: امتلاك كل مناطق قارة (فيها منطقتين أو أكتر) بيدّيك +2 نقطة.
+5. صاحب أكتر نقاط يكسب.
+
+</details>
+
+<details>
+<summary><b>🌍 اللعب أونلاين</b></summary>
+
+1. افتح اللعبة واضغط **اللعب أونلاين**.
+2. لاعب واحد بيعمل غرفة وبيبعت كود الغرفة. أصحابه بيدخلوا بالكود.
+3. صاحب الغرفة يقدر يضيف لاعبين كمبيوتر. واللوبي بيقفل بعد 30 ثانية.
+4. كل لاعب بيلعب على موبايله، وفيه شات في الغرفة.
+
+كروت المساعدة لسه مش متاحة في اللعب أونلاين.
+
+</details>
+
+</div>
+
+---
+
+## 📥 Downloads
+
+| Platform | Link | Note |
+| --- | --- | --- |
+| 🌐 **Web (always the newest)** | [m220-usama.github.io/mind-wars](https://m220-usama.github.io/mind-wars/) | Recommended. Updates by itself. |
+| 🤖 **Android APK** | [Releases](https://github.com/m220-usama/mind-wars/releases/latest) | Installer builds are older than the web version. |
+| 🪟 **Windows EXE** | [Releases](https://github.com/m220-usama/mind-wars/releases/latest) | Same note. |
+
+The installer files are rebuilt less often than the web version. For the latest features, use the web link.
+
+---
+
+## ⚠️ Notes
+
+- The questions were written with an AI assistant and need a fact check before anyone relies on them.
+- Flags are shown as images, so they look the same on Windows, Android and iPhone.
+
+<div align="center">
+
+Made with ❤️ by [@m220-usama](https://github.com/m220-usama)
+
+</div>
