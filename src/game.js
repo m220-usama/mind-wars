@@ -1,4 +1,4 @@
-// Mind Wars v0.5 (graphics + sound): territory quiz on a world map (24 regions) vs 1-3 bots. Timed questions and a flags category.
+// Mind Wars v0.6 (lifelines, answer badges, category colors, bot names; v0.5 graphics + sound): territory quiz on a world map (24 regions) vs 1-3 bots. Timed questions and a flags category.
 const QTIME=15;
 const SND=n=>{try{window.MWSound&&MWSound.sfx(n)}catch(e){}};
 const CATI={history:'📜',geography:'🌍',science:'🔬',religion:'🕌',sports:'⚽',world:'🌐',flags:'🚩'};
@@ -43,6 +43,29 @@ button.sec{background:linear-gradient(#456aa5,#35507f);box-shadow:0 3px 0 #22365
 body.nofx *{animation:none !important;transition:none !important}
 body.nofx::before{display:none}
 `;
+
+const V6CSS=`
+.qcard{border-top:4px solid var(--cc,#e0b04a);box-shadow:0 8px 24px #0006,0 0 22px color-mix(in srgb,var(--cc,#e0b04a) 35%,transparent)}
+.qcard .cat{color:var(--cc,#e0b04a);opacity:1;font-weight:700}
+.qcard .opt{display:flex;align-items:center;gap:10px;text-align:start;box-shadow:0 3px 0 #22365a}
+.qcard .opt .lt{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--cc,#35507f);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;box-shadow:0 2px 0 #0004}
+.qcard .opt .tx{flex:1}
+.qcard .opt.gone{opacity:.25;text-decoration:line-through;pointer-events:none}
+.qcard .opt.glow{outline:3px solid #ffe27a;animation:glowo .5s ease-in-out infinite alternate}
+@keyframes glowo{from{box-shadow:0 0 4px #ffe27a}to{box-shadow:0 0 18px #ffe27a}}
+.lifes{display:flex;gap:6px;margin:6px 0}
+.lifes button.life{flex:1;position:relative;padding:8px 4px;font-size:12px;margin:0;line-height:1.25;background:linear-gradient(#7d5bbe,#5e3f9a);color:#fff;box-shadow:0 3px 0 #3d2870}
+.lifes button.life b{display:block;font-size:20px}
+.lifes button.life i{position:absolute;top:-6px;inset-inline-end:-4px;background:#fff;color:#1b2a49;border-radius:50%;width:20px;height:20px;font-style:normal;font-size:12px;line-height:20px;font-weight:800}
+.lifes button.life:disabled{filter:grayscale(1);opacity:.45}
+`;
+(function(){const st=document.createElement('style');st.textContent=V6CSS;document.head.appendChild(st)})();
+const CATC={history:'#e0b04a',geography:'#2ea36b',science:'#3a9ad9',religion:'#16a085',sports:'#e8743b',world:'#9b6bd6',flags:'#e04a5e'};
+const LET={ar:['أ','ب','ج','د'],en:['A','B','C','D']};
+const BOTN={ar:['الصقر','الأسد الذهبي','الثعلب الماكر','الفهد','العقرب','النسر الملكي'],en:['Falcon','Golden Lion','Sly Fox','Panther','Scorpion','Royal Eagle']};
+const LIFE=[['skip','🐎'],['half','⚔️'],['ans','🔮']];
+Object.assign(I18N.ar,{L_skip:'قفزة الفارس',L_half:'السيفان',L_ans:'نور الحكيم',L_skipD:'سؤال جديد بدل ده',L_halfD:'يشطب إجابتين غلط',L_ansD:'يجاوب الصح عنك'});
+Object.assign(I18N.en,{L_skip:"Knight's Leap",L_half:'Twin Swords',L_ans:"Oracle's Light",L_skipD:'Swap for a new question',L_halfD:'Removes two wrong answers',L_ansD:'Reveals and plays the right answer'});
 (function(){const sc=document.createElement('script');sc.src='sound.js';document.head.appendChild(sc);const st=document.createElement('style');st.textContent=V5CSS;document.head.appendChild(st)})();
 Object.assign(I18N.ar.cats,{flags:"أعلام الدول"});Object.assign(I18N.en.cats,{flags:"Flags"});
 I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
@@ -65,7 +88,7 @@ const $=document.getElementById('app'),t=k=>I18N[lang][k];
 const sleep=ms=>{const g=gen;return new Promise((r,j)=>setTimeout(()=>g===gen?r():j('abort'),ms))};
 const rn=i=>lang==='ar'?REG[i].ar:REG[i].en, rs=i=>lang==='ar'?REG[i].sar:REG[i].sen;
 function setLang(l,keep){lang=l;if(!keep)localStorage.setItem('mw_lang',l);document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}
-const name=p=>{const q=seats[p];return q.type==='bot'?t('bot')+' '+p:(NET?q.name:(p===0?t('you'):q.name))};
+const name=p=>{const q=seats[p];return q.type==='bot'?BOTN[lang][((p-1)+(S&&S.bo||0))%6]:(NET?q.name:(p===0?t('you'):q.name))};
 const count=p=>S.owner.filter(o=>o===p).length;
 function score(p){let s=count(p);for(const c in CONT_IDS){const ids=CONT_IDS[c];if(ids.length>1&&ids.every(i=>S.owner[i]===p))s+=BONUS}return s}
 function bonusOf(p){let b=0;for(const c in CONT_IDS){const ids=CONT_IDS[c];if(ids.length>1&&ids.every(i=>S.owner[i]===p))b++}return b}
@@ -96,7 +119,7 @@ function start(){
   gen++;PV=null;FXL=[];NET=null;myUid='me';
   seats=[{type:'human',uid:'me'}];for(let i=0;i<cfg.bots;i++)seats.push({type:'bot'});
   const np=seats.length;
-  S={g:gen,np,acc:LEVELS[cfg.level],owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,deck:null,ok:null};
+  S={g:gen,np,bo:Math.floor(Math.random()*6),ll:{skip:1,half:1,ans:1},acc:LEVELS[cfg.level],owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,deck:null,ok:null};
   loop();
 }
 // ---- drawing ----
@@ -151,10 +174,12 @@ const choose=(ids,hint,skip)=>new Promise(res=>{
   if(NET)tm=setTimeout(()=>fin(skip?-1:ids[Math.floor(Math.random()*ids.length)]),PICKMS);
 });
 // q has .answer for local/host play; without it (client side) returns the chosen index only.
-function ask(q){
+function ask(q,ll){
   return new Promise(res=>{
     const m=document.createElement('div');m.className='card qcard';
-    m.innerHTML=`<div class="cat">${CATI[q.category]||''} ${t('cats')[q.category]}</div><div class="tbar"><i></i></div><div class="tnum"></div><p>${esc(q.q)}</p>${q.img&&/^data:image\//.test(q.img)?`<img class="flagimg" src="${q.img}" alt="">`:''}${q.options.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join('')}`;
+    m.style.setProperty('--cc',CATC[q.category]||'#e0b04a');
+    const lifeH=ll?`<div class="lifes">${LIFE.map(([k,ic])=>`<button class="life" data-l="${k}" title="${esc(t('L_'+k+'D'))}"${ll[k]>0?'':' disabled'}><b>${ic}</b>${t('L_'+k)}<i>${ll[k]}</i></button>`).join('')}</div>`:'';
+    m.innerHTML=`<div class="cat">${CATI[q.category]||''} ${t('cats')[q.category]}</div><div class="tbar"><i></i></div><div class="tnum"></div>${lifeH}<p>${esc(q.q)}</p>${q.img&&/^data:image\//.test(q.img)?`<img class="flagimg" src="${q.img}" alt="">`:''}${q.options.map((o,i)=>`<button class="opt" data-o="${i}"><span class="lt">${LET[lang][i]}</span><span class="tx">${esc(o)}</span></button>`).join('')}`;
     document.getElementById('ex').appendChild(m);
     const all=m.querySelectorAll('.opt'),bar=m.querySelector('.tbar i'),num=m.querySelector('.tnum');
     let done=false,lastSec=99;const end=Date.now()+QTIME*1000;
@@ -168,6 +193,13 @@ function ask(q){
       all[q.answer].classList.add('right');
       await sleep(i>=0?900:1400);res(i)}
     all.forEach(b=>b.onclick=()=>finish(+b.dataset.o));
+    if(ll)m.querySelectorAll('.life').forEach(b=>b.onclick=async()=>{
+      const k=b.dataset.l;if(done||!(ll[k]>0)||q.answer==null)return;
+      ll[k]--;SND('ping');m.querySelectorAll('.life').forEach(x=>{if(x.dataset.l===k){x.querySelector('i').textContent=ll[k];x.disabled=true}});
+      if(k==='skip'){done=true;clearInterval(timer);all.forEach(x=>x.disabled=true);await sleep(250);res(-2);return}
+      if(k==='half'){const wr=[0,1,2,3].filter(j=>j!==q.answer&&!all[j].classList.contains('gone')).sort(()=>Math.random()-.5).slice(0,2);wr.forEach(j=>{all[j].classList.add('gone');all[j].disabled=true});b.disabled=true;return}
+      if(k==='ans'){all[q.answer].classList.add('glow');b.disabled=true;m.querySelectorAll('.life').forEach(x=>x.disabled=true);await sleep(900);finish(q.answer)}
+    });
     m.scrollIntoView({block:'nearest'});
   });
 }
@@ -188,10 +220,13 @@ const turnMsg=(p,txt)=>NET?`${t('turnOf')} ${name(p)}`:txt;
 // returns true if seat p answers a question correctly (bot = dice, local = UI, remote = over the network)
 async function answerFor(p,msg){
   const k=kind(p);if(k==='bot')return botAnswers();
-  const q=pickQ();
+  let q=pickQ();
   if(msg!==undefined)S.msg=msg;
   draw();
-  if(k==='local')return (await ask(q))===q.answer;
+  if(k==='local'){
+    const ll=NET?null:S.ll;
+    for(;;){const r=await ask(q,ll);if(r===-2){q=pickQ();draw();continue}return r===q.answer}
+  }
   const strip={category:q.category,q:q.q,options:q.options};if(q.img)strip.img=q.img;
   const r=await NET.request(seats[p].uid,{type:'q',q:strip},QTIME*1000+3500);
   return !!r&&r.c===q.answer;
@@ -334,7 +369,7 @@ async function onTurn(turn){
 }
 
 // ---- updates (v0.5) ----
-const APP_V='0.5.0',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.6.0',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
