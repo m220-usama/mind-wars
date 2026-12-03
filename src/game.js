@@ -477,6 +477,7 @@ Object.assign(I18N.en,{m8_lvHint:'The level sets question difficulty and how str
 const emptyStats=()=>({games:0,wins:0,q:0,right:0,cat:{},daily:null,best:0});
 function getStats(){try{return Object.assign(emptyStats(),JSON.parse(localStorage.getItem('mw_stats')||'{}'))}catch(e){return emptyStats()}}
 function saveStats(s){try{localStorage.setItem('mw_stats',JSON.stringify(s))}catch(e){}try{if(window.MWAuth&&MWAuth.save)MWAuth.save(s)}catch(e){}}
+function resetStats(){const s=emptyStats();s.rs=Date.now();saveStats(s);try{if(window.MWAuth&&MWAuth.flush)MWAuth.flush()}catch(e){}return s}
 function rec(cat,ok){const s=getStats();s.q++;if(ok)s.right++;const c=s.cat[cat]=s.cat[cat]||[0,0];c[1]++;if(ok)c[0]++;s.run=ok?(s.run||0)+1:0;saveStats(s);if(s.run>=10)unlock('streak10');if(s.q>=100)unlock('q100')}
 function recGame(win){const s=getStats();s.games++;if(win)s.wins++;saveStats(s);if(win&&s.wins===1)unlock('firstWin')}
 const pct=(a,b)=>b?Math.round(a/b*100):0;
@@ -497,7 +498,7 @@ function statsScreen(){
   const acc=window.MWAuth?MWAuth.acct():null;
   $.innerHTML=`<h1>${t('m8_stats')}</h1><div class="cat" style="text-align:center;margin:-8px 0 8px">${acc?'👤 ':'📱 '}${t(acc?'au_statsAcc':'au_statsGuest')}</div>${statsHTML()}<button id="sb">${t('m8_back')}</button><button class="sec" id="sr">${t('m8_reset')}</button>`;
   document.getElementById('sb').onclick=()=>menu();
-  document.getElementById('sr').onclick=()=>{if(confirm(t('m8_sure'))){localStorage.removeItem('mw_stats');statsScreen()}};
+  document.getElementById('sr').onclick=()=>{if(confirm(t('m8_sure'))){resetStats();statsScreen()}};
 }
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function hashS(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -594,5 +595,5 @@ async function nativeUpdates(){
 setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 
 function onLeft(nm){if(!S||S.g!==gen)return;S.msg=t('leftBot')+' '+nm;draw()}
-window.MW={$,t,esc,bq,menu,statsHTML,statsScreen,hostGame,clientGame,onState,onTurn,leaveGame,setLang,getLang:()=>lang,getCfg:()=>cfg,isActive:()=>!!S&&S.g===gen&&!!NET,snap:()=>LASTSNAP,isFinal:()=>!!(S&&S.final),onLeft,showFinal};
+window.MW={$,t,esc,bq,menu,statsHTML,statsScreen,resetStats,hostGame,clientGame,onState,onTurn,leaveGame,setLang,getLang:()=>lang,getCfg:()=>cfg,isActive:()=>!!S&&S.g===gen&&!!NET,snap:()=>LASTSNAP,isFinal:()=>!!(S&&S.final),onLeft,showFinal};
 if(window.MWAuth&&MWAuth.boot)MWAuth.boot();else menu();
