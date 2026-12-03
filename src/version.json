@@ -1,6 +1,6 @@
 {
-  "v": "0.5.0",
+  "v": "0.6.0",
   "minNative": "0.2.0",
-  "notes_ar": "رسومات وأصوات وموسيقى وقائمة إعدادات جديدة",
-  "notes_en": "New graphics, sound, music and a settings menu"
+  "notes_ar": "كروت مساعدة (قفزة الفارس، السيفان، نور الحكيم) وحروف أ ب ج د وألوان للأقسام وأسماء جديدة للخصوم",
+  "notes_en": "Lifeline cards, answer badges, category colors and new bot names"
 }
