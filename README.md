@@ -11,7 +11,7 @@
 [![Android APK](https://img.shields.io/badge/Android-APK-3ddc84?style=for-the-badge&logo=android&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
 [![Windows EXE](https://img.shields.io/badge/Windows-EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
 
-![Version](https://img.shields.io/badge/version-0.6-e0b04a?labelColor=1b2a49)
+![Version](https://img.shields.io/badge/version-0.7-e0b04a?labelColor=1b2a49)
 ![Languages](https://img.shields.io/badge/UI-العربية_%7C_English-2980b9?labelColor=1b2a49)
 ![Online](https://img.shields.io/badge/online-1--4_players-2e8b57?labelColor=1b2a49)
 ![PWA](https://img.shields.io/badge/PWA-installable-8e6bbf?labelColor=1b2a49)
@@ -65,9 +65,9 @@ A general-knowledge strategy game, in the spirit of "Saif Al-Ma3rifa". Answer qu
 - 🗺️ **24 regions** on 7 continents, drawn on a zoomable world map.
 - 🤖 **Play vs the computer**: 1 to 3 opponents, easy / medium / hard. Opponents get new names each game (Falcon, Golden Lion, Sly Fox...).
 - 🌐 **Play online with people**: 1 to 4 humans per room, each on their own phone, with optional computer players, a 30-second lobby and a chat. Powered by Firebase (free plan). The room language is the host's language.
-- 🃏 **Lifeline cards** (vs the computer): **Knight's Leap** swaps the question, **Twin Swords** strikes out two wrong answers, **Oracle's Light** plays the right answer for you. One of each per match.
+- 🃏 **Lifeline cards** (vs the computer and online): **Knight's Leap** swaps the question, **Twin Swords** strikes out two wrong answers, **Oracle's Light** plays the right answer for you. One of each per match. Online, every player gets one of each, and players on older versions simply play without the cards.
 - ⏱️ **15-second timer** on every question.
-- 🚩 **Flags category** with 68 country flags, plus 6 question categories (103 questions per language).
+- 🚩 **Flags category** with 194 country flags (offline; online matches use the original 68), plus 6 question categories with 300 questions per language (50 each). Questions come in a random order, and the game remembers what you saw so you do not get repeats until the whole pool is used.
 - 🔤 **Arabic or English** interface and questions (أ ب ج د or A B C D answer badges). Each category has its own color.
 - 🎨 **Visual effects**: animated map, capture rings and sparks, confetti for the winner.
 - 🔊 **Sound and music** made in the browser (no audio files): 13 effects, a calm theme and a war theme. Volume and effects are in the settings menu (the ⚙️ button).
@@ -101,7 +101,7 @@ flowchart LR
 3. The host can add computer players. The lobby closes after 30 seconds.
 4. Each human plays on their own phone, and a chat is available in the room.
 
-Lifeline cards are not available in online matches yet.
+Lifeline cards work online too (each player: one Knight's Leap, one Twin Swords, one Oracle's Light).
 
 </details>
 
@@ -136,9 +136,9 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 - 🗺️ **24 منطقة** على 7 قارات على خريطة عالم تقدر تكبّرها.
 - 🤖 **العب ضد الكمبيوتر**: من 1 لـ 3 خصوم، سهل / متوسط / صعب. وأسماء الخصوم بتتغير كل مرة (الصقر، الأسد الذهبي، الثعلب الماكر...).
 - 🌐 **العب أونلاين مع ناس**: من 1 لـ 4 لاعبين في الغرفة، كل واحد على موبايله، ومعاهم كمبيوتر لو حبيت، ولوبي 30 ثانية وشات. شغال على Firebase (الخطة المجانية). لغة الغرفة هي لغة صاحب الغرفة.
-- 🃏 **كروت المساعدة** (ضد الكمبيوتر): **قفزة الفارس** بتغيّر السؤال، **السيفان** بيشطبوا إجابتين غلط، **نور الحكيم** بيجاوب الإجابة الصح عنك. كارت من كل نوع في المباراة.
+- 🃏 **كروت المساعدة** (ضد الكمبيوتر وأونلاين): **قفزة الفارس** بتغيّر السؤال، **السيفان** بيشطبوا إجابتين غلط، **نور الحكيم** بيجاوب الإجابة الصح عنك. كارت من كل نوع في المباراة. أونلاين كل لاعب معاه كارت من كل نوع، واللي على نسخة أقدم بيلعب من غير الكروت.
 - ⏱️ **عداد 15 ثانية** لكل سؤال.
-- 🚩 **قسم أعلام الدول** (68 علم) وفوقه 6 أقسام أسئلة (103 سؤال لكل لغة).
+- 🚩 **قسم أعلام الدول** (194 علم أوفلاين، وأونلاين الـ 68 الأصليين) وفوقه 6 أقسام أسئلة (300 سؤال لكل لغة، 50 في كل قسم). الأسئلة بترتيب عشوائي واللعبة بتفتكر اللي ظهر لك فمفيش تكرار لحد ما الأسئلة كلها تخلص.
 - 🔤 واجهة وأسئلة **عربي أو إنجليزي** (حروف أ ب ج د أو A B C D). وكل قسم له لونه.
 - 🎨 **مؤثرات بصرية**: خريطة متحركة وحلقات استيلاء وشرارات وقصاصات احتفال للفائز.
 - 🔊 **صوت وموسيقى** متصنعين جوه المتصفح (من غير ملفات صوت): 13 مؤثر ولحن هادي ولحن حرب. التحكم في الصوت والمؤثرات من قائمة الإعدادات (زرار ⚙️).
@@ -165,7 +165,7 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 3. صاحب الغرفة يقدر يضيف لاعبين كمبيوتر. واللوبي بيقفل بعد 30 ثانية.
 4. كل لاعب بيلعب على موبايله، وفيه شات في الغرفة.
 
-كروت المساعدة لسه مش متاحة في اللعب أونلاين.
+كروت المساعدة شغالة أونلاين كمان (لكل لاعب قفزة فارس وسيفان ونور الحكيم، كارت من كل نوع).
 
 </details>
 
@@ -187,7 +187,7 @@ The installer files are rebuilt less often than the web version. For the latest 
 
 ## ⚠️ Notes
 
-- The questions were written with an AI assistant and need a fact check before anyone relies on them.
+- The questions were written with an AI assistant. In v0.7 every answer was checked against a Wikipedia page (one source per fact), and anything time-sensitive or disputed (records, rankings, populations) was removed. The Arabic wording was not reviewed by a native reader yet. If you spot a mistake, please open an issue.
 - Flags are shown as images, so they look the same on Windows, Android and iPhone.
 
 <div align="center">
