@@ -71,7 +71,7 @@ Object.assign(I18N.ar.cats,{flags:"أعلام الدول",arts:"فن وأدب",t
 I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
 I18N.ar.flagQ="لأي دولة هذا العلم؟";I18N.en.flagQ="Which country does this flag belong to?";
 I18N.ar.turnOf="الدور على:";I18N.en.turnOf="Turn:";I18N.ar.defend="دافع عن منطقتك";I18N.en.defend="Defend your region";I18N.ar.leave="خروج";I18N.en.leave="Leave";I18N.ar.sec="ث";I18N.en.sec="s";
-(function(){['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js'].forEach(u=>{const f=document.createElement('script');f.src=u;document.head.appendChild(f)});
+(function(){window.MWL=0;const DL=['data/flags.js','data/flags2.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js'];window.MWEXP=DL.length;DL.forEach(u=>{const f=document.createElement('script');f.src=u;f.onload=f.onerror=()=>{window.MWL++};document.head.appendChild(f)});
 const st=document.createElement('style');st.textContent='.tbar{height:6px;border-radius:3px;background:#12203b;margin:8px 0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:#e0b04a;transition:width .1s linear}.tbar i.low{background:#c0392b}.tnum{font-size:13px;opacity:.8;text-align:end}.flagemo{font-size:64px;text-align:center;margin:8px 0}.flagimg{display:block;margin:8px auto;width:192px;max-width:70%;height:auto;border:1px solid #fff3;border-radius:4px}';document.head.appendChild(st)})();
 const WAR_ROUNDS=12,BONUS=2,LEVELS={easy:.4,medium:.6,hard:.8};
 const COLORS=['#2e8b57','#c0392b','#2980b9','#d68910'];
@@ -112,11 +112,13 @@ function menu(){
   const l=k=>`<button class="${cfg.level===k?'on':'sec'}" data-l="${k}">${t(k)}</button>`;
   $.innerHTML=`<h1>⚔️ ${t('title')}</h1><div class="card"><div>${t('bots')}</div><div class="row">${b(1)}${b(2)}${b(3)}</div>
   <div style="margin-top:10px">${t('level')}</div><div class="row">${l('easy')}${l('medium')}${l('hard')}</div></div>
-  <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><button class="sec" id="lg">${t('lang')}</button>`;
+  <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><div class="row"><button class="sec" id="dl">${t('m8_daily')}</button><button class="sec" id="st">${t('m8_stats')}</button></div><button class="sec" id="lg">${t('lang')}</button>`;
   $.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{cfg.bots=+x.dataset.b;menu()});
   $.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{cfg.level=x.dataset.l;menu()});
   document.getElementById('go').onclick=()=>start();
   document.getElementById('on').onclick=openOnline;
+  document.getElementById('dl').onclick=dailyPlay;
+  document.getElementById('st').onclick=statsScreen;
   document.getElementById('lg').onclick=()=>{setLang(lang==='ar'?'en':'ar');menu()};
 }
 function openOnline(){
@@ -236,7 +238,7 @@ async function answerFor(p,msg){
   draw();
   if(k==='local'){
     const ll=NET?lifeOf(myUid):S.ll;
-    for(;;){const r=await ask(q,ll);if(r===-2){q=pickQ();draw();continue}return r===q.answer}
+    for(;;){const r=await ask(q,ll);if(r===-2){q=pickQ();draw();continue}const ok=r===q.answer;rec(q.category,ok);return ok}
   }
   const uid=seats[p].uid,L=lifeOf(uid);let r=null;
   for(let tries=0;;tries++){
@@ -308,7 +310,7 @@ function finalFx(){
   if(S.fxDone)return;S.fxDone=true;
   const sc=[...Array(S.np).keys()].map(p=>[p,score(p)]).sort((a,b)=>b[1]-a[1]);
   const me=seats.findIndex(x=>x.uid===myUid);const win=sc[0][0]===me;
-  SND(win?'win':'lose');if(win)confetti();
+  recGame(win);SND(win?'win':'lose');if(win)confetti();
 }
 function confetti(){
   if(document.body.classList.contains('nofx'))return;
@@ -380,7 +382,7 @@ async function onTurn(turn){
   handled=turn.id;busy=true;const G=gen;SND('ping');
   try{
     let c,extra=null;
-    if(turn.type==='q'){S.msg='';draw();const used=[];c=await ask(turn.q,turn.q&&turn.q.x?S.cl:null,used);if(c===-2){c=-1;extra={s:1}}else if(used.length)extra={u:used}}
+    if(turn.type==='q'){S.msg='';draw();const used=[];c=await ask(turn.q,turn.q&&turn.q.x?S.cl:null,used);if(c===-2){c=-1;extra={s:1}}else{if(turn.q&&turn.q.x)rec(turn.q.category,c===turn.q.x.a);if(used.length)extra={u:used}}}
     else{const ids=Array.from(turn.ids||[]);c=await choose(ids,t(turn.hint),!!turn.skip)}
     if(G!==gen)return;
     NET.respond(turn.id,Object.assign({c},extra||{}));
@@ -388,8 +390,64 @@ async function onTurn(turn){
   finally{if(G===gen){busy=false;S.ok=null;if(pending){const p=pending;pending=null;applySnap(p)}else draw()}}
 }
 
+
+// ---- stats + daily challenge (v0.8) ----
+Object.assign(I18N.ar,{m8_daily:'📅 تحدي اليوم',m8_stats:'📊 إحصائياتي',m8_dTitle:'تحدي اليوم',m8_back:'رجوع',m8_q:'سؤال',m8_score:'نتيجتك',m8_streak:'أيام متتالية',m8_share:'شارك نتيجتك',m8_copied:'تم النسخ',m8_done:'لعبت تحدي النهارده. تعالى بكرة لتحدي جديد',m8_wait:'جاري تحميل الأسئلة... جرّب كمان لحظة',m8_games:'مباريات',m8_wins:'انتصارات',m8_acc:'الإجابات الصح',m8_best:'أطول سلسلة أيام',m8_cat:'حسب القسم',m8_reset:'مسح الإحصائيات',m8_sure:'متأكد إنك عايز تمسح الإحصائيات؟',m8_none:'لسه مفيش بيانات. العب مباراة أو تحدي اليوم'});
+Object.assign(I18N.en,{m8_daily:'📅 Daily challenge',m8_stats:'📊 My stats',m8_dTitle:'Daily challenge',m8_back:'Back',m8_q:'Question',m8_score:'Your score',m8_streak:'day streak',m8_share:'Share your result',m8_copied:'Copied',m8_done:"You played today's challenge. Come back tomorrow for a new one",m8_wait:'Loading questions... try again in a moment',m8_games:'Games',m8_wins:'Wins',m8_acc:'Correct answers',m8_best:'Best day streak',m8_cat:'By category',m8_reset:'Reset stats',m8_sure:'Reset all your stats?',m8_none:'No data yet. Play a match or the daily challenge'});
+const emptyStats=()=>({games:0,wins:0,q:0,right:0,cat:{},daily:null,best:0});
+function getStats(){try{return Object.assign(emptyStats(),JSON.parse(localStorage.getItem('mw_stats')||'{}'))}catch(e){return emptyStats()}}
+function saveStats(s){try{localStorage.setItem('mw_stats',JSON.stringify(s))}catch(e){}}
+function rec(cat,ok){const s=getStats();s.q++;if(ok)s.right++;const c=s.cat[cat]=s.cat[cat]||[0,0];c[1]++;if(ok)c[0]++;saveStats(s)}
+function recGame(win){const s=getStats();s.games++;if(win)s.wins++;saveStats(s)}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function statsScreen(){
+  gen++;const s=getStats();
+  const cats=Object.keys(s.cat).filter(c=>s.cat[c][1]>0);
+  const rows=cats.map(c=>{const p=pct(s.cat[c][0],s.cat[c][1]);return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${CATI[c]||''} ${t('cats')[c]||c}</span><b>${p}% <small style="opacity:.7">(${s.cat[c][0]}/${s.cat[c][1]})</small></b></div><div class="tbar"><i style="width:${p}%;background:${CATC[c]||'#e0b04a'}"></i></div></div>`}).join('');
+  $.innerHTML=`<h1>${t('m8_stats')}</h1>${s.q||s.games?`<div class="card"><div class="bar"><span>${t('m8_games')}</span><b>${s.games}</b></div><div class="bar"><span>${t('m8_wins')}</span><b>${s.wins} (${pct(s.wins,s.games)}%)</b></div><div class="bar"><span>${t('m8_acc')}</span><b>${pct(s.right,s.q)}% (${s.right}/${s.q})</b></div><div class="bar"><span>${t('m8_best')}</span><b>${s.best}</b></div></div>${rows?`<div class="card"><div style="font-weight:700">${t('m8_cat')}</div>${rows}</div>`:''}`:`<div class="card">${t('m8_none')}</div>`}<button id="sb">${t('m8_back')}</button><button class="sec" id="sr">${t('m8_reset')}</button>`;
+  document.getElementById('sb').onclick=()=>menu();
+  document.getElementById('sr').onclick=()=>{if(confirm(t('m8_sure'))){localStorage.removeItem('mw_stats');statsScreen()}};
+}
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function hashS(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const DAILY_N=10;
+function dailyQs(k){
+  const pool=qPool(lang).slice().sort((a,b)=>a.id<b.id?-1:1),r=rng(hashS('mw-'+k));
+  const ids=pool.map((_,i)=>i);for(let i=ids.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+  return ids.slice(0,DAILY_N).map(i=>{const q=pool[i],ix=[0,1,2,3];for(let a=3;a>0;a--){const b=Math.floor(r()*(a+1));[ix[a],ix[b]]=[ix[b],ix[a]]}return{id:q.id,category:q.category,q:q.q,options:ix.map(x=>q.options[x]),answer:ix.indexOf(q.answer)}});
+}
+function dailyResult(d){
+  const k=d.date,txt=`${t('title')} 📅 ${k}\n${d.score}/${DAILY_N} ${d.marks.map(m=>m?'🟩':'🟥').join('')}\nhttps://m220-usama.github.io/mind-wars/`;
+  $.innerHTML=`<h1>📅 ${t('m8_dTitle')}</h1><div class="card" style="text-align:center"><div style="font-size:40px">${d.score>=8?'🏆':d.score>=5?'👏':'💪'}</div><h2>${t('m8_score')}: ${d.score}/${DAILY_N}</h2><div style="font-size:22px;letter-spacing:2px">${d.marks.map(m=>m?'🟩':'🟥').join('')}</div><p>🔥 ${d.streak} ${t('m8_streak')}</p></div><button id="sh">${t('m8_share')}</button><button class="sec" id="db">${t('m8_back')}</button>`;
+  document.getElementById('db').onclick=()=>menu();
+  document.getElementById('sh').onclick=async()=>{try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){}try{await navigator.clipboard.writeText(txt);document.getElementById('sh').textContent=t('m8_copied')}catch(e){prompt('',txt)}};
+}
+async function dailyPlay(){
+  if((window.MWL||0)<(window.MWEXP||0)){alert(t('m8_wait'));return}
+  gen++;const G=gen;PV=null;NET=null;const k=dayKey(),st=getStats();
+  if(st.daily&&st.daily.date===k){$.innerHTML='';dailyResult(st.daily);return}
+  const qs=dailyQs(k),marks=[];let score=0;
+  $.innerHTML=`<h1>📅 ${t('m8_dTitle')}</h1><div class="card" id="dp" style="text-align:center"></div><div id="ex"></div><button class="sec" id="db">${t('m8_back')}</button>`;
+  document.getElementById('db').onclick=()=>{gen++;menu()};
+  try{
+    for(let i=0;i<qs.length;i++){
+      document.getElementById('dp').textContent=`${t('m8_q')} ${i+1}/${DAILY_N}  ·  ${score}`;
+      const r=await ask(qs[i],null);if(G!==gen)return;
+      const ok=r===qs[i].answer;marks.push(ok);if(ok)score++;rec(qs[i].category,ok);
+      const ex=document.getElementById('ex');if(ex)ex.innerHTML='';
+    }
+  }catch(e){return}
+  if(G!==gen)return;
+  const s2=getStats(),y=new Date();y.setDate(y.getDate()-1);
+  const streak=s2.daily&&s2.daily.date===dayKey(y)?(s2.daily.streak||1)+1:1;
+  const d={date:k,score,marks,streak};s2.daily=d;s2.best=Math.max(s2.best||0,streak);saveStats(s2);
+  SND(score>=5?'win':'lose');if(score>=8)confetti();
+  dailyResult(d);
+}
+
 // ---- updates (v0.5) ----
-const APP_V='0.8.0',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.8.1',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
