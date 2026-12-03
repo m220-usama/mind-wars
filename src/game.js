@@ -142,7 +142,7 @@ function start(){
 // ---- drawing ----
 function fillOf(i){const o=S.owner[i];return o>=0?COLORS[o]:CONT_BASE[REG[i].cont][REG[i].shade]}
 let lastPub='';
-function pushState(){const snap={owner:S.owner,hp:S.hp,cap:S.cap,round:S.round,phase:S.phase,msg:S.msg||'',final:!!S.final,ln:S.ln||null};const j=JSON.stringify(snap);if(j===lastPub)return;lastPub=j;try{NET.publish(snap)}catch(e){}}
+function pushState(){const snap={owner:S.owner,hp:S.hp,cap:S.cap,round:S.round,phase:S.phase,msg:S.msg||'',final:!!S.final,ln:S.ln||null,hll:S.hll||null};const j=JSON.stringify(snap);if(j===lastPub)return;lastPub=j;try{NET.publish(snap)}catch(e){}}
 function draw(extra='',onPick=null){
   if(!S||S.g!==gen)return;
   if(NET&&NET.host)pushState();
@@ -261,6 +261,24 @@ function botCapital(p){
   const pool=far.length?far:free;const i=pool[Math.floor(Math.random()*pool.length)];S.owner[i]=p;S.hp[i]=2;S.cap[i]=true;
 }
 const turnMsg=(p,txt)=>NET?`${t('turnOf')} ${name(p)}`:txt;
+Object.assign(I18N.ar,{backWait:'انقطع… بانتظار رجوعه:',backOk:'رجع ✔'});
+Object.assign(I18N.en,{backWait:'disconnected, waiting for',backOk:'back ✔'});
+// Give a human who dropped a moment to come back before their turn is played for them.
+const GRACE=20000,WAITED={};
+async function waitBack(p){
+  if(!NET)return;const s=seats[p];if(!s||s.type==='bot'||s.uid===myUid)return;
+  if(NET.present(s.uid)){delete WAITED[s.uid];return}
+  // already waited for this player a moment ago: play for them instead of stalling every turn
+  if(WAITED[s.uid]&&Date.now()-WAITED[s.uid]<120000)return;
+  const keep=S.msg,g=gen;S.msg=t('backWait')+' '+name(p);draw();
+  const t0=Date.now();
+  while(Date.now()-t0<GRACE){
+    await sleep(600);
+    if(gen!==g)return;
+    if(NET.present(s.uid)){S.msg=t('backOk')+' '+name(p);draw();await sleep(1200);S.msg=keep;draw();return}
+  }
+  S.msg=keep;WAITED[s.uid]=Date.now();
+}
 // returns true if seat p answers a question correctly (bot = dice, local = UI, remote = over the network)
 async function answerFor(p,msg){
   const k=kind(p);if(k==='bot')return botAnswers();
@@ -300,6 +318,7 @@ async function pickFor(p,ids,hintKey,skip){
 }
 async function claimTurn(p){
   if(!freeRegions().length)return;
+  await waitBack(p);
   if(kind(p)==='bot'){
     if(botAnswers()){const pool=claimable(p),i=pool[Math.floor(Math.random()*pool.length)];S.owner[i]=p;S.hp[i]=1;S.cap[i]=false;S.msg=`${name(p)} ${t('botClaim')} ${rn(i)}`}
     else S.msg=`${name(p)}: ${t('wrongA')}`;
@@ -312,6 +331,7 @@ async function claimTurn(p){
 }
 async function fight(att,i){
   const def=S.owner[i],ak=kind(att);
+  await waitBack(def);
   {const fr=ADJ[i].find(a=>S.owner[a]===att);S.ln=fr!=null?[REG[fr].cx,REG[fr].cy,REG[i].cx,REG[i].cy]:null;if(S.ln)SND('atk')}
   if(ak==='bot'&&kind(def)!=='bot'){S.msg=`${name(att)} ${t('botAtk')} ${rn(i)}`;draw()}
   const a=ak==='bot'?botAnswers():await answerFor(att,turnMsg(att,t('claimTurn')));
@@ -323,6 +343,7 @@ async function fight(att,i){
 }
 async function attackTurn(p){
   const tg=targets(p);if(!tg.length)return;
+  await waitBack(p);
   if(kind(p)==='bot'){
     const weak=tg.filter(i=>S.hp[i]===1),pool=weak.length?weak:tg;
     return fight(p,pool[Math.floor(Math.random()*pool.length)]);
@@ -404,6 +425,7 @@ function applySnap(sn){
   S.hp=Array.from({length:N},(_,i)=>sn.hp&&sn.hp[i]!=null?sn.hp[i]:1);
   S.cap=Array.from({length:N},(_,i)=>!!(sn.cap&&sn.cap[i]));
   S.round=sn.round||0;S.phase=sn.phase||1;S.msg=String(sn.msg||'').slice(0,300);S.final=!!sn.final;
+  try{const hl=sn.hll&&sn.hll[myUid];if(hl){S.cl={skip:+hl.skip||0,half:+hl.half||0,ans:+hl.ans||0,time:+hl.time||0,same:+hl.same||0}}}catch(e){}
   const pl=S.ln;S.ln=Array.isArray(sn.ln)?Array.from(sn.ln).map(Number):null;if(S.ln&&!pl)SND('atk');
   if(S.final)showFinalClient();else draw();
 }
@@ -497,7 +519,7 @@ window.MWTheme={get:()=>localStorage.getItem('mw_theme')||'night',set:setTheme,c
 applyTheme(localStorage.getItem('mw_theme')||'night');applyCb();
 
 // ---- updates (v0.5) ----
-const APP_V='0.9.7',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.9.9',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
