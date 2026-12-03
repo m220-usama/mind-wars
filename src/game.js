@@ -53,8 +53,8 @@ const V6CSS=`
 .qcard .opt.gone{opacity:.25;text-decoration:line-through;pointer-events:none}
 .qcard .opt.glow{outline:3px solid #ffe27a;animation:glowo .5s ease-in-out infinite alternate}
 @keyframes glowo{from{box-shadow:0 0 4px #ffe27a}to{box-shadow:0 0 18px #ffe27a}}
-.lifes{display:flex;gap:6px;margin:6px 0}
-.lifes button.life{flex:1;position:relative;padding:8px 4px;font-size:12px;margin:0;line-height:1.25;background:linear-gradient(#7d5bbe,#5e3f9a);color:#fff;box-shadow:0 3px 0 #3d2870}
+.lifes{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+.lifes button.life{flex:1 1 28%;position:relative;padding:8px 4px;font-size:12px;margin:0;line-height:1.25;background:linear-gradient(#7d5bbe,#5e3f9a);color:#fff;box-shadow:0 3px 0 #3d2870}
 .lifes button.life b{display:block;font-size:20px}
 .lifes button.life i{position:absolute;top:-6px;inset-inline-end:-4px;background:#fff;color:#1b2a49;border-radius:50%;width:20px;height:20px;font-style:normal;font-size:12px;line-height:20px;font-weight:800}
 .lifes button.life:disabled{filter:grayscale(1);opacity:.45}
@@ -63,9 +63,9 @@ const V6CSS=`
 const CATC={history:'#e0b04a',geography:'#2ea36b',science:'#3a9ad9',religion:'#16a085',sports:'#e8743b',world:'#9b6bd6',flags:'#e04a5e',arts:'#d96fa5',tech:'#4fb0c6'};
 const LET={ar:['أ','ب','ج','د'],en:['A','B','C','D']};
 const BOTN={ar:['الصقر','الأسد الذهبي','الثعلب الماكر','الفهد','العقرب','النسر الملكي'],en:['Falcon','Golden Lion','Sly Fox','Panther','Scorpion','Royal Eagle']};
-const LIFE=[['skip','🐎'],['half','⚔️'],['ans','🔮']];
-Object.assign(I18N.ar,{L_skip:'قفزة الفارس',L_half:'السيفان',L_ans:'نور الحكيم',L_skipD:'سؤال جديد بدل ده',L_halfD:'يشطب إجابتين غلط',L_ansD:'يجاوب الصح عنك'});
-Object.assign(I18N.en,{L_skip:"Knight's Leap",L_half:'Twin Swords',L_ans:"Oracle's Light",L_skipD:'Swap for a new question',L_halfD:'Removes two wrong answers',L_ansD:'Reveals and plays the right answer'});
+const LIFE=[['skip','🐎'],['half','⚔️'],['ans','🔮'],['time','⏳'],['same','🔁']];
+Object.assign(I18N.ar,{L_time:'وقت إضافي',L_timeD:'١٠ ثواني زيادة على السؤال',L_same:'سؤال تاني',L_sameD:'سؤال تاني من نفس القسم',L_skip:'قفزة الفارس',L_half:'السيفان',L_ans:'نور الحكيم',L_skipD:'سؤال جديد بدل ده',L_halfD:'يشطب إجابتين غلط',L_ansD:'يجاوب الصح عنك'});
+Object.assign(I18N.en,{L_time:'Extra time',L_timeD:'Adds 10 seconds to this question',L_same:'Another question',L_sameD:'A new question from the same category',L_skip:"Knight's Leap",L_half:'Twin Swords',L_ans:"Oracle's Light",L_skipD:'Swap for a new question',L_halfD:'Removes two wrong answers',L_ansD:'Reveals and plays the right answer'});
 (function(){const sc=document.createElement('script');sc.src='sound.js';document.head.appendChild(sc);const st=document.createElement('style');st.textContent=V5CSS;document.head.appendChild(st)})();
 Object.assign(I18N.ar.cats,{flags:"أعلام الدول",arts:"فن وأدب",tech:"تكنولوجيا"});Object.assign(I18N.en.cats,{flags:"Flags",arts:"Arts & Literature",tech:"Technology"});
 I18N.ar.timeUp="انتهى الوقت!";I18N.en.timeUp="Time is up!";
@@ -102,8 +102,9 @@ function flagQ(){const F=NET?window.FLAGS:(window.FLAGS||[]).concat(window.FLAGS
 let POOLC={};
 function qPool(l){const x=window.QX&&QX[l]?QX[l]:[];const k=l+x.length;if(!POOLC[k])POOLC[k]=QUESTIONS[l].filter(q=>!RETIRED.has(q.id)).concat(x);return POOLC[k]}
 function shuf(q){const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return{id:q.id,category:q.category,q:q.q,options:idx.map(i=>q.options[i]),answer:idx.indexOf(q.answer)}}
-function pickQ(lv){if(Math.random()<1/7){const fq=flagQ();if(fq)return fq}
-  let pool=qPool(lang);if(lv&&window.QD){const f=pool.filter(q=>QD[q.id]===lv);if(f.length)pool=f}
+function pickQ(lv,cat){if(!cat&&Math.random()<1/7){const fq=flagQ();if(fq)return fq}
+  let pool=qPool(lang);if(cat)pool=pool.filter(q=>q.category===cat);
+  if(lv&&window.QD){const f=pool.filter(q=>QD[q.id]===lv);if(f.length)pool=f}
   const key='mw_seen_'+lang+(lv||'');let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
   const sn=new Set(seen);let cand=pool.filter(q=>!sn.has(q.id));if(!cand.length){seen=[];cand=pool}
   const q=cand[Math.floor(Math.random()*cand.length)];seen.push(q.id);try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}
@@ -132,7 +133,7 @@ function start(){
   gen++;PV=null;FXL=[];NET=null;myUid='me';
   seats=[{type:'human',uid:'me'}];for(let i=0;i<cfg.bots;i++)seats.push({type:'bot'});
   const np=seats.length;
-  S={g:gen,np,bo:Math.floor(Math.random()*6),ll:{skip:1,half:1,ans:1},acc:LEVELS[cfg.level],owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,deck:null,ok:null};
+  S={g:gen,np,bo:Math.floor(Math.random()*6),ll:{skip:1,half:1,ans:1,time:1,same:1},acc:LEVELS[cfg.level],owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,deck:null,ok:null};
   loop();
 }
 // ---- drawing ----
@@ -177,6 +178,7 @@ function draw(extra='',onPick=null){
   $.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zoomPct=Math.max(100,Math.min(500,zoomPct+(+b.dataset.z)*80));draw(extra,onPick)});
   const lv=document.getElementById('lv');if(lv)lv.onclick=()=>{if(confirm(t('leave')+'?'))leaveGame()};
   if(onPick)$.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>onPick(+e.dataset.i));
+  if(S.phase>=2)chkContinent();
 }
 function leaveGame(){const n=NET;gen++;NET=null;if(n&&n.leave)n.leave();menu()}
 // choose a region (or skip). Online: times out to a random pick (or skip).
@@ -198,8 +200,8 @@ function ask(q,ll,used){
     document.getElementById('ex').appendChild(m);
     const fim=m.querySelector('.flagimg');if(fim&&q.fc)fim.onerror=()=>{const d=document.createElement('div');d.className='flagemo';d.textContent=flagEmo(q.fc);fim.replaceWith(d)};
     const all=m.querySelectorAll('.opt'),bar=m.querySelector('.tbar i'),num=m.querySelector('.tnum');
-    let done=false,lastSec=99;const end=Date.now()+QTIME*1000;
-    const tick=()=>{const left=Math.max(0,end-Date.now());const sc2=Math.ceil(left/1000);if(!done&&left>0&&left<5000&&sc2!==lastSec){lastSec=sc2;SND('tick')}bar.style.width=(left/(QTIME*1000)*100)+'%';bar.classList.toggle('low',left<5000);num.textContent=Math.ceil(left/1000)+' '+t('sec');if(left<=0&&!done)finish(-1)};
+    let done=false,lastSec=99,total=QTIME*1000,end=Date.now()+total;
+    const tick=()=>{const left=Math.max(0,end-Date.now());const sc2=Math.ceil(left/1000);if(!done&&left>0&&left<5000&&sc2!==lastSec){lastSec=sc2;SND('tick')}bar.style.width=(left/total*100)+'%';bar.classList.toggle('low',left<5000);num.textContent=Math.ceil(left/1000)+' '+t('sec');if(left<=0&&!done)finish(-1)};
     const timer=setInterval(tick,100);tick();
     async function finish(i){
       if(done)return;done=true;clearInterval(timer);all.forEach(x=>x.disabled=true);
@@ -213,6 +215,8 @@ function ask(q,ll,used){
       const k=b.dataset.l;if(done||!(ll[k]>0)||ANS==null)return;
       ll[k]--;if(used)used.push(k);SND('ping');m.querySelectorAll('.life').forEach(x=>{if(x.dataset.l===k){x.querySelector('i').textContent=ll[k];x.disabled=true}});
       if(k==='skip'){done=true;clearInterval(timer);all.forEach(x=>x.disabled=true);await sleep(250);res(-2);return}
+      if(k==='time'){total+=10000;end+=10000;num.textContent=Math.ceil(Math.max(0,end-Date.now())/1000)+' '+t('sec');return}
+      if(k==='same'){done=true;clearInterval(timer);all.forEach(x=>x.disabled=true);await sleep(250);res(-3);return}
       if(k==='half'){const wr=(q.answer!=null?[0,1,2,3].filter(j=>j!==q.answer&&!all[j].classList.contains('gone')).sort(()=>Math.random()-.5).slice(0,2):q.x.h.filter(j=>j!==ANS&&j>=0&&j<4));wr.forEach(j=>{all[j].classList.add('gone');all[j].disabled=true});b.disabled=true;return}
       if(k==='ans'){all[ANS].classList.add('glow');b.disabled=true;m.querySelectorAll('.life').forEach(x=>x.disabled=true);await sleep(900);finish(ANS)}
     });
@@ -241,21 +245,22 @@ async function answerFor(p,msg){
   draw();
   if(k==='local'){
     const ll=NET?lifeOf(myUid):S.ll;
-    for(;;){const r=await ask(q,ll);if(r===-2){q=pickQ(LV);draw();continue}const ok=r===q.answer;rec(q.category,ok);return ok}
+    for(;;){const r=await ask(q,ll);if(r===-2){q=pickQ(LV);draw();continue}if(r===-3){q=pickQ(LV,q.category);draw();continue}const ok=r===q.answer;rec(q.category,ok);return ok}
   }
   const uid=seats[p].uid,L=lifeOf(uid);let r=null;
   for(let tries=0;;tries++){
     const strip={category:q.category,q:q.q,options:q.options};if(q.img)strip.img=q.img;
     strip.x={h:[0,1,2,3].filter(j=>j!==q.answer).sort(()=>Math.random()-.5).slice(0,2),a:q.answer};
-    r=await NET.request(uid,{type:'q',q:strip},QTIME*1000+3500);
+    r=await NET.request(uid,{type:'q',q:strip},QTIME*1000+12500);
     if(r&&r.s===1&&L.skip>0&&tries<3){L.skip--;q=pickQ(LV);continue}
+    if(r&&r.s===2&&L.same>0&&tries<3){L.same--;q=pickQ(LV,q.category);continue}
     break}
   if(!r||r.s===1)return false;
   let ok=r.c===q.answer;
-  (Array.isArray(r.u)?r.u:[]).forEach(k=>{if(k==='half'||k==='ans'){if(L[k]>0)L[k]--;else ok=false}});
+  (Array.isArray(r.u)?r.u:[]).forEach(k=>{if(k==='half'||k==='ans'||k==='time'){if(L[k]>0)L[k]--;else ok=false}});
   return ok;
 }
-function lifeOf(uid){S.hll=S.hll||{};return S.hll[uid]=S.hll[uid]||{skip:1,half:1,ans:1}}
+function lifeOf(uid){S.hll=S.hll||{};return S.hll[uid]=S.hll[uid]||{skip:1,half:1,ans:1,time:1,same:1}}
 // pick a region for seat p (local UI or remote); returns index or -1 (skip)
 async function pickFor(p,ids,hintKey,skip){
   const k=kind(p);
@@ -366,7 +371,7 @@ function hostGame(sts,net,level){
 }
 function clientGame(sts,net){
   gen++;PV=null;FXL=[];NET=net;myUid=net.uid;seats=sts;busy=false;pending=null;handled=0;
-  S={g:gen,np:seats.length,acc:.5,owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,ok:null,cl:{skip:1,half:1,ans:1}};
+  S={g:gen,np:seats.length,acc:.5,owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,ok:null,cl:{skip:1,half:1,ans:1,time:1,same:1}};
   draw();
 }
 function applySnap(sn){
@@ -385,7 +390,7 @@ async function onTurn(turn){
   handled=turn.id;busy=true;const G=gen;SND('ping');
   try{
     let c,extra=null;
-    if(turn.type==='q'){S.msg='';draw();const used=[];c=await ask(turn.q,turn.q&&turn.q.x?S.cl:null,used);if(c===-2){c=-1;extra={s:1}}else{if(turn.q&&turn.q.x)rec(turn.q.category,c===turn.q.x.a);if(used.length)extra={u:used}}}
+    if(turn.type==='q'){S.msg='';draw();const used=[];c=await ask(turn.q,turn.q&&turn.q.x?S.cl:null,used);if(c===-2){c=-1;extra={s:1}}else if(c===-3){c=-1;extra={u:used,s:2}}else{if(turn.q&&turn.q.x)rec(turn.q.category,c===turn.q.x.a);if(used.length)extra={u:used}}}
     else{const ids=Array.from(turn.ids||[]);c=await choose(ids,t(turn.hint),!!turn.skip)}
     if(G!==gen)return;
     NET.respond(turn.id,Object.assign({c},extra||{}));
@@ -400,14 +405,20 @@ Object.assign(I18N.en,{m8_lvHint:'The level sets question difficulty and how str
 const emptyStats=()=>({games:0,wins:0,q:0,right:0,cat:{},daily:null,best:0});
 function getStats(){try{return Object.assign(emptyStats(),JSON.parse(localStorage.getItem('mw_stats')||'{}'))}catch(e){return emptyStats()}}
 function saveStats(s){try{localStorage.setItem('mw_stats',JSON.stringify(s))}catch(e){}}
-function rec(cat,ok){const s=getStats();s.q++;if(ok)s.right++;const c=s.cat[cat]=s.cat[cat]||[0,0];c[1]++;if(ok)c[0]++;saveStats(s)}
-function recGame(win){const s=getStats();s.games++;if(win)s.wins++;saveStats(s)}
+function rec(cat,ok){const s=getStats();s.q++;if(ok)s.right++;const c=s.cat[cat]=s.cat[cat]||[0,0];c[1]++;if(ok)c[0]++;s.run=ok?(s.run||0)+1:0;saveStats(s);if(s.run>=10)unlock('streak10');if(s.q>=100)unlock('q100')}
+function recGame(win){const s=getStats();s.games++;if(win)s.wins++;saveStats(s);if(win&&s.wins===1)unlock('firstWin')}
 const pct=(a,b)=>b?Math.round(a/b*100):0;
+const ACH=['firstWin','streak10','continent','daily','daily3','q100'];
+Object.assign(I18N.ar,{ach_title:'الإنجازات',ach_firstWin:'أول انتصار',ach_streak10:'١٠ إجابات صح ورا بعض',ach_continent:'سيطرة على قارة',ach_daily:'لعبت تحدي اليوم',ach_daily3:'٣ أيام تحدي متتالية',ach_q100:'١٠٠ سؤال',ach_new:'إنجاز جديد'});
+Object.assign(I18N.en,{ach_title:'Achievements',ach_firstWin:'First win',ach_streak10:'10 correct in a row',ach_continent:'Continent controlled',ach_daily:'Played the daily challenge',ach_daily3:'3-day daily streak',ach_q100:'100 questions',ach_new:'Achievement unlocked'});
+function toast(msg){try{const d=document.createElement('div');d.className='achtoast';d.textContent='🏅 '+msg;document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),600)},3600)}catch(e){}}
+function unlock(id){try{const s=getStats();s.ach=s.ach||{};if(s.ach[id])return;s.ach[id]=Date.now();saveStats(s);SND('ping');toast(t('ach_'+id))}catch(e){}}
+function chkContinent(){try{if(!S||S.g!==gen)return;const me=seats.findIndex(x=>x.uid===myUid);if(me<0)return;const by={};REG.forEach((r,i)=>{if(S.owner[i]===me){(by[r.cont]=by[r.cont]||[]).push(i)}});for(const c in by){const all=[];REG.forEach((r,i)=>{if(r.cont===c)all.push(i)});if(all.length>=2&&all.every(i=>S.owner[i]===me)){unlock('continent');return}}}catch(e){}}
 function statsScreen(){
   document.body.classList.remove('ingame');gen++;const s=getStats();
   const cats=Object.keys(s.cat).filter(c=>s.cat[c][1]>0);
   const rows=cats.map(c=>{const p=pct(s.cat[c][0],s.cat[c][1]);return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${CATI[c]||''} ${t('cats')[c]||c}</span><b>${p}% <small style="opacity:.7">(${s.cat[c][0]}/${s.cat[c][1]})</small></b></div><div class="tbar"><i style="width:${p}%;background:${CATC[c]||'#e0b04a'}"></i></div></div>`}).join('');
-  $.innerHTML=`<h1>${t('m8_stats')}</h1>${s.q||s.games?`<div class="card"><div class="bar"><span>${t('m8_games')}</span><b>${s.games}</b></div><div class="bar"><span>${t('m8_wins')}</span><b>${s.wins} (${pct(s.wins,s.games)}%)</b></div><div class="bar"><span>${t('m8_acc')}</span><b>${pct(s.right,s.q)}% (${s.right}/${s.q})</b></div><div class="bar"><span>${t('m8_best')}</span><b>${s.best}</b></div></div>${rows?`<div class="card"><div style="font-weight:700">${t('m8_cat')}</div>${rows}</div>`:''}`:`<div class="card">${t('m8_none')}</div>`}<button id="sb">${t('m8_back')}</button><button class="sec" id="sr">${t('m8_reset')}</button>`;
+  $.innerHTML=`<h1>${t('m8_stats')}</h1>${s.q||s.games?`<div class="card"><div class="bar"><span>${t('m8_games')}</span><b>${s.games}</b></div><div class="bar"><span>${t('m8_wins')}</span><b>${s.wins} (${pct(s.wins,s.games)}%)</b></div><div class="bar"><span>${t('m8_acc')}</span><b>${pct(s.right,s.q)}% (${s.right}/${s.q})</b></div><div class="bar"><span>${t('m8_best')}</span><b>${s.best}</b></div></div>${rows?`<div class="card"><div style="font-weight:700">${t('m8_cat')}</div>${rows}</div>`:''}<div class="card"><div style="font-weight:700">${t('ach_title')}</div><div class="achg">${ACH.map(a=>`<div class="ach ${(s.ach&&s.ach[a])?'got':''}"><span>${(s.ach&&s.ach[a])?'🏅':'🔒'}</span>${t('ach_'+a)}</div>`).join('')}</div></div>`:`<div class="card">${t('m8_none')}</div>`}<button id="sb">${t('m8_back')}</button><button class="sec" id="sr">${t('m8_reset')}</button>`;
   document.getElementById('sb').onclick=()=>menu();
   document.getElementById('sr').onclick=()=>{if(confirm(t('m8_sure'))){localStorage.removeItem('mw_stats');statsScreen()}};
 }
@@ -446,6 +457,7 @@ async function dailyPlay(){
   const streak=s2.daily&&s2.daily.date===dayKey(y)?(s2.daily.streak||1)+1:1;
   const d={date:k,score,marks,streak};s2.daily=d;s2.best=Math.max(s2.best||0,streak);saveStats(s2);
   SND(score>=5?'win':'lose');if(score>=8)confetti();
+  unlock('daily');if(streak>=3)unlock('daily3');
   dailyResult(d);
 }
 
@@ -461,7 +473,7 @@ window.MWTheme={get:()=>localStorage.getItem('mw_theme')||'night',set:setTheme,c
 applyTheme(localStorage.getItem('mw_theme')||'night');applyCb();
 
 // ---- updates (v0.5) ----
-const APP_V='0.9.2',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='0.9.4',SITE='https://m220-usama.github.io/mind-wars/src/';
 const TU=window.MW_TEST||{};
 const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
