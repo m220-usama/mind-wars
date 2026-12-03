@@ -1,6 +1,6 @@
 {
- "v": "0.9.17",
+ "v": "0.9.18",
  "minNative": "0.2.0",
- "notes_ar": "شاشة ملف شخصي بالاسم والنوع والبلد، وإحصائياتك وإنجازاتك جواها، وعلم بلدك وأيقونة النوع جنب اسمك في الغرف واللعب",
- "notes_en": "A profile screen with name, gender and country, with your stats and achievements inside it, plus your flag and gender icon next to your name in rooms and during play"
+ "notes_ar": "مراجعة الأسئلة: صياغة أوضح لعشرات الأسئلة، و40 سؤال جديد، ورجوع 3 أسئلة بتواريخ محددة",
+ "notes_en": "Question review: clearer wording on dozens of questions, 40 new questions, and 3 questions restored with dated wording"
 }
