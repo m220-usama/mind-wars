@@ -1,6 +1,6 @@
 {
- "v": "0.9.22",
+ "v": "0.9.23",
  "minNative": "0.2.0",
- "notes_ar": "مسح الإحصائيات بقى بيمسحها من الحساب كمان فمبترجعش بعد تسجيل الخروج، والخريطة بتملا الشاشة الكبيرة، وشيلنا الدايرة الصغيرة من سطر الحساب",
- "notes_en": "Resetting stats now clears them from your account too, so they no longer come back after signing out, the map fills big screens, and the small placeholder circle is gone from the account row"
+ "notes_ar": "شيلنا أيقونة 👤 الصغيرة من سطر الحساب وفضلت صورتك الرمزية",
+ "notes_en": "Removed the small 👤 icon from the account row; your avatar stays"
 }
