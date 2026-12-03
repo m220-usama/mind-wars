@@ -493,7 +493,7 @@ function badgeHTML(q){
 }
 function menuHTML(){
   const a=acct(),p=prof();
-  if(a){const fc=flagUrl(p.c);return `<div class="card au-row"><button class="au-who-btn" id="auPr"><div class="au-who">👤 ${fc?`<img class="flg" src="${fc}" alt="">`:''}${esc(a.name||a.email)}</div><div class="au-em">${esc(a.email)}</div></button><button class="sec au-mini" id="auOut">${t('au_signout')}</button></div>`;}
+  if(a){return `<div class="card au-row"><button class="au-who-btn" id="auPr"><div class="au-who">${badgeHTML(p)}${esc(a.name||a.email)}</div><div class="au-em">${esc(a.email)}</div></button><button class="sec au-mini" id="auOut">${t('au_signout')}</button></div>`;}
   return `<div class="row"><button class="sec" id="auPr">👤 ${t('au_profile')}</button><button class="sec" id="auIn">${t('au_signin')}</button></div>`;
 }
 function wireMenu(){
