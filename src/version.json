@@ -1,6 +1,6 @@
 {
- "v": "0.9.21",
+ "v": "0.9.22",
  "minNative": "0.2.0",
- "notes_ar": "زرار خروج أثناء اللعب (أونلاين بيكمل بوت مكان اللي خرج، حتى لو صاحب الغرفة)، ودوس على اسم أي لاعب تشوف صورته ومعلوماته وإحصائياته الحقيقية وتضيفه صديق، ولعب سريع من غير كود بيجمع 2 لـ4 لاعبين متاحين دلوقتي",
- "notes_en": "A leave button during play (online, a bot takes over the seat of anyone who leaves, the host included), tap any player to see their picture, info and real stats and add them as a friend, and a quick match that gathers 2-4 players who are online right now with no room code"
+ "notes_ar": "مسح الإحصائيات بقى بيمسحها من الحساب كمان فمبترجعش بعد تسجيل الخروج، والخريطة بتملا الشاشة الكبيرة، وشيلنا الدايرة الصغيرة من سطر الحساب",
+ "notes_en": "Resetting stats now clears them from your account too, so they no longer come back after signing out, the map fills big screens, and the small placeholder circle is gone from the account row"
 }
