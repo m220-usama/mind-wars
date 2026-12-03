@@ -319,7 +319,7 @@ async function pull(){
     const c=(typeof rp.c==='string'&&rp.c)?rp.c:lp.c;
     if(g||c){
       if((rp.g!==g)||(rp.c!==c)){try{await api.set('users/'+uid+'/profile',{g:g||null,c:c||null})}catch(e2){}}
-      if(lp.g!==g||lp.c!==c)setProf({g:g,c:c});
+      if(lp.g!==g||lp.c!==c){setProf({g:g,c:c});try{if(document.getElementById('go'))MW.menu()}catch(e){}}
     }
     SYNC={ok:true,at:Date.now(),err:''};
     return merged;
@@ -368,8 +368,9 @@ function allFlags(){return (window.FLAGS||[]).concat(window.FLAGS2||[])}
 function flagUrl(c){if(!c)return'';const F=allFlags();for(let i=0;i<F.length;i++)if(F[i].c===c)return F[i].img||'';return''}
 function countries(){
   const F=allFlags(),seen={},out=[];
-  for(const f of F){if(!f||!f.c||seen[f.c])continue;seen[f.c]=1;out.push({c:f.c,ar:f.ar||f.en||f.c})}
-  return out.sort((a,b)=>a.ar.localeCompare(b.ar,'ar'));
+  const ar=(document.documentElement.lang||'ar')!=='en';
+  for(const f of F){if(!f||!f.c||seen[f.c])continue;seen[f.c]=1;out.push({c:f.c,n:ar?(f.ar||f.en||f.c):(f.en||f.ar||f.c)})}
+  return out.sort((a,b)=>a.n.localeCompare(b.n,ar?'ar':'en'));
 }
 function profileScreen(msg){
   style();
@@ -380,18 +381,23 @@ function profileScreen(msg){
     <div>${t('au_name')}</div><input id="pfN" maxlength="20" autocomplete="nickname" value="${esc(nm())}">
     <div>${t('au_gender')}</div><div class="row"><button id="pgM" class="${p.g==='m'?'on':'sec'}">♂ ${t('au_male')}</button><button id="pgF" class="${p.g==='f'?'on':'sec'}">♀ ${t('au_female')}</button></div>
     <div style="margin-top:10px">${t('au_country')}</div>
-    <select id="pfC" class="pf-sel"><option value="">${t('au_noCountry')}</option>${list.map(x=>`<option value="${x.c}"${x.c===p.c?' selected':''}>${esc(x.ar)}</option>`).join('')}</select>
+    <select id="pfC" class="pf-sel"><option value="">${t('au_noCountry')}</option>${list.map(x=>`<option value="${x.c}"${x.c===p.c?' selected':''}>${esc(x.n)}</option>`).join('')}</select>
     <div id="pfF" style="margin:-4px 0 8px;font-size:13px;min-height:16px">${fu?`<img class="flg" src="${fu}" alt="">`:''}</div>
     <div class="au-msg" id="pfM">${esc(msg||'')}</div>
-    <button id="pfS">${t('au_save')}</button>
-    ${a?`<button class="sec" id="pfP">${t('au_changePass')}</button><button class="sec" id="pfO">${t('au_signout')}</button>`:''}</div>
+    <button id="pfS">${t('au_save')}</button></div>
     <div class="au-note">${a?t('au_showNote'):t('au_guestProfNote')}</div>
+    <h2 style="text-align:center;margin:18px 0 4px">${t('m8_stats')}</h2>
+    ${a?`<div class="cat" style="text-align:center;margin:0 0 8px">👤 ${t('au_statsAcc')}</div>`:''}
+    <div id="pfStats">${(window.MW&&MW.statsHTML)?MW.statsHTML():''}</div>
+    <button class="sec" id="pfR">${t('m8_reset')}</button>
+    ${a?`<div class="card au"><button class="sec" id="pfP">${t('au_changePass')}</button><button class="sec" id="pfO">${t('au_signout')}</button></div>`:''}
     <button class="sec" id="pfB">${t('au_back')}</button>`;
     const pm=m=>{const el=document.getElementById('pfM');if(el)el.textContent=m};
     document.getElementById('pgM').onclick=()=>{p.g='m';document.getElementById('pgM').className='on';document.getElementById('pgF').className='sec'};
     document.getElementById('pgF').onclick=()=>{p.g='f';document.getElementById('pgF').className='on';document.getElementById('pgM').className='sec'};
     document.getElementById('pfC').onchange=e=>{p.c=e.target.value||'';const el=document.getElementById('pfF');const u=flagUrl(p.c);if(el)el.innerHTML=u?`<img class="flg" src="${u}" alt="">`:''};
     document.getElementById('pfB').onclick=()=>MW.menu();
+    document.getElementById('pfR').onclick=()=>{if(confirm(t('m8_sure'))){try{localStorage.removeItem('mw_stats')}catch(e){}profileScreen(t('au_saved'))}};
     const o=document.getElementById('pfO');
     if(o)o.onclick=()=>{if(confirm(t('au_logoutSure')))out()};
     const cp=document.getElementById('pfP');
