@@ -1,6 +1,6 @@
 {
- "v": "0.8.0",
+ "v": "0.8.1",
  "minNative": "0.2.0",
- "notes_ar": "قسمين جديدين: فن وأدب وتكنولوجيا (٦٠ سؤال جديد متراجَع من مصادر)",
- "notes_en": "Two new categories: Arts & Literature and Technology (60 new source-checked questions)"
+ "notes_ar": "تحدي يومي جديد: ١٠ أسئلة كل يوم بنفس الترتيب للكل، وصفحة إحصائياتك (مباريات، انتصارات، دقة الإجابات، وأداؤك في كل قسم)",
+ "notes_en": "New daily challenge: 10 questions every day, the same for everyone, plus a stats screen (matches, wins, accuracy and per-category performance)"
 }
