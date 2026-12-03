@@ -1,6 +1,6 @@
 {
- "v": "0.9.15",
+ "v": "0.9.17",
  "minNative": "0.2.0",
- "notes_ar": "تقدمك وإنجازاتك بيتحفظوا على حسابك ويتزامنوا مع أي جهاز",
- "notes_en": "Your progress and achievements are saved on your account and sync to any device"
+ "notes_ar": "شاشة ملف شخصي بالاسم والنوع والبلد، وإحصائياتك وإنجازاتك جواها، وعلم بلدك وأيقونة النوع جنب اسمك في الغرف واللعب",
+ "notes_en": "A profile screen with name, gender and country, with your stats and achievements inside it, plus your flag and gender icon next to your name in rooms and during play"
 }
