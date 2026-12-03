@@ -5,17 +5,21 @@ Object.assign(I.ar,{onTitle:"اللعب أونلاين",yourName:"اسمك",crea
  fillBots:"املأ المقاعد الفاضية بكمبيوتر",lobbyWait:"بانتظار اللاعبين…",startNow:"ابدأ الآن",players:"اللاعبون",back:"رجوع",
  needTwo:"محتاجين لاعبين اثنين على الأقل",noRoom:"الغرفة مش موجودة",started:"المباراة بدأت بالفعل",full:"الغرفة ممتلئة (4)",
  conn:"جاري الاتصال…",noCfg:"ملف firebase-config.js مش موجود أو ناقص. أضفه في مجلد src.",err:"حصل خطأ في الاتصال",hostLeft:"صاحب الغرفة خرج",
- chat:"دردشة",send:"إرسال",msgPh:"اكتب رسالة…",langNote:"لغة المباراة هي لغة صاحب الغرفة",secs:"ث",host:"(صاحب الغرفة)"});
+ resume:"↩ ارجع للمباراة",resumeGone:"المباراة دي خلصت أو اتقفلت",resumeHost:"صاحب الغرفة خرج، فالمباراة وقفت. ابدأ غرفة جديدة",chat:"دردشة",send:"إرسال",msgPh:"اكتب رسالة…",langNote:"لغة المباراة هي لغة صاحب الغرفة",secs:"ث",host:"(صاحب الغرفة)"});
 Object.assign(I.en,{onTitle:"Play online",yourName:"Your name",create:"Create room",join:"Join room",code:"Room code",joinGo:"Join",
  fillBots:"Fill empty seats with bots",lobbyWait:"Waiting for players…",startNow:"Start now",players:"Players",back:"Back",
  needTwo:"Need at least 2 players",noRoom:"Room not found",started:"Match already started",full:"Room is full (4)",
  conn:"Connecting…",noCfg:"firebase-config.js is missing or incomplete. Add it in the src folder.",err:"Connection error",hostLeft:"The host left",
- chat:"Chat",send:"Send",msgPh:"Type a message…",langNote:"Match language is the host's language",secs:"s",host:"(host)"});
+ resume:"↩ Back to the match",resumeGone:"That match has ended or closed",resumeHost:"The host left, so the match stopped. Start a new room",chat:"Chat",send:"Send",msgPh:"Type a message…",langNote:"Match language is the host's language",secs:"s",host:"(host)"});
 const t=k=>MW.t(k),esc=MW.esc,$=MW.$;
 const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LOBBY_MS=30000;
 let FB=null,code=null,isHost=false,subs=[],timers=[],started=false,seatList=null,turnId=0,present={},curPlayers={};
 let chatOn=false,unread=0,lastSend=0,chatBox=null;
 const nm=()=>(localStorage.getItem('mw_name')||'').trim().slice(0,20);
+const MK='mw_match';
+const savedMatch=()=>{try{const m=JSON.parse(localStorage.getItem(MK)||'null');return m&&m.code?m:null}catch(e){return null}};
+const saveMatch=c=>{try{localStorage.setItem(MK,JSON.stringify({code:c,t:Date.now()}))}catch(e){}};
+const clearMatch=()=>{try{localStorage.removeItem(MK)}catch(e){}};
 const clean=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
 async function load(){
   if(FB)return FB;
@@ -41,11 +45,20 @@ async function load(){
 }
 const P=s=>'rooms/'+code+(s?'/'+s:'');
 function sub(p,cb,lim){const u=FB.on(p,cb,lim);subs.push(u);return u}
+// A dropped connection removes the player from the room, so re-announce whenever the socket comes back.
+function presence(){
+  if(!FB||!code)return;
+  const me=()=>curPlayers[FB.uid]||present[FB.uid]||{};
+  const say=()=>{if(!FB||!code)return;const m=me();
+    FB.set(P('players/'+FB.uid),{name:clean(m.name||nm())||'?',j:m.j||FB.now()}).catch(()=>{});
+    FB.dropOnDisconnect(P('players/'+FB.uid));};
+  FB.on('.info/connected',v=>{if(v===true)say()});
+}
 function clearAll(){subs.forEach(u=>{try{u()}catch(e){}});subs=[];timers.forEach(clearInterval);timers=[]}
 function leaveRoom(){
   const c=code,h=isHost;starting=false;clearAll();
   if(FB&&c){try{h?FB.remove('rooms/'+c):FB.remove('rooms/'+c+'/players/'+FB.uid)}catch(e){}}
-  code=null;isHost=false;started=false;seatList=null;present={};curPlayers={};hideChat();
+  code=null;isHost=false;started=false;seatList=null;present={};curPlayers={};hideChat();clearMatch();
 }
 function screen(html){$.innerHTML=html}
 function menuBtn(){const b=document.getElementById('bk');if(b)b.onclick=()=>{leaveRoom();MW.menu()}}
@@ -54,6 +67,7 @@ function showMain(msg){
   screen(`<h1>🌐 ${t('onTitle')}</h1><div class="card"><div>${t('yourName')}</div><input id="nm" maxlength="20" value="${esc(nm())}">
   <div style="margin-top:10px"><label><input type="checkbox" id="bt" checked> ${t('fillBots')}</label></div>
   <div class="row" style="margin-top:6px">${['easy','medium','hard'].map(k=>`<button class="${MW.getCfg().level===k?'on':'sec'}" data-l="${k}">${t(k)}</button>`).join('')}</div>
+  ${savedMatch()?`<button class="sec" id="rs">${t('resume')}</button>`:''}
   <button id="cr">${t('create')}</button>
   <div style="margin-top:10px">${t('code')}</div><input id="cd" maxlength="5" autocapitalize="characters" style="text-transform:uppercase"><button class="sec" id="jn">${t('join')}</button></div>
   <div class="msg">${esc(msg||'')}</div><div class="cat" style="text-align:center">${t('langNote')}</div><button class="sec" id="bk">${t('back')}</button>`);
@@ -61,6 +75,7 @@ function showMain(msg){
   $.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{MW.getCfg().level=b.dataset.l;showMain()});
   const name=()=>{const v=clean(document.getElementById('nm').value);if(!v){document.getElementById('nm').focus();return null}localStorage.setItem('mw_name',v);return v};
   document.getElementById('cr').onclick=()=>{const n=name();if(n)create(n,document.getElementById('bt').checked)};
+  const rs=document.getElementById('rs');if(rs)rs.onclick=()=>resume();
   document.getElementById('jn').onclick=()=>{const n=name();const c=document.getElementById('cd').value.trim().toUpperCase();if(n&&c)join(n,c)};
 }
 async function connect(){screen(`<h1>🌐</h1><div class="msg">${t('conn')}</div>`);try{await load();return true}catch(e){showMain(e&&e.message==='cfg'?t('noCfg'):t('err'));console.error(e);return false}}
@@ -101,6 +116,7 @@ function lobby(myName,meta){
     ${isHost?`<button id="sn">${t('startNow')}</button>`:''}<button class="sec" id="bk">${t('back')}</button>`);
     menuBtn();const sn=document.getElementById('sn');if(sn)sn.onclick=()=>startMatch();
   };
+  presence();
   sub(P('players'),v=>{curPlayers=v||{};present=curPlayers;if(!started)render();checkFull()},0);
   sub(P('meta'),m=>{
     if(!m){if(code&&!isHost&&!started){clearAll();code=null;hideChat();showMain(t('hostLeft'))}return}
@@ -145,6 +161,7 @@ function startMatch(){
     FB.set(P('meta'),Object.assign({},m,{status:'play',seats:sts})).then(()=>{
       MW.setLang(m.lang==='en'?'en':'ar',true);
       const n=net();
+      presence();
       MW.hostGame(sts,n,m.level).then(()=>{});
     });
   });
@@ -157,12 +174,39 @@ function beginClient(m){
   present={};
   MW.setLang(m.lang==='en'?'en':'ar',true);
   const n=net();
+  presence();
   MW.clientGame(sts,n);
+  saveMatch(code);
   sub(P('players'),v=>{present=v||{}});
   sub(P('state'),s=>MW.onState(s));
   sub(P('turn'),v=>MW.onTurn(v));
   sub(P('meta'),mm=>{if(!mm&&code){clearAll();code=null;hideChat();if(MW.isActive()){const done=document.getElementById('ag');if(!done){alert(t('hostLeft'));MW.leaveGame()}}}});
   showChat();
+}
+// Re-enter a match that is still running after the page or the app was closed.
+async function resume(){
+  const m=savedMatch();
+  if(!m)return showMain();
+  if(!await connect())return;
+  try{
+    const meta=await FB.get('rooms/'+m.code+'/meta');
+    if(!meta||meta.status!=='play'){clearMatch();return showMain(t('resumeGone'))}
+    if(meta.host===FB.uid){clearMatch();return showMain(t('resumeHost'))}
+    const sts=Array.from(meta.seats||[]);
+    if(!sts.some(s=>s.uid===FB.uid)){clearMatch();return showMain(t('resumeGone'))}
+    code=m.code;isHost=false;started=true;
+    clearAll();present={};
+    MW.setLang(meta.lang==='en'?'en':'ar',true);
+    const n=net();
+    presence();
+    MW.clientGame(sts,n);
+    saveMatch(code);
+    sub(P('players'),v=>{present=v||{}});
+    sub(P('state'),s=>MW.onState(s));
+    sub(P('turn'),v=>MW.onTurn(v));
+    sub(P('meta'),mm=>{if(!mm&&code){clearAll();code=null;clearMatch();hideChat();if(MW.isActive()){const done=document.getElementById('ag');if(!done){alert(t('hostLeft'));MW.leaveGame()}}}});
+    showChat();
+  }catch(e){showMain(t('err'))}
 }
 // ---- chat ----
 function ensureChat(){
