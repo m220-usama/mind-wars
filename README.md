@@ -36,7 +36,7 @@
     <td align="center"><img src="docs/screenshots/war.jpg" width="100%"><br><sub>War phase | الحرب</sub></td>
     <td align="center"><img src="docs/screenshots/english.jpg" width="100%"><br><sub>English UI | واجهة إنجليزية</sub></td>
     <td align="center"><img src="docs/screenshots/final.jpg" width="100%"><br><sub>Winner | الفائز</sub></td>
-    <td align="center"><img src="docs/screenshots/settings.jpg" width="100%"><br><sub>Settings | الإعدادات</sub></td>
+    <td align="center"><img src="docs/screenshots/online.jpg" width="100%"><br><sub>Play online | اللعب أونلاين</sub></td>
   </tr>
 </table>
 
