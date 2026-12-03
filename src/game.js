@@ -84,6 +84,7 @@ const CONT_IDS={};REG.forEach((r,i)=>(CONT_IDS[r.cont]=CONT_IDS[r.cont]||[]).pus
 let lang=localStorage.getItem('mw_lang')||'ar',S=null,cfg={bots:2,level:'medium'},zoomPct=(window.innerWidth>=700?100:220);
 let NET=null,myUid='me',seats=[],gen=0,busy=false,pending=null,handled=0,PICKMS=25000;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bq=q=>(window.MWAuth&&MWAuth.badge)?MWAuth.badge(q):'';
 const kind=p=>{const q=seats[p];if(q.type==='bot')return'bot';if(q.uid===myUid)return'local';return NET&&NET.present(q.uid)?'remote':'bot'};
 const $=document.getElementById('app'),t=k=>I18N[lang][k];
 const sleep=ms=>{const g=gen;return new Promise((r,j)=>setTimeout(()=>g===gen?r():j('abort'),ms))};
@@ -135,7 +136,8 @@ function openOnline(){
 }
 function start(){
   gen++;PV=null;FXL=[];NET=null;myUid='me';
-  seats=[{type:'human',uid:'me'}];for(let i=0;i<cfg.bots;i++)seats.push({type:'bot'});
+  seats=[{type:'human',uid:'me',g:(window.MWAuth&&MWAuth.prof?MWAuth.prof().g:''),c:(window.MWAuth&&MWAuth.prof?MWAuth.prof().c:'')}];
+  for(let i=0;i<cfg.bots;i++)seats.push({type:'bot',g:Math.random()<.5?'m':'f'});
   const np=seats.length;
   S={g:gen,np,bo:Math.floor(Math.random()*6),ll:{skip:1,half:1,ans:1,time:1,same:1},acc:LEVELS[cfg.level],owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,deck:null,ok:null};
   loop();
@@ -172,7 +174,7 @@ function draw(extra='',onPick=null){
   const base=REG.map((r,i)=>sel.includes(i)?'':`<path d="${r.path}" fill="${fillOf(i)}" stroke="${fillOf(i)}"/>`).join('');
   const top=sel.map(i=>`<path class="sel" data-i="${i}" d="${REG[i].path}" fill="${fillOf(i)}"/><circle class="hit" data-i="${i}" cx="${REG[i].cx}" cy="${REG[i].cy}" r="5"/>`).join('');
   const labels=REG.map((r,i)=>`<text class="lbl" x="${r.cx}" y="${r.cy}">${S.cap[i]?'🏰':''}${rs(i)}${S.hp[i]>1?' ♥♥':''}</text>`).join('');
-  const sc=[...Array(S.np).keys()].map(p=>`<span class="pill" style="background:${COLORS[p]}">${esc(name(p))}: ${score(p)}</span>`).join('');
+  const sc=[...Array(S.np).keys()].map(p=>`<span class="pill" style="background:${COLORS[p]}">${bq(seats[p])}${esc(name(p))}: ${score(p)}</span>`).join('');
   const ph=S.phase===1?t('phase1'):S.phase===2?t('phase2'):t('phase3')+' · '+t('round')+' '+S.round+'/'+WAR_ROUNDS;
   document.body.classList.add('ingame');
   $.innerHTML=`<div class="board"><div class="bar bphase"><b>${ph}</b><span class="zoom">${NET?`<button class="sec" id="lv">${t('leave')}</button>`:''}${t('zoom')}<button class="sec" data-z="-1">−</button><button class="sec" data-z="1">+</button></span></div><div class="bar bscore">${sc}</div>
@@ -357,9 +359,9 @@ const alive=()=>[...Array(S.np).keys()].filter(p=>count(p)>0);
 const over=()=>alive().length<=1||!alive().some(p=>seats[p].type!=='bot');
 function finalHTML(){
   const sc=[...Array(S.np).keys()].map(p=>[p,score(p),count(p),bonusOf(p)]).sort((a,b)=>b[1]-a[1]);
-  const rows=sc.map(([p,s,c,b])=>`<div class="bar"><span class="pill" style="background:${COLORS[p]}">${esc(name(p))}</span><span>${c} ${t('regions')}${b?` + ${b}× ${t('bonus')} (+${b*BONUS})`:''} = <b>${s}</b> ${t('pts')}</span></div>`).join('');
+  const rows=sc.map(([p,s,c,b])=>`<div class="bar"><span class="pill" style="background:${COLORS[p]}">${bq(seats[p])}${esc(name(p))}</span><span>${c} ${t('regions')}${b?` + ${b}× ${t('bonus')} (+${b*BONUS})`:''} = <b>${s}</b> ${t('pts')}</span></div>`).join('');
   const rmH=(!NET||(NET&&NET.host))?`<button id="rm">${t('rm')}</button>`:`<div class="cat" style="text-align:center;margin:6px 0">${t('waitR')}</div>`;
-  return `<div class="card"><div class="trophy">🏆</div><h2 style="text-align:center">${t('win')}: ${esc(name(sc[0][0]))}</h2>${rows}</div>${rmH}<button class="sec" id="ag">${t('mm')}</button>`;
+  return `<div class="card"><div class="trophy">🏆</div><h2 style="text-align:center">${t('win')}: ${bq(seats[sc[0][0]])}${esc(name(sc[0][0]))}</h2>${rows}</div>${rmH}<button class="sec" id="ag">${t('mm')}</button>`;
 }
 function finalFx(){
   document.body.classList.remove('ingame');if(S.fxDone)return;S.fxDone=true;
@@ -566,5 +568,5 @@ async function nativeUpdates(){
 }
 setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 
-window.MW={$,t,esc,menu,hostGame,clientGame,onState,onTurn,leaveGame,setLang,getLang:()=>lang,getCfg:()=>cfg,isActive:()=>!!S&&S.g===gen&&!!NET};
+window.MW={$,t,esc,bq,menu,hostGame,clientGame,onState,onTurn,leaveGame,setLang,getLang:()=>lang,getCfg:()=>cfg,isActive:()=>!!S&&S.g===gen&&!!NET};
 if(window.MWAuth&&MWAuth.boot)MWAuth.boot();else menu();
