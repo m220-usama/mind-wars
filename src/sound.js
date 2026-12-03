@@ -96,7 +96,7 @@ function apply(){
 }
 // ---- UI ----
 const css=`#mwsnd{position:fixed;bottom:8px;inset-inline-end:8px;z-index:60;width:auto;margin:0;padding:8px 12px;border-radius:20px;font-size:16px}
-#mwsp{position:fixed;bottom:52px;inset-inline-end:8px;z-index:60;width:min(260px,90vw);background:#243759;border:1px solid #fff3;border-radius:12px;padding:10px;display:none;font-size:14px;box-shadow:0 8px 24px #0008}
+#mwsp{position:fixed;bottom:52px;inset-inline-end:8px;z-index:60;width:min(280px,92vw);background:var(--panel,#243759);border:1px solid var(--line,#fff3);border-radius:12px;padding:10px;display:none;font-size:14px;box-shadow:0 8px 24px #0008}
 #mwsp.o{display:block}#mwsp label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}#mwsp input[type=range]{flex:1;width:auto;margin:0;padding:0}
 `;
 function build(){
@@ -111,12 +111,21 @@ function build(){
 }
 function panel(){
   const p=document.getElementById('mwsp');
-  p.innerHTML=`<b>${tx('title')}</b><label><span>${tx('on')}</span><input type="checkbox" id="mwon" ${st.on?'checked':''}></label><label><span>${tx('music')}</span><input type="range" id="mwmv" min="0" max="100" value="${Math.round(st.mv*100)}"></label><label><span>${tx('sfx')}</span><input type="range" id="mwsv" min="0" max="100" value="${Math.round(st.sv*100)}"></label><label><span>${tx('fx')}</span><input type="checkbox" id="mwfx" ${st.fx?'':'checked'}></label>`;
+  const T=window.MWTheme||null,u=(T&&T.ui)?T.ui():{},th=(T&&T.get)?T.get():'night';
+  const on=k=>th===k?' on':'';
+  p.innerHTML=`<b>${tx('title')}</b><label><span>${tx('on')}</span><input type="checkbox" id="mwon" ${st.on?'checked':''}></label><label><span>${tx('music')}</span><input type="range" id="mwmv" min="0" max="100" value="${Math.round(st.mv*100)}"></label><label><span>${tx('sfx')}</span><input type="range" id="mwsv" min="0" max="100" value="${Math.round(st.sv*100)}"></label><label><span>${tx('fx')}</span><input type="checkbox" id="mwfx" ${st.fx?'':'checked'}></label>
+  <div style="border-top:1px solid var(--line,#fff3);margin:8px 0"></div><b>${u.title||'Theme'}</b>
+  <div class="row" style="margin:6px 0"><button class="${th==='night'?'on':'sec'}" data-th="night">${u.night||'Night'}</button><button class="${th==='sand'?'on':'sec'}" data-th="sand">${u.sand||'Sand'}</button><button class="${th==='green'?'on':'sec'}" data-th="green">${u.green||'Green'}</button></div>
+  <label><span>${u.cb||'Colour-blind map'}</span><input type="checkbox" id="mwcb" ${(T&&T.cb&&T.cb())?'checked':''}></label>`;
   document.getElementById('mwon').onchange=e=>{st.on=e.target.checked;save();apply();};
   document.getElementById('mwmv').oninput=e=>{st.mv=e.target.value/100;save();gains()};
   document.getElementById('mwsv').oninput=e=>{st.sv=e.target.value/100;save();gains()};
   document.getElementById('mwsv').onchange=()=>sfx('click');
   document.getElementById('mwfx').onchange=e=>{st.fx=e.target.checked?0:1;save();apply()};
+  if(T){
+    p.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{T.set(b.dataset.th);panel()});
+    const cb=document.getElementById('mwcb');if(cb)cb.onchange=e=>T.setCb(e.target.checked);
+  }
 }
 // first tap anywhere unlocks audio for users who already chose sound on
 document.addEventListener('pointerdown',e=>{
