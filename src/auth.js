@@ -20,6 +20,7 @@ au_guestNote:"كضيف: تقدمك محفوظ على الجهاز ده بس.",
 au_accNote:"بحساب: تقدمك معاك على أي جهاز.",
 au_signedAs:"مسجل دخول",
 au_signout:"خروج",
+au_gTitle:"تخرج كضيف؟",au_gBody:"لو خرجت دلوقتي، حسابك المؤقت وكل إحصائياتك هيتمسحوا ومش هترجع تاني.",au_gKeep:"اعمل حساب واحتفظ ببياناتك",au_gWipe:"اخرج وامسح كل حاجة",au_gCancel:"إلغاء",
 au_logoutSure:"تخرج من الحساب؟ تقدمك على الحساب هيفضل محفوظ.",
 au_badEmail:"الإيميل مش مكتوب صح",
 au_shortPass:"كلمة السر ٦ حروف على الأقل",
@@ -70,6 +71,7 @@ au_guestNote:"As a guest: your progress stays on this device only.",
 au_accNote:"With an account: your progress follows you on any device.",
 au_signedAs:"Signed in",
 au_signout:"Sign out",
+au_gTitle:"Leave as a guest?",au_gBody:"If you leave now, your temporary account and all your stats will be deleted for good.",au_gKeep:"Create an account and keep your data",au_gWipe:"Leave and delete everything",au_gCancel:"Cancel",
 au_logoutSure:"Sign out? Your progress stays saved on the account.",
 au_badEmail:"That email does not look right",
 au_shortPass:"Password must be at least 6 characters",
@@ -114,6 +116,10 @@ const AU_CSS=`
 .au-msg{min-height:20px;font-size:13px;color:var(--acc);text-align:center;margin:2px 0 6px}
 .au-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .au-who{font-weight:700;font-size:15px}
+.au-ov{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.au-bx{background:var(--cardA);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:360px;width:100%;text-align:center}
+.au-bx h2{margin:0 0 8px}.au-bx p{margin:0 0 14px;font-size:14px;line-height:1.7;opacity:.9}.au-bx button{width:100%;margin:5px 0}
+.au-bx .au-danger{background:#b3261e;color:#fff}
 .au-em{font-size:12px;opacity:.7;direction:ltr;text-align:start;word-break:break-all}
 .au-row .au-mini{width:auto;margin:0;padding:8px 14px;font-size:13px}
 .au-tag{font-size:12px;opacity:.65;text-align:center;margin:4px 0 10px}
@@ -509,16 +515,48 @@ function badgeHTML(q){
   const c=flagUrl(q.c);
   return avatarHTML(q)+(c?`<img class="flg" src="${c}" alt="">`:'');
 }
+// --- guest leaving: warn, then optionally delete the temporary account and local data ---
+function guestLeave(){
+  style();
+  const ov=document.createElement('div');ov.className='au-ov';ov.id='auGo2';
+  ov.innerHTML=`<div class="au-bx" role="dialog"><h2>${t('au_gTitle')}</h2><p>${t('au_gBody')}</p><button id="auGk">${t('au_gKeep')}</button><button class="sec au-danger" id="auGw">${t('au_gWipe')}</button><button class="sec" id="auGc">${t('au_gCancel')}</button></div>`;
+  document.body.appendChild(ov);
+  const close=()=>{try{ov.remove()}catch(e){}};
+  document.getElementById('auGc').onclick=close;
+  document.getElementById('auGk').onclick=()=>{close();form('up')};
+  document.getElementById('auGw').onclick=async()=>{close();await guestWipe()};
+}
+async function guestWipe(){
+  try{clearTimeout(ftmr)}catch(e){}
+  try{
+    {
+      const {U,D,db,auth}=await sdk();
+      const u=auth.currentUser;
+      if(u&&u.isAnonymous){
+        try{await D.remove(D.ref(db,'users/'+u.uid))}catch(e){}
+        try{await U.deleteUser(u)}catch(e){try{await U.signOut(auth)}catch(e2){}}
+      }else if(u){try{await U.signOut(auth)}catch(e){}}
+    }
+  }catch(e){}
+  try{
+    const keep='wy_lang',ks=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('wy_')===0&&k!==keep)ks.push(k)}
+    ks.forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+  entry();
+}
 function menuHTML(){
   const a=acct(),p=prof();
   if(a){return `<div class="card au-row"><button class="au-who-btn" id="auPr"><div class="au-who">${badgeHTML(p)}${esc(a.name||a.email)}</div><div class="au-em">${esc(a.email)}</div></button><button class="sec au-mini" id="auOut">${t('au_signout')}</button></div>`;}
-  return `<div class="row"><button class="sec" id="auPr">👤 ${t('au_profile')}</button><button class="sec" id="auIn">${t('au_signin')}</button></div>`;
+  return `<div class="row"><button class="sec" id="auPr">👤 ${t('au_profile')}</button><button class="sec" id="auIn">${t('au_signin')}</button><button class="sec" id="auGx">${t('au_signout')}</button></div>`;
 }
 function wireMenu(){
   const o=document.getElementById('auOut');
   if(o)o.onclick=()=>{if(confirm(t('au_logoutSure')))out()};
   const i=document.getElementById('auIn');
   if(i)i.onclick=()=>form('in');
+  const gx=document.getElementById('auGx');
+  if(gx)gx.onclick=guestLeave;
   const pr=document.getElementById('auPr');
   if(pr)pr.onclick=()=>profileScreen();
 }
