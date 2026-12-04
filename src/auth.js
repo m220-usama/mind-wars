@@ -1,4 +1,4 @@
-// Mind Wars accounts (v0.9.14): play as a guest, or sign in with email + password.
+// وعي accounts (v0.9.14): play as a guest, or sign in with email + password.
 // Free Firebase Auth on the Spark plan. Loaded before game.js.
 // Nothing here touches the network until the player actually signs in or opens online play.
 (function(){
