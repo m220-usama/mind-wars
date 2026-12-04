@@ -3,6 +3,7 @@
 Usage:
   python tools/make_icons.py android <res_dir>   # Android mipmap icons
   python tools/make_icons.py win <out_dir>       # icon.png (512x512) for the Windows exe
+  python tools/make_icons.py maskable <out_dir>  # icon-maskable-512.png for the web app manifest
 Needs Pillow (pip install pillow).
 """
 import os
@@ -59,6 +60,15 @@ def round_icon():
     return out
 
 
+def maskable_icon():
+    """Full-bleed icon for PWA maskable use: the mark stays inside the central 80% safe zone."""
+    im = Image.new("RGB", (S, S), BG)
+    d = ImageDraw.Draw(im)
+    d.ellipse((152, 152, 872, 872), fill=DISC)
+    draw_mark(d, 0.78, 512, 512)
+    return im
+
+
 def save(im, path, size):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     im.resize((size, size), Image.LANCZOS).save(path, "PNG")
@@ -69,6 +79,8 @@ def main():
     kind, out = sys.argv[1], sys.argv[2]
     if kind == "win":
         save(full_icon(), os.path.join(out, "icon.png"), 512)
+    elif kind == "maskable":
+        save(maskable_icon(), os.path.join(out, "icon-maskable-512.png"), 512)
     elif kind == "android":
         full, fg, rd = full_icon(), foreground(), round_icon()
         for name, legacy, adaptive in [("mdpi", 48, 108), ("hdpi", 72, 162), ("xhdpi", 96, 216),
