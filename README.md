@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="docs/screenshots/banner.jpg" alt="Mind Wars | حرب العقول" width="100%">
+<img src="docs/screenshots/banner.jpg" alt="وعي | Waay War" width="100%">
 
-# ⚔️ Mind Wars | حرب العقول
+# ⚔️ وعي | Waay War
 
 **Conquer the world map with your knowledge.**<br>
 **اغزو خريطة العالم بمعلوماتك.**
 
-[![Play now](https://img.shields.io/badge/▶_Play_now-العب_الآن-e0b04a?style=for-the-badge&labelColor=1b2a49)](https://m220-usama.github.io/mind-wars/)
-[![Android APK](https://img.shields.io/badge/Android-APK-3ddc84?style=for-the-badge&logo=android&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
-[![Windows EXE](https://img.shields.io/badge/Windows-EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/mind-wars/releases/latest)
+[![Play now](https://img.shields.io/badge/▶_Play_now-العب_الآن-e0b04a?style=for-the-badge&labelColor=1b2a49)](https://m220-usama.github.io/waaywar/)
+[![Android APK](https://img.shields.io/badge/Android-APK-3ddc84?style=for-the-badge&logo=android&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/waaywar/releases/latest)
+[![Windows EXE](https://img.shields.io/badge/Windows-EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/waaywar/releases/latest)
 
 ![Version](https://img.shields.io/badge/version-1.0-e0b04a?labelColor=1b2a49)
 ![Languages](https://img.shields.io/badge/UI-العربية_%7C_English-2980b9?labelColor=1b2a49)
@@ -50,7 +50,7 @@
 
 ## 🚀 Play in 10 seconds
 
-1. Open **https://m220-usama.github.io/mind-wars/** on your phone or PC.
+1. Open **https://m220-usama.github.io/waaywar/** on your phone or PC.
 2. Phone: Chrome menu → **Install app** (iPhone: Safari Share → **Add to Home Screen**).
 3. Pick opponents and start. When a new version is out, the game shows an **Update** card.
 
@@ -196,9 +196,9 @@ Open http://localhost:8000. The game is plain HTML, CSS and JavaScript (no build
 
 | Platform | Link | Note |
 | --- | --- | --- |
-| 🌐 **Web (always the newest)** | [m220-usama.github.io/mind-wars](https://m220-usama.github.io/mind-wars/) | Recommended. Updates by itself. |
-| 🤖 **Android APK** | [Releases](https://github.com/m220-usama/mind-wars/releases/latest) | Installer builds are older than the web version. |
-| 🪟 **Windows EXE** | [Releases](https://github.com/m220-usama/mind-wars/releases/latest) | Same note. |
+| 🌐 **Web (always the newest)** | [m220-usama.github.io/waaywar](https://m220-usama.github.io/waaywar/) | Recommended. Updates by itself. |
+| 🤖 **Android APK** | [Releases](https://github.com/m220-usama/waaywar/releases/latest) | Installer builds are older than the web version. |
+| 🪟 **Windows EXE** | [Releases](https://github.com/m220-usama/waaywar/releases/latest) | Same note. |
 
 The installer files are rebuilt less often than the web version. For the latest features, use the web link.
 
@@ -222,5 +222,5 @@ Made with ❤️ by [@m220-usama](https://github.com/m220-usama)
 - If you sign in, the game stores on your account only: your name, email, optional country, gender and avatar, your stats and your friends list. Sign-in uses Firebase Authentication.
 - Database rules: you can read and change only your own account data. Online rooms are readable by signed-in players only, and chat is written under your own id.
 - Without an account, your progress stays on your device.
-- To delete your account data, or for any question, open an issue: https://github.com/m220-usama/mind-wars/issues
+- To delete your account data, or for any question, open an issue: https://github.com/m220-usama/waaywar/issues
 
