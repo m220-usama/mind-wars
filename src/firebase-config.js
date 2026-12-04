@@ -1,9 +1,9 @@
 window.FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBgCJJR5inEQEM5Pebxue6Oj3-S8DvHpeQ",
-  authDomain: "waaywar-833cf.firebaseapp.com",
-  databaseURL: "https://waaywar-833cf-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "waaywar-833cf",
-  storageBucket: "waaywar-833cf.firebasestorage.app",
-  messagingSenderId: "668396920215",
-  appId: "1:668396920215:web:4a3b0e5601d690c85a78d2"
+  apiKey: "AIzaSyByr7SeaMIcvdIZQG69lB3Xv_BGlqHw-P4",
+  authDomain: "waaywar-8102f.firebaseapp.com",
+  databaseURL: "https://waaywar-8102f-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "waaywar-8102f",
+  storageBucket: "waaywar-8102f.firebasestorage.app",
+  messagingSenderId: "454525798520",
+  appId: "1:454525798520:web:1be25681819b364d74458d"
 };
