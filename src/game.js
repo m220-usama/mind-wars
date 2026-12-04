@@ -132,13 +132,12 @@ function menu(){
   const l=k=>`<button class="${cfg.level===k?'on':'sec'}" data-l="${k}">${t(k)}</button>`;
   $.innerHTML=`<h1>⚔️ ${t('title')}</h1><div class="card"><div>${t('bots')}</div><div class="row">${b(1)}${b(2)}${b(3)}</div>
   <div style="margin-top:10px">${t('level')}</div><div class="row">${l('easy')}${l('medium')}${l('hard')}</div><div style="font-size:12px;opacity:.75;margin-top:6px">${t('m8_lvHint')}</div></div>
-  <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><button class="sec" id="dl">${t('m8_daily')}</button><button class="sec" id="lg">${t('lang')}</button>${window.MWAuth?MWAuth.menuHTML():''}`;
+  <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><button class="sec" id="dl">${t('m8_daily')}</button>${window.MWAuth?MWAuth.menuHTML():''}`;
   $.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{cfg.bots=+x.dataset.b;menu()});
   $.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{cfg.level=x.dataset.l;menu()});
   document.getElementById('go').onclick=()=>start();
   document.getElementById('on').onclick=openOnline;
   document.getElementById('dl').onclick=dailyPlay;
-  document.getElementById('lg').onclick=()=>{setLang(lang==='ar'?'en':'ar');menu()};
   if(window.MWAuth)MWAuth.wireMenu();
 }
 function openOnline(){
