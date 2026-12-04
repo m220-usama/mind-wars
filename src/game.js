@@ -604,7 +604,7 @@ async function nativeUpdates(){
 setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 
 // ---- welcome message (shown once per device, flag wy_wn) ----
-Object.assign(I18N.ar,{wnT:'أهلاً بيك في وعي وار',wnInv:'اعزم أصحابك',wnTx:'تعالى العب معايا وعي وار',wnCp:'اتنسخ الرابط ✓',wn1:'مش كل حرب بتتكسب بالسلاح. فيه حرب بتتكسب باللي انت عارفه. وعيك هو سلاحك، والعالم خريطتك.',wnOk:'تمام'});
+Object.assign(I18N.ar,{wnT:'أهلاً بيك في وعي',wnInv:'اعزم أصحابك',wnTx:'تعالى العب معايا وعي',wnCp:'اتنسخ الرابط ✓',wn1:'مش كل حرب بتتكسب بالسلاح. فيه حرب بتتكسب باللي انت عارفه. وعيك هو سلاحك، والعالم خريطتك.',wnOk:'تمام'});
 Object.assign(I18N.en,{wnT:'Welcome to Waay War',wnInv:'Invite your friends',wnTx:'Come play Waay War with me',wnCp:'Link copied ✓',wn1:'Not every war is won with weapons. Some wars are won with what you know. Your awareness is your weapon, and the world is your map.',wnOk:'Got it'});
 function showWhatsNew(){
   try{if(localStorage.getItem('wy_wn')==='welcome1')return;if(!document.getElementById('go')||document.getElementById('mwup')||document.getElementById('mwwn'))return;
