@@ -1,5 +1,5 @@
 window.I18N={
-ar:{title:"حرب العقول",lang:"English",bots:"عدد الخصوم",level:"مستوى الصعوبة",easy:"سهل",medium:"متوسط",hard:"صعب",
+ar:{title:"وعي",lang:"English",bots:"عدد الخصوم",level:"مستوى الصعوبة",easy:"سهل",medium:"متوسط",hard:"صعب",
 start:"ابدأ اللعب",online:"اللعب أونلاين",you:"أنت",bot:"كمبيوتر",round:"الجولة",
 placeCap:"اختر منطقتك لتكون عاصمتك",claimTurn:"دورك: أجب لتستولي على منطقة",claim:"اختر منطقة حرة",attack:"اختر منطقة خصم مجاورة للهجوم",
 right:"إجابة صحيحة!",wrongA:"إجابة خاطئة",captured:"تم الاستيلاء على المنطقة",held:"المنطقة صمدت",hit:"ضربة على العاصمة",
@@ -8,7 +8,7 @@ phase1:"اختيار العاصمة",phase2:"الاستيلاء",phase3:"الح�
 zoom:"تكبير",lives:"أرواح",regions:"مناطق",
 cats:{history:"تاريخ",geography:"جغرافيا",science:"علوم",religion:"دين",sports:"رياضة",world:"العالم"},
 conts:{as:"آسيا",af:"أفريقيا",na:"أمريكا الشمالية",sa:"أمريكا الجنوبية",eu:"أوروبا",oc:"أوقيانوسيا",an:"أنتاركتيكا"}},
-en:{title:"Mind Wars",lang:"العربية",bots:"Opponents",level:"Difficulty",easy:"Easy",medium:"Medium",hard:"Hard",
+en:{title:"Waay War",lang:"العربية",bots:"Opponents",level:"Difficulty",easy:"Easy",medium:"Medium",hard:"Hard",
 start:"Start",online:"Play online",you:"You",bot:"Bot",round:"Round",
 placeCap:"Pick your capital region",claimTurn:"Your turn: answer to claim a region",claim:"Pick a free region",attack:"Pick an adjacent enemy region to attack",
 right:"Correct!",wrongA:"Wrong answer",captured:"Region captured",held:"Region held",hit:"Capital hit",
