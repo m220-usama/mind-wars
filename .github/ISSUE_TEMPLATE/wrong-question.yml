@@ -1,0 +1,17 @@
+name: Wrong question or answer
+description: Report a wrong answer, typo or bad question
+labels: ["content"]
+body:
+  - type: input
+    id: question
+    attributes:
+      label: The question
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong, and what should it be?
+      description: A source link helps.
+    validations:
+      required: true
