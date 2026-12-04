@@ -604,15 +604,20 @@ async function nativeUpdates(){
 setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 
 // ---- welcome message (shown once per device, flag wy_wn) ----
-Object.assign(I18N.ar,{wnT:'أهلاً بيك في وعي وار',wn1:'مش كل حرب بتتكسب بالسلاح. فيه حرب بتتكسب باللي انت عارفه. وعيك هو سلاحك، والعالم خريطتك.',wnOk:'تمام'});
-Object.assign(I18N.en,{wnT:'Welcome to Waay War',wn1:'Not every war is won with weapons. Some wars are won with what you know. Your awareness is your weapon, and the world is your map.',wnOk:'Got it'});
+Object.assign(I18N.ar,{wnT:'أهلاً بيك في وعي وار',wnInv:'اعزم أصحابك',wnTx:'تعالى العب معايا وعي وار',wnCp:'اتنسخ الرابط ✓',wn1:'مش كل حرب بتتكسب بالسلاح. فيه حرب بتتكسب باللي انت عارفه. وعيك هو سلاحك، والعالم خريطتك.',wnOk:'تمام'});
+Object.assign(I18N.en,{wnT:'Welcome to Waay War',wnInv:'Invite your friends',wnTx:'Come play Waay War with me',wnCp:'Link copied ✓',wn1:'Not every war is won with weapons. Some wars are won with what you know. Your awareness is your weapon, and the world is your map.',wnOk:'Got it'});
 function showWhatsNew(){
   try{if(localStorage.getItem('wy_wn')==='welcome1')return;if(!document.getElementById('go')||document.getElementById('mwup')||document.getElementById('mwwn'))return;
   const d=document.createElement('div');d.id='mwwn';
   d.style.cssText='position:fixed;inset:0;z-index:92;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px';
-  d.innerHTML=`<div class="card" style="max-width:360px;width:100%;padding:16px"><h2 style="margin:0 0 8px;text-align:center">✨ ${t('wnT')}</h2><div style="font-size:15px;line-height:1.9;text-align:center">${t('wn1')}</div><div class="row" style="margin-top:12px"><button id="wnOk">${t('wnOk')}</button></div></div>`;
+  if(!document.getElementById('wnCss')){const st=document.createElement('style');st.id='wnCss';st.textContent='@keyframes wnIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@keyframes wnFd{from{opacity:0}to{opacity:1}}#mwwn{animation:wnFd .3s ease-out both}#mwwn .card{animation:wnIn .5s ease-out both}#mwwn h2{animation:wnIn .5s .15s ease-out both}#mwwn .wnB{animation:wnIn .6s .5s ease-out both}#mwwn .wnA{animation:wnIn .5s .8s ease-out both}@media (prefers-reduced-motion:reduce){#mwwn,#mwwn .card,#mwwn h2,#mwwn .wnB,#mwwn .wnA{animation:none}}';document.head.appendChild(st)}
+  d.innerHTML=`<div class="card" style="max-width:360px;width:100%;padding:16px"><h2 style="margin:0 0 8px;text-align:center">⚔️ ${t('wnT')}</h2><div class="wnB" style="font-size:15px;line-height:1.9;text-align:center">${t('wn1')}</div><div class="row wnA" style="margin-top:12px"><button id="wnInv">${t('wnInv')}</button></div><div class="row wnA" style="margin-top:8px"><button id="wnOk">${t('wnOk')}</button></div></div>`;
   document.body.appendChild(d);
   const cl=()=>{try{localStorage.setItem('wy_wn','welcome1')}catch(e){}d.remove()};
+  document.getElementById('wnInv').onclick=async()=>{const u='https://m220-usama.github.io/waaywar/',b=document.getElementById('wnInv'),old=b.textContent;
+    try{if(navigator.share){await navigator.share({title:t('wnT'),text:t('wnTx'),url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+    let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=u;document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e2){}}
+    if(ok){b.textContent=t('wnCp');setTimeout(()=>{b.textContent=old},2200)}};
   document.getElementById('wnOk').onclick=cl;d.onclick=e=>{if(e.target===d)cl()};}catch(e){}
 }
 {let wn=0;const wi=setInterval(()=>{wn++;if(wn>200||localStorage.getItem('wy_wn')==='welcome1'||document.getElementById('mwwn')){clearInterval(wi);return}showWhatsNew()},2000)}
