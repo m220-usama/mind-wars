@@ -1,7 +1,9 @@
 window.FIREBASE_CONFIG = {
-  apiKey: "AIzaSyA8QM9GFpmmhcZWXBrg49f2vpovbCBuB0Y",
-  authDomain: "mind-wars-7eb19.firebaseapp.com",
-  databaseURL: "https://mind-wars-7eb19-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "mind-wars-7eb19",
-  appId: "1:654599001656:web:360f9ba5fbf9afb51038cd"
+  apiKey: "AIzaSyBgCJJR5inEQEM5Pebxue6Oj3-S8DvHpeQ",
+  authDomain: "waaywar-833cf.firebaseapp.com",
+  databaseURL: "https://waaywar-833cf-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "waaywar-833cf",
+  storageBucket: "waaywar-833cf.firebasestorage.app",
+  messagingSenderId: "668396920215",
+  appId: "1:668396920215:web:4a3b0e5601d690c85a78d2"
 };
