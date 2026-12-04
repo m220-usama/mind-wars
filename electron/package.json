@@ -1,7 +1,7 @@
 {
   "name": "mind-wars-desktop",
   "version": "0.2.0",
-  "description": "Mind Wars desktop",
+  "description": "Waay War desktop",
   "author": "m220-usama",
   "main": "main.js",
   "devDependencies": {
@@ -10,9 +10,9 @@
   },
   "build": {
     "appId": "com.m220usama.mindwars",
-    "productName": "Mind Wars",
+    "productName": "Waay War",
     "files": ["main.js", "game/**/*"],
     "win": { "target": "portable" },
-    "portable": { "artifactName": "MindWars-Windows.exe" }
+    "portable": { "artifactName": "Waywar-Windows.exe" }
   }
 }
