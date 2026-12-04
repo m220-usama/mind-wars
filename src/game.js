@@ -601,17 +601,46 @@ async function nativeUpdates(){
   if(localStorage.getItem('wy_web')==='1'){location.replace(WEBURL);return}
   showUpdate('web',notes,()=>{localStorage.setItem('wy_web','1');location.href=WEBURL});
 }
-setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
+// installed apps: the version comes from the latest GitHub release, so it never goes stale
+Object.assign(I18N.ar,{upDling:'جاري تنزيل التحديث',upInst:'بنثبّت التحديث وهيفتح التطبيق تاني',upFail:'التحديث ماكملش. جرّب تاني بعدين'});
+Object.assign(I18N.en,{upDling:'Downloading the update',upInst:'Installing the update, the app will reopen',upFail:'The update did not finish. Try again later'});
+const tagNum=s=>String(s||'').replace(/^[^0-9]*/,'');
+function desktopInstall(D){
+  const d=document.createElement('div');d.id='mwup';
+  d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:90;max-width:520px;margin:0 auto;background:linear-gradient(#2a4170,#223859);border:1px solid #e0b04a;border-radius:14px;padding:12px;box-shadow:0 10px 30px #000a';
+  const set=m=>{d.innerHTML=`<div style="font-weight:700">🔔 ${esc(m)}</div>`};
+  set(t('upDling'));document.body.appendChild(d);
+  try{D.onProgress(p=>set(t('upDling')+' '+p+'%'))}catch(e){}
+  const bad=()=>{set(t('upFail'));setTimeout(()=>d.remove(),5000)};
+  D.download().then(r=>{if(r&&r.ok){set(t('upInst'));setTimeout(()=>{D.install()},700)}else bad()}).catch(bad);
+}
+async function desktopUpdates(){
+  const D=window.wyDesktop;let r=null;try{r=await D.check()}catch(e){}
+  if(!r||!r.available)return;
+  showUpdate('web','',()=>desktopInstall(D));
+}
+async function androidUpdates(){
+  const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);let j=null;
+  try{const r=await fetch('https://api.github.com/repos/m220-usama/waaywar/releases/latest',{cache:'no-store',signal:c.signal});if(r.ok)j=await r.json()}catch(e){}finally{clearTimeout(to)}
+  if(!j||!j.tag_name||verCmp(tagNum(j.tag_name),tagNum(window.WY_TAG))<=0)return;
+  // the phone downloads the APK, then asks the player to install it
+  showUpdate('native','',()=>window.open(WY_REL+'Waywar-Android.apk','_blank'));
+}
+setTimeout(()=>{try{const p=wyPlat();
+  if(p==='desktop'&&window.wyDesktop)desktopUpdates();
+  else if(p==='android'&&window.WY_TAG)androidUpdates();
+  else IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 
 // ---- welcome message (shown once per device, flag wy_wn) ----
 Object.assign(I18N.ar,{wnT:'أهلاً بيك في وعي',wnInv:'اعزم أصحابك',wnTx:'تعالى العب معايا وعي',wnCp:'اتنسخ الرابط ✓',wn1:'مش كل حرب بتتكسب بالسلاح. فيه حرب بتتكسب باللي انت عارفه. وعيك هو سلاحك، والعالم خريطتك.',wnOk:'تمام'});
 Object.assign(I18N.en,{wnT:'Welcome to Waay War',wnInv:'Invite your friends',wnTx:'Come play Waay War with me',wnCp:'Link copied ✓',wn1:'Not every war is won with weapons. Some wars are won with what you know. Your awareness is your weapon, and the world is your map.',wnOk:'Got it'});
 const WY_WEB='https://m220-usama.github.io/waaywar/',WY_REL='https://github.com/m220-usama/waaywar/releases/latest/download/';
 // link to share: the Android app shares the APK, the desktop app shares the EXE, everything else the web link
-function wyShareUrl(w){try{w=w||window;
-  const C=w.Capacitor;if(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform()&&typeof C.getPlatform==='function'&&C.getPlatform()==='android')return WY_REL+'Waywar-Android.apk';
-  const ua=(w.navigator&&w.navigator.userAgent)||'';if(/\bElectron\//.test(ua)&&w.location&&w.location.protocol==='file:')return WY_REL+'Waywar-Windows.exe';
-  }catch(e){}return WY_WEB}
+function wyPlat(w){try{w=w||window;
+  const C=w.Capacitor;if(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform()&&typeof C.getPlatform==='function'&&C.getPlatform()==='android')return 'android';
+  const ua=(w.navigator&&w.navigator.userAgent)||'';if(/\bElectron\//.test(ua)&&w.location&&w.location.protocol==='file:')return 'desktop';
+  }catch(e){}return 'web'}
+function wyShareUrl(w){const p=wyPlat(w);return p==='android'?WY_REL+'Waywar-Android.apk':p==='desktop'?WY_REL+'Waywar-Windows.exe':WY_WEB}
 function showWhatsNew(){
   try{if(localStorage.getItem('wy_wn')==='welcome1')return;if(!document.getElementById('go')||document.getElementById('mwup')||document.getElementById('mwwn'))return;
   const d=document.createElement('div');d.id='mwwn';
