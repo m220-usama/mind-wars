@@ -22,8 +22,8 @@ const t=k=>MW.t(k),esc=MW.esc,$=MW.$;
 const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LOBBY_MS=30000;
 let FB=null,code=null,isHost=false,subs=[],timers=[],started=false,seatList=null,turnId=0,present={},curPlayers={};
 let chatOn=false,unread=0,lastSend=0,chatBox=null;
-const nm=()=>(localStorage.getItem('mw_name')||'').trim().slice(0,20);
-const MK='mw_match';
+const nm=()=>(localStorage.getItem('wy_name')||'').trim().slice(0,20);
+const MK='wy_match';
 const savedMatch=()=>{try{const m=JSON.parse(localStorage.getItem(MK)||'null');return m&&m.code?m:null}catch(e){return null}};
 const saveMatch=c=>{try{localStorage.setItem(MK,JSON.stringify({code:c,t:Date.now()}))}catch(e){}};
 const clearMatch=()=>{try{localStorage.removeItem(MK)}catch(e){}};
@@ -108,7 +108,7 @@ function showMain(msg){
   <div class="msg">${esc(msg||'')}</div><div class="cat" style="text-align:center">${t('langNote')}</div><button class="sec" id="bk">${t('back')}</button>`);
   menuBtn();
   $.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{MW.getCfg().level=b.dataset.l;showMain()});
-  const name=()=>{const v=clean(document.getElementById('nm').value);if(!v){document.getElementById('nm').focus();return null}localStorage.setItem('mw_name',v);return v};
+  const name=()=>{const v=clean(document.getElementById('nm').value);if(!v){document.getElementById('nm').focus();return null}localStorage.setItem('wy_name',v);return v};
   document.getElementById('qk').onclick=()=>{const n=name();if(n)quickMatch(n)};
   document.getElementById('cr').onclick=()=>{const n=name();if(n)create(n,document.getElementById('bt').checked)};
   const rs=document.getElementById('rs');if(rs)rs.onclick=()=>resume();
@@ -315,8 +315,8 @@ function seatGone(v){
 }
 const SEENLEFT={};
 // ---- player card + friends (saved on this device) ----
-const FK='mw_friends';
-const mystats=()=>{try{const s=JSON.parse(localStorage.getItem('mw_stats')||'{}');return {g:s.games||0,w:s.wins||0,a:s.q?Math.round((s.right||0)/s.q*100):0}}catch(e){return{g:0,w:0,a:0}}};
+const FK='wy_friends';
+const mystats=()=>{try{const s=JSON.parse(localStorage.getItem('wy_stats')||'{}');return {g:s.games||0,w:s.wins||0,a:s.q?Math.round((s.right||0)/s.q*100):0}}catch(e){return{g:0,w:0,a:0}}};
 const friendRaw=()=>{try{const v=JSON.parse(localStorage.getItem(FK)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
 const friendMap=()=>{const r=friendRaw(),o={};Object.keys(r).forEach(k=>{if(r[k]&&!r[k].x)o[k]=r[k]});return o};
 const friendSave=f=>{try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}try{if(window.MWAuth&&MWAuth.pushFriends)MWAuth.pushFriends()}catch(e){}};

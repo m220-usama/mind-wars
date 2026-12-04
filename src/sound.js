@@ -1,7 +1,7 @@
 // وعي v0.5 sound: everything is synthesized live with the Web Audio API. No audio files, no licences.
 (function(){
 'use strict';
-const KEY='mw_snd';
+const KEY='wy_snd';
 const st={on:true,mv:.5,sv:.8,fx:1};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};

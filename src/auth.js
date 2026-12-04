@@ -103,7 +103,7 @@ au_showNote:"Your name, flag and gender icon are shown to other players in rooms
 au_guestProfNote:"This is saved on this device only. Sign in to keep it on any phone.",
 au_mailSent:"We sent you an email with a link to change your password. Check Spam too."
 });
-const ACK='mw_acct',ENT='mw_entered',NK='mw_name';
+const ACK='wy_acct',ENT='wy_entered',NK='wy_name';
 const AU_CSS=`
 .au input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--cardA);color:var(--fg);font:inherit;margin:4px 0 10px}
 .au input:focus{outline:2px solid var(--acc)}
@@ -280,11 +280,11 @@ function done(user,email,name){
 }
 async function out(){
   try{const {U,auth}=await sdk();await U.signOut(auth)}catch(e){}
-  delAcct();setEntered();try{localStorage.removeItem('mw_friends')}catch(e){}
+  delAcct();setEntered();try{localStorage.removeItem('wy_friends')}catch(e){}
   try{MW.menu()}catch(e){}
 }
 // --- progress saved on the account ---
-const SK='mw_stats';
+const SK='wy_stats';
 let SYNC={ok:null,at:0,err:''};
 const num=v=>{const n=+v;return isFinite(n)?n:0};
 function readStats(){try{const v=JSON.parse(localStorage.getItem(SK)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}}
@@ -312,7 +312,7 @@ function mergeStats(a,b){
   if(o.daily)o.daily=Object.assign({},o.daily,{streak:Math.max(num(da&&da.streak),num(db&&db.streak))||num(o.daily.streak)});
   return o;
 }
-const FRK='mw_friends';
+const FRK='wy_friends';
 function readFr(){try{const v=JSON.parse(localStorage.getItem(FRK)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}}
 // Friends merge: per person, the newest entry wins; a removal is kept as {x:time} so it also reaches other devices.
 function mergeFriends(a,b){
@@ -427,7 +427,7 @@ function botSet(n,avoid){const out=[],used={};if(avoid)used[avoid]=1;
   return out;
 }
 // --- profile: name, gender, country ---
-const PK='mw_prof';
+const PK='wy_prof';
 function prof(){
   try{const p=JSON.parse(localStorage.getItem(PK)||'{}')||{},av=p.a|0;
     return {g:(p.g==='m'||p.g==='f')?p.g:'',c:(typeof p.c==='string'?p.c:''),a:(av>=1&&av<=AVN)?av:0};
@@ -470,7 +470,7 @@ function profileScreen(msg){
     document.getElementById('pfC').onchange=e=>{p.c=e.target.value||'';const el=document.getElementById('pfF');const u=flagUrl(p.c);if(el)el.innerHTML=u?`<img class="flg" src="${u}" alt="">`:''};
     document.getElementById('pfA').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;p.a=+b.dataset.a;document.querySelectorAll('#pfA button').forEach(x=>x.className=(x===b?'on':''))};
     document.getElementById('pfB').onclick=()=>MW.menu();
-    document.getElementById('pfR').onclick=()=>{if(confirm(t('m8_sure'))){try{if(window.MW&&MW.resetStats)MW.resetStats();else localStorage.removeItem('mw_stats')}catch(e){}profileScreen(t('au_saved'))}};
+    document.getElementById('pfR').onclick=()=>{if(confirm(t('m8_sure'))){try{if(window.MW&&MW.resetStats)MW.resetStats();else localStorage.removeItem('wy_stats')}catch(e){}profileScreen(t('au_saved'))}};
     const o=document.getElementById('pfO');
     if(o)o.onclick=()=>{if(confirm(t('au_logoutSure')))out()};
     const cp=document.getElementById('pfP');

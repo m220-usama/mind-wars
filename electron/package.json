@@ -9,7 +9,7 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "com.m220usama.mindwars",
+    "appId": "com.m220usama.waaywar",
     "productName": "Waay War",
     "files": ["main.js", "game/**/*"],
     "win": { "target": "portable" },

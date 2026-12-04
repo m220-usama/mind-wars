@@ -1,3 +1,4 @@
+(function(){try{var L=localStorage,ks=[],i,k;for(i=0;i<L.length;i++){k=L.key(i);if(k&&k.indexOf('mw_')===0)ks.push(k)}ks.forEach(function(k){var n='wy_'+k.slice(3);if(L.getItem(n)===null)L.setItem(n,L.getItem(k));L.removeItem(k)})}catch(e){}})();
 window.I18N={
 ar:{title:"وعي",lang:"English",bots:"عدد الخصوم",level:"مستوى الصعوبة",easy:"سهل",medium:"متوسط",hard:"صعب",
 start:"ابدأ اللعب",online:"اللعب أونلاين",you:"أنت",bot:"كمبيوتر",round:"الجولة",
