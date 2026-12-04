@@ -2,6 +2,11 @@ name: Build apps
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, for example V1.2"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -29,6 +34,12 @@ jobs:
           find android/app/src/main/res -name 'ic_launcher*.webp' -delete
           python tools/make_icons.py android android/app/src/main/res
           sed -i 's/#FFFFFF/#1B2A49/I' android/app/src/main/res/values/ic_launcher_background.xml || true
+      - name: Stamp the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          echo "$VERSION" | grep -Eq '^[vV][0-9]+(\.[0-9]+)*$' || { echo "bad version"; exit 1; }
+          echo "window.WY_TAG='$VERSION';" > src/build-tag.js
       - run: npx cap sync android
       - run: |
           cd android
@@ -55,6 +66,16 @@ jobs:
         run: |
           pip install pillow
           python tools/make_icons.py win electron/build
+      - name: Stamp the version
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          echo "$VERSION" | grep -Eq '^[vV][0-9]+(\.[0-9]+)*$' || { echo "bad version"; exit 1; }
+          echo "window.WY_TAG='$VERSION';" > src/build-tag.js
+          V="${VERSION#[vV]}"
+          case "$V" in *.*.*) ;; *.*) V="$V.0";; *) V="$V.0.0";; esac
+          echo "SEMVER=$V" >> "$GITHUB_ENV"
       - name: Copy the game into the desktop app
         shell: bash
         run: cp -r src electron/game
@@ -65,11 +86,14 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
           npm install
-          npx electron-builder --win portable --publish never --config.win.icon=build/icon.png
+          npx electron-builder --win nsis --publish never --config.win.icon=build/icon.png --config.extraMetadata.version=$SEMVER
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: electron/dist/Waywar-Windows.exe
+          path: |
+            electron/dist/Waywar-Windows.exe
+            electron/dist/Waywar-Windows.exe.blockmap
+            electron/dist/latest.yml
 
   release:
     needs: [android, windows]
@@ -81,7 +105,8 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: Waay War build ${{ github.run_number }}
-          body: Android APK and Windows EXE. Unsigned test builds.
+          tag_name: ${{ inputs.version }}
+          name: ${{ inputs.version }}
+          make_latest: true
+          body: Android APK and Windows installer. Unsigned test builds.
           files: dist/*
