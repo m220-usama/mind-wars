@@ -1,4 +1,4 @@
-// Mind Wars v0.6 (lifelines, answer badges, category colors, bot names; v0.5 graphics + sound): territory quiz on a world map (24 regions) vs 1-3 bots. Timed questions and a flags category.
+// وعي v0.6 (lifelines, answer badges, category colors, bot names; v0.5 graphics + sound): territory quiz on a world map (24 regions) vs 1-3 bots. Timed questions and a flags category.
 const QTIME=15;
 const SND=n=>{try{window.MWSound&&MWSound.sfx(n)}catch(e){}};
 const CATI={history:'📜',geography:'🌍',science:'🔬',religion:'🕌',sports:'⚽',world:'🌐',flags:'🚩',arts:'🎨',tech:'💻'};
@@ -218,7 +218,7 @@ function reportQ(q,ans){
       (/^https:\/\/flagcdn\.com\//.test(String(q.img||''))?t('repImg')+': '+q.img:null),
       t('repLang')+': '+(lang==='ar'?'العربية':'English'),
       t('repVer')+': '+APP_V].filter(x=>x!==null).join('\n');
-    const url='https://github.com/m220-usama/mind-wars/issues/new?title='+encodeURIComponent(t('repTitle')+String(q.q||'').slice(0,70))+'&body='+encodeURIComponent(body);
+    const url='https://github.com/m220-usama/waaywar/issues/new?title='+encodeURIComponent(t('repTitle')+String(q.q||'').slice(0,70))+'&body='+encodeURIComponent(body);
     window.open(url,'_blank','noopener');
   }catch(e){}
 }
@@ -510,7 +510,7 @@ function dailyQs(k){
   return ids.slice(0,DAILY_N).map(i=>{const q=pool[i],ix=[0,1,2,3];for(let a=3;a>0;a--){const b=Math.floor(r()*(a+1));[ix[a],ix[b]]=[ix[b],ix[a]]}return{id:q.id,category:q.category,q:q.q,options:ix.map(x=>q.options[x]),answer:ix.indexOf(q.answer)}});
 }
 function dailyResult(d){
-  const k=d.date,txt=`${t('title')} 📅 ${k}\n${d.score}/${DAILY_N} ${d.marks.map(m=>m?'🟩':'🟥').join('')}\nhttps://m220-usama.github.io/mind-wars/`;
+  const k=d.date,txt=`${t('title')} 📅 ${k}\n${d.score}/${DAILY_N} ${d.marks.map(m=>m?'🟩':'🟥').join('')}\nhttps://m220-usama.github.io/waaywar/`;
   $.innerHTML=`<h1>📅 ${t('m8_dTitle')}</h1><div class="card" style="text-align:center"><div style="font-size:40px">${d.score>=8?'🏆':d.score>=5?'👏':'💪'}</div><h2>${t('m8_score')}: ${d.score}/${DAILY_N}</h2><div style="font-size:22px;letter-spacing:2px">${d.marks.map(m=>m?'🟩':'🟥').join('')}</div><p>🔥 ${d.streak} ${t('m8_streak')}</p></div><button id="sh">${t('m8_share')}</button><button class="sec" id="db">${t('m8_back')}</button>`;
   document.getElementById('db').onclick=()=>menu();
   document.getElementById('sh').onclick=async()=>{try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){}try{await navigator.clipboard.writeText(txt);document.getElementById('sh').textContent=t('m8_copied')}catch(e){prompt('',txt)}};
@@ -551,9 +551,9 @@ window.MWTheme={get:()=>localStorage.getItem('mw_theme')||'night',set:setTheme,c
 applyTheme(localStorage.getItem('mw_theme')||'night');applyCb();
 
 // ---- updates (v0.5) ----
-const APP_V='1.0.0',SITE='https://m220-usama.github.io/mind-wars/src/';
+const APP_V='1.0.0',SITE='https://m220-usama.github.io/waaywar/src/';
 const TU=window.MW_TEST||{};
-const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/mind-wars/releases/latest';
+const VERURL=TU.ver||SITE+'version.json',WEBURL=TU.web||SITE+'index.html',RELURL='https://github.com/m220-usama/waaywar/releases/latest';
 Object.assign(I18N.ar,{upTitle:'نسخة جديدة من اللعبة متاحة',upNow:'حدّث الآن',upLater:'لاحقًا',upDl:'تنزيل',upNeedNative:'النسخة دي محتاجة تنزيل التطبيق من جديد'});
 Object.assign(I18N.en,{upTitle:'A new version is available',upNow:'Update now',upLater:'Later',upDl:'Download',upNeedNative:'This one needs a fresh app download'});
 const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0};
@@ -595,8 +595,8 @@ async function nativeUpdates(){
 setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 
 // ---- what's new in 1.0 (shown once) ----
-Object.assign(I18N.ar,{wnT:'حرب العقول 1.0',wn1:'الأصدقاء بقوا على حسابك: تلاقيهم على أي جهاز بعد تسجيل الدخول',wn2:'مسح الإحصائيات بقى بيمسحها من الحساب كمان',wn3:'الخريطة بتملا الشاشات الكبيرة',wn4:'وقواعد حماية جديدة لبياناتك',wnOk:'تمام'});
-Object.assign(I18N.en,{wnT:'Mind Wars 1.0',wn1:'Friends now live on your account: you will see them on any device after signing in',wn2:'Resetting stats now clears them from your account too',wn3:'The map fills big screens',wn4:'New privacy rules protect your data',wnOk:'Got it'});
+Object.assign(I18N.ar,{wnT:'وعي 1.0',wn1:'الأصدقاء بقوا على حسابك: تلاقيهم على أي جهاز بعد تسجيل الدخول',wn2:'مسح الإحصائيات بقى بيمسحها من الحساب كمان',wn3:'الخريطة بتملا الشاشات الكبيرة',wn4:'وقواعد حماية جديدة لبياناتك',wnOk:'تمام'});
+Object.assign(I18N.en,{wnT:"Waay War 1.0",wn1:'Friends now live on your account: you will see them on any device after signing in',wn2:'Resetting stats now clears them from your account too',wn3:'The map fills big screens',wn4:'New privacy rules protect your data',wnOk:'Got it'});
 function showWhatsNew(){
   try{if(localStorage.getItem('mw_wn')==='1.0.0')return;if(!document.getElementById('go')||document.getElementById('mwup')||document.getElementById('mwwn'))return;
   const d=document.createElement('div');d.id='mwwn';
