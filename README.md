@@ -224,3 +224,9 @@ Made with ❤️ by [@m220-usama](https://github.com/m220-usama)
 - Without an account, your progress stays on your device.
 - To delete your account data, or for any question, open an issue: https://github.com/m220-usama/waaywar/issues
 
+
+## 📄 الترخيص | License
+
+الترخيص: [MIT](LICENSE)
+
+License: [MIT](LICENSE)
