@@ -1,4 +1,4 @@
-// Mind Wars online: lobby, rooms and chat on Firebase Realtime Database (free Spark plan). Loaded only when "Online" is opened.
+// وعي online: lobby, rooms and chat on Firebase Realtime Database (free Spark plan). Loaded only when "Online" is opened.
 (function(){
 const I=I18N;
 Object.assign(I.ar,{onTitle:"اللعب أونلاين",yourName:"اسمك",create:"إنشاء غرفة",join:"دخول غرفة",code:"كود الغرفة",joinGo:"ادخل",
@@ -14,10 +14,10 @@ Object.assign(I.en,{onTitle:"Play online",yourName:"Your name",create:"Create ro
 Object.assign(I.ar,{qkBtn:'لعب سريع',qkFind:'بجيب لاعبين متاحين…',qkWait:'بنستنى لاعبين تانيين…',qkSlow:'مفيش حد غيرك دلوقتي، استنى شوية أو ارجع',qkOpen:'غرفة سريعة'});
 Object.assign(I.en,{qkBtn:'Quick match',qkFind:'Finding players…',qkWait:'Waiting for more players…',qkSlow:'Nobody else is here yet, hold on or go back',qkOpen:'Quick room'});
 Object.assign(I.ar,{ended:'المباراة وقفت',leftSeat:'خرج وبوت بيلعب مكانه'});Object.assign(I.en,{ended:'The match stopped',leftSeat:'left, a bot plays for them'});
-Object.assign(I.ar,{profAdd:'أضفه صديق',profFriend:'✓ صديق',profRemove:'امسحه من الأصدقاء',profClose:'إغلاق',profMale:'ذكر',profFemale:'أنثى',profYou:'ده انت',profYouTag:'انت',frTitle:'أصدقائي',frNone:'لسه مفيش أصدقاء. دوس على اسم أي لاعب في الغرفة أو في المباراة وضيفه.',frHint:'لمّا تعمل غرفة ابعت الكود لصاحبك من زرار المشاركة تحت',shareCode:'ابعت كود الغرفة',shareText:'العب معايا حرب العقول ⚔️ كود الغرفة: '});
+Object.assign(I.ar,{profAdd:'أضفه صديق',profFriend:'✓ صديق',profRemove:'امسحه من الأصدقاء',profClose:'إغلاق',profMale:'ذكر',profFemale:'أنثى',profYou:'ده انت',profYouTag:'انت',frTitle:'أصدقائي',frNone:'لسه مفيش أصدقاء. دوس على اسم أي لاعب في الغرفة أو في المباراة وضيفه.',frHint:'لمّا تعمل غرفة ابعت الكود لصاحبك من زرار المشاركة تحت',shareCode:'ابعت كود الغرفة',shareText:'العب معايا وعي ⚔️ كود الغرفة: '});
 Object.assign(I.ar,{stGames:'مباريات',stWins:'انتصارات',stAcc:'إجابات صح',stNone:'إحصائياته مش متاحة'});
 Object.assign(I.en,{stGames:'Matches',stWins:'Wins',stAcc:'Correct answers',stNone:'Their stats are not available'},{
-profAdd:'Add friend',profFriend:'✓ Friend',profRemove:'Remove friend',profClose:'Close',profMale:'Male',profFemale:'Female',profYou:'That is you',profYouTag:'you',frTitle:'My friends',frNone:'No friends yet. Tap a player in the room or in the match and add them.',frHint:'When you open a room, send the code to your friend with the share button below',shareCode:'Share room code',shareText:'Play Mind Wars with me ⚔️ Room code: '});
+profAdd:'Add friend',profFriend:'✓ Friend',profRemove:'Remove friend',profClose:'Close',profMale:'Male',profFemale:'Female',profYou:'That is you',profYouTag:'you',frTitle:'My friends',frNone:'No friends yet. Tap a player in the room or in the match and add them.',frHint:'When you open a room, send the code to your friend with the share button below',shareCode:'Share room code',shareText:"Play Waay War with me ⚔️ Room code: "});
 const t=k=>MW.t(k),esc=MW.esc,$=MW.$;
 const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LOBBY_MS=30000;
 let FB=null,code=null,isHost=false,subs=[],timers=[],started=false,seatList=null,turnId=0,present={},curPlayers={};
@@ -357,7 +357,7 @@ function profileCard(uid){
   };
 }
 function shareRoom(){
-  const txt=t('shareText')+code+' · https://m220-usama.github.io/mind-wars/';
+  const txt=t('shareText')+code+' · https://m220-usama.github.io/waaywar/';
   try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}
   try{navigator.clipboard.writeText(txt)}catch(e){}
 }
