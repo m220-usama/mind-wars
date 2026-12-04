@@ -133,7 +133,7 @@ async function create(name,bots){
   if(!await connect())return;
   try{
     let c,tries=0;
-    do{c=Array.from({length:5},()=>CH[Math.floor(Math.random()*CH.length)]).join('');tries++}while(tries<8&&await FB.get('rooms/'+c+'/meta'));
+    do{c=Array.from({length:5},()=>CH[Math.floor(WYR()*CH.length)]).join('');tries++}while(tries<8&&await FB.get('rooms/'+c+'/meta'));
     code=c;isHost=true;started=false;
     await FB.set(P('meta'),{host:FB.uid,status:'lobby',bots:!!bots,lang:MW.getLang(),level:MW.getCfg().level,t0:FB.now()});
     const p=prof();
@@ -160,7 +160,7 @@ async function quickMatch(name){
         if(age>=QKSTALE)return createQuick(c,name,true);
       }
     }
-    return createQuick(QKS[Math.floor(Math.random()*QKS.length)],name,true);
+    return createQuick(QKS[Math.floor(WYR()*QKS.length)],name,true);
   }catch(e){console.error(e);showMain(t('err'))}
 }
 async function createQuick(c,name,replace){
@@ -247,7 +247,7 @@ function startMatch(){
     starting=false;
     if(!m||started)return;
     let sts=humans.slice();
-    if(m.bots){while(sts.length<4)sts.push({type:'bot',g:Math.random()<.5?'m':'f',a:(window.MWAuth&&MWAuth.bots)?MWAuth.bots(sts.length,0)[sts.length-1]:0})}
+    if(m.bots){while(sts.length<4)sts.push({type:'bot',g:WYR()<.5?'m':'f',a:(window.MWAuth&&MWAuth.bots)?MWAuth.bots(sts.length,0)[sts.length-1]:0})}
     else if(sts.length<2)return;
     started=true;clearAll();
     if(isHost)pubDel();

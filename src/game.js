@@ -1,4 +1,13 @@
 // وعي v0.6 (lifelines, answer badges, category colors, bot names; v0.5 graphics + sound): territory quiz on a world map (24 regions) vs 1-3 bots. Timed questions and a flags category.
+// Secure randomness: crypto.getRandomValues; Math.random only if window.crypto is missing (very old or non-browser engines).
+(function(){const c=window.crypto,b=new Uint32Array(1),M=4294967296;
+  const has=!!(c&&c.getRandomValues);
+  window.WYR=has?function(){c.getRandomValues(b);return b[0]/M}:Math.random;
+  // unbiased integer in [0,n) by rejection sampling
+  window.WYI=function(n){if(!has)return Math.floor(Math.random()*n);const lim=M-(M%n);let x;do{c.getRandomValues(b);x=b[0]}while(x>=lim);return x%n};
+  // Fisher-Yates, in place, returns the same array
+  window.WYS=function(a){for(let i=a.length-1;i>0;i--){const j=window.WYI(i+1);const t=a[i];a[i]=a[j];a[j]=t}return a};
+})();
 const QTIME=15;
 const SND=n=>{try{window.MWSound&&MWSound.sfx(n)}catch(e){}};
 const CATI={history:'📜',geography:'🌍',science:'🔬',religion:'🕌',sports:'⚽',world:'🌐',flags:'🚩',arts:'🎨',tech:'💻'};
@@ -100,21 +109,21 @@ function score(p){let s=count(p);for(const c in CONT_IDS){const ids=CONT_IDS[c];
 function bonusOf(p){let b=0;for(const c in CONT_IDS){const ids=CONT_IDS[c];if(ids.length>1&&ids.every(i=>S.owner[i]===p))b++}return b}
 const RETIRED=new Set(['spo43','sci24']);
 const flagEmo=c=>String.fromCodePoint(...[...String(c).toUpperCase()].map(ch=>127397+ch.charCodeAt(0)));
-function flagQ(){const F=NET?window.FLAGS:(window.FLAGS||[]).concat(window.FLAGS2||[]);if(!F||F.length<4)return null;const a=F[Math.floor(Math.random()*F.length)];const opts=[a];
-  while(opts.length<4){const b=F[Math.floor(Math.random()*F.length)];if(!opts.includes(b))opts.push(b)}
-  opts.sort(()=>Math.random()-.5);
+function flagQ(){const F=NET?window.FLAGS:(window.FLAGS||[]).concat(window.FLAGS2||[]);if(!F||F.length<4)return null;const a=F[Math.floor(WYR()*F.length)];const opts=[a];
+  while(opts.length<4){const b=F[Math.floor(WYR()*F.length)];if(!opts.includes(b))opts.push(b)}
+  WYS(opts);
   return{category:'flags',q:t('flagQ'),img:a.img,fc:a.c,options:opts.map(o=>lang==='ar'?o.ar:o.en),answer:opts.indexOf(a)}}
 let POOLC={};
 function qPool(l){if(window.QEDIT)QEDIT.apply();const x=window.QX&&QX[l]?QX[l]:[];const k=l+x.length+(window.QEDIT?'e':'');if(!POOLC[k])POOLC[k]=QUESTIONS[l].filter(q=>!RETIRED.has(q.id)).concat(x);return POOLC[k]}
-function shuf(q){const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return{id:q.id,category:q.category,q:q.q,options:idx.map(i=>q.options[i]),answer:idx.indexOf(q.answer)}}
+function shuf(q){const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(WYR()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return{id:q.id,category:q.category,q:q.q,options:idx.map(i=>q.options[i]),answer:idx.indexOf(q.answer)}}
 function pickQ(lv,cat){if(cat==='flags'){const fq=flagQ();if(fq)return fq}
-  if(!cat&&Math.random()<1/7){const fq=flagQ();if(fq)return fq}
+  if(!cat&&WYR()<1/7){const fq=flagQ();if(fq)return fq}
   const all=qPool(lang);let pool=all;if(cat){const f=all.filter(q=>q.category===cat);if(f.length)pool=f}
   if(lv&&window.QD){const f=pool.filter(q=>QD[q.id]===lv);if(f.length)pool=f}
   const key='wy_seen_'+lang+(lv||'');let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
   const sn=new Set(seen);let cand=pool.filter(q=>!sn.has(q.id));if(!cand.length){seen=[];cand=pool}
   if(!cand.length)cand=all;
-  const q=cand[Math.floor(Math.random()*cand.length)];if(!q)return null;
+  const q=cand[Math.floor(WYR()*cand.length)];if(!q)return null;
   seen.push(q.id);try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}
   return shuf(q)}
 function menu(){
@@ -142,9 +151,9 @@ function start(){
   const mp=(window.MWAuth&&MWAuth.prof)?MWAuth.prof():{};
   seats=[{type:'human',uid:'me',g:mp.g||'',c:mp.c||'',a:mp.a||0}];
   const bav=(window.MWAuth&&MWAuth.bots)?MWAuth.bots(cfg.bots,mp.a||0):[];
-  for(let i=0;i<cfg.bots;i++)seats.push({type:'bot',g:Math.random()<.5?'m':'f',a:bav[i]||0});
+  for(let i=0;i<cfg.bots;i++)seats.push({type:'bot',g:WYR()<.5?'m':'f',a:bav[i]||0});
   const np=seats.length;
-  S={g:gen,np,bo:Math.floor(Math.random()*6),ll:{skip:1,half:1,ans:1,time:1,same:1},acc:LEVELS[cfg.level],owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,deck:null,ok:null};
+  S={g:gen,np,bo:Math.floor(WYR()*6),ll:{skip:1,half:1,ans:1,time:1,same:1},acc:LEVELS[cfg.level],owner:Array(N).fill(-1),hp:Array(N).fill(1),cap:Array(N).fill(false),msg:'',round:0,phase:1,deck:null,ok:null};
   loop();
 }
 // ---- drawing ----
@@ -200,7 +209,7 @@ const choose=(ids,hint,skip)=>new Promise(res=>{
   const fin=i=>{if(done)return;done=true;clearTimeout(tm);S.ok=null;if(i>=0)SND('sel');res(i)};
   draw((hint?`<div class="card">${esc(hint)}</div>`:'')+(skip?`<button class="sec" id="sk">${t('skip')}</button>`:''),fin);
   const sk=document.getElementById('sk');if(sk)sk.onclick=()=>fin(-1);
-  if(NET)tm=setTimeout(()=>fin(skip?-1:ids[Math.floor(Math.random()*ids.length)]),PICKMS);
+  if(NET)tm=setTimeout(()=>fin(skip?-1:ids[Math.floor(WYR()*ids.length)]),PICKMS);
 });
 Object.assign(I18N.ar,{rep:'⚑ بلّغ عن سؤال غلط',repTitle:'[سؤال] ',repH:'إيه الغلط في السؤال؟ اكتب هنا:',repQ:'السؤال',repCat:'القسم',repOpt:'الاختيارات',repAns:'الإجابة الصح حسب اللعبة',repLang:'اللغة',repVer:'نسخة اللعبة',repUnk:'مش معروفة',repImg:'صورة العلم'});
 Object.assign(I18N.en,{rep:'⚑ Report a wrong question',repTitle:'[question] ',repH:'What is wrong with the question? Write here:',repQ:'Question',repCat:'Category',repOpt:'Options',repAns:'Correct answer in the game',repLang:'Language',repVer:'Game version',repUnk:'unknown',repImg:'Flag image'});
@@ -251,14 +260,14 @@ function ask(q,ll,used){
       if(k==='skip'){done=true;clearInterval(timer);all.forEach(x=>x.disabled=true);await sleep(250);res(-2);return}
       if(k==='time'){total+=10000;end+=10000;num.textContent=Math.ceil(Math.max(0,end-Date.now())/1000)+' '+t('sec');return}
       if(k==='same'){done=true;clearInterval(timer);all.forEach(x=>x.disabled=true);await sleep(250);res(-3);return}
-      if(k==='half'){const wr=(q.answer!=null?[0,1,2,3].filter(j=>j!==q.answer&&!all[j].classList.contains('gone')).sort(()=>Math.random()-.5).slice(0,2):q.x.h.filter(j=>j!==ANS&&j>=0&&j<4));wr.forEach(j=>{all[j].classList.add('gone');all[j].disabled=true});b.disabled=true;return}
+      if(k==='half'){const wr=(q.answer!=null?WYS([0,1,2,3].filter(j=>j!==q.answer&&!all[j].classList.contains('gone'))).slice(0,2):q.x.h.filter(j=>j!==ANS&&j>=0&&j<4));wr.forEach(j=>{all[j].classList.add('gone');all[j].disabled=true});b.disabled=true;return}
       if(k==='ans'){all[ANS].classList.add('glow');b.disabled=true;m.querySelectorAll('.life').forEach(x=>x.disabled=true);await sleep(900);finish(ANS)}
     });
     m.scrollIntoView({block:'nearest'});
   });
 }
 // ---- rules ----
-const botAnswers=()=>Math.random()<S.acc;
+const botAnswers=()=>WYR()<S.acc;
 const freeRegions=()=>S.owner.map((o,i)=>o<0?i:-1).filter(i=>i>=0);
 function claimable(p){const f=freeRegions(),near=f.filter(i=>ADJ[i].some(a=>S.owner[a]===p));return near.length?near:f}
 function targets(p){const s=new Set();S.owner.forEach((o,i)=>{if(o===p)ADJ[i].forEach(a=>{if(S.owner[a]>=0&&S.owner[a]!==p)s.add(a)})});return [...s]}
@@ -268,10 +277,10 @@ function resolve(att,i,aRight,dRight){
 }
 function botCapital(p){
   const free=freeRegions(),far=free.filter(i=>!S.owner.some((o,j)=>o>=0&&S.cap[j]&&(j===i||ADJ[i].includes(j))));
-  const pool=far.length?far:free;const i=pool[Math.floor(Math.random()*pool.length)];S.owner[i]=p;S.hp[i]=2;S.cap[i]=true;
+  const pool=far.length?far:free;const i=pool[Math.floor(WYR()*pool.length)];S.owner[i]=p;S.hp[i]=2;S.cap[i]=true;
 }
 const turnMsg=(p,txt)=>NET?`${t('turnOf')} ${name(p)}`:txt;
-function repairCapitals(){for(let p=0;p<S.np;p++){if(count(p)>0)continue;const f=freeRegions();if(!f.length)return;const i=f[Math.floor(Math.random()*f.length)];S.owner[i]=p;S.hp[i]=2;S.cap[i]=true}}
+function repairCapitals(){for(let p=0;p<S.np;p++){if(count(p)>0)continue;const f=freeRegions();if(!f.length)return;const i=f[Math.floor(WYR()*f.length)];S.owner[i]=p;S.hp[i]=2;S.cap[i]=true}}
 Object.assign(I18N.ar,{mm:'🏠 القائمة الرئيسية',rm:'↩ العب تاني',waitR:'لو صاحب الغرفة بدأ مباراة جديدة هتدخل معاه تلقائي',backWait:'انقطع… بانتظار رجوعه:',backOk:'رجع ✔'});
 Object.assign(I18N.en,{mm:'🏠 Main menu',rm:'↩ Play again',waitR:'If the host starts a new match you will join it automatically',backWait:'disconnected, waiting for',backOk:'back ✔'});
 // Give a human who dropped a moment to come back before their turn is played for them.
@@ -304,7 +313,7 @@ async function answerFor(p,msg){
   const uid=seats[p].uid,L=lifeOf(uid);let r=null;
   for(let tries=0;;tries++){
     const strip={category:q.category,q:q.q,options:q.options};if(q.img)strip.img=q.img;
-    strip.x={h:[0,1,2,3].filter(j=>j!==q.answer).sort(()=>Math.random()-.5).slice(0,2),a:q.answer};
+    strip.x={h:WYS([0,1,2,3].filter(j=>j!==q.answer)).slice(0,2),a:q.answer};
     r=await NET.request(uid,{type:'q',q:strip},QTIME*1000+12500);
     if(r&&r.s===1&&L.skip>0&&tries<3){L.skip--;q=pickQ(LV);continue}
     if(r&&r.s===2&&L.same>0&&tries<3){L.same--;q=pickQ(LV,q.category);continue}
@@ -318,7 +327,7 @@ function lifeOf(uid){S.hll=S.hll||{};return S.hll[uid]=S.hll[uid]||{skip:1,half:
 // pick a region for seat p (local UI or remote); returns index or -1 (skip)
 async function pickFor(p,ids,hintKey,skip){
   const k=kind(p);
-  if(k==='bot')return skip?-1:ids[Math.floor(Math.random()*ids.length)];
+  if(k==='bot')return skip?-1:ids[Math.floor(WYR()*ids.length)];
   S.msg=turnMsg(p,t(hintKey));
   if(k==='local')return choose(ids,t(hintKey),skip);
   draw();
@@ -326,13 +335,13 @@ async function pickFor(p,ids,hintKey,skip){
   const c=r&&typeof r.c==='number'?r.c:null;
   if(c!==null&&ids.includes(c))return c;
   if(c===-1&&skip)return -1;
-  return skip?-1:ids[Math.floor(Math.random()*ids.length)];
+  return skip?-1:ids[Math.floor(WYR()*ids.length)];
 }
 async function claimTurn(p){
   if(!freeRegions().length)return;
   await waitBack(p);
   if(kind(p)==='bot'){
-    if(botAnswers()){const pool=claimable(p),i=pool[Math.floor(Math.random()*pool.length)];S.owner[i]=p;S.hp[i]=1;S.cap[i]=false;S.msg=`${name(p)} ${t('botClaim')} ${rn(i)}`}
+    if(botAnswers()){const pool=claimable(p),i=pool[Math.floor(WYR()*pool.length)];S.owner[i]=p;S.hp[i]=1;S.cap[i]=false;S.msg=`${name(p)} ${t('botClaim')} ${rn(i)}`}
     else S.msg=`${name(p)}: ${t('wrongA')}`;
     return;
   }
@@ -358,7 +367,7 @@ async function attackTurn(p){
   await waitBack(p);
   if(kind(p)==='bot'){
     const weak=tg.filter(i=>S.hp[i]===1),pool=weak.length?weak:tg;
-    return fight(p,pool[Math.floor(Math.random()*pool.length)]);
+    return fight(p,pool[Math.floor(WYR()*pool.length)]);
   }
   const i=await pickFor(p,tg,'attack',true);
   S.msg='';if(i<0)return;
@@ -383,7 +392,7 @@ function confetti(){
   const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70';
   c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const x=c.getContext('2d');
   const cols=['#e0b04a','#c0392b','#2e8b57','#2980b9','#fff'];
-  const P=Array.from({length:60},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,s:5+Math.random()*6,c:cols[Math.floor(Math.random()*5)],r:Math.random()*6}));
+  const P=Array.from({length:60},()=>({x:WYR()*c.width,y:-20-WYR()*c.height*.4,vx:(WYR()-.5)*3,vy:2+WYR()*3,s:5+WYR()*6,c:cols[Math.floor(WYR()*5)],r:WYR()*6}));
   const t0=Date.now();
   (function f(){const el=Date.now()-t0;x.clearRect(0,0,c.width,c.height);
     P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
