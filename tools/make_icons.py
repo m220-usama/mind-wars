@@ -1,4 +1,4 @@
-"""Draw the Mind Wars crown icon and write the icon files for the app builds.
+"""Draw the وعي crown icon and write the icon files for the app builds.
 
 Usage:
   python tools/make_icons.py android <res_dir>   # Android mipmap icons
