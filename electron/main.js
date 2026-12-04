@@ -5,7 +5,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1100,
     height: 800,
-    title: 'Mind Wars',
+    title: "Waay War",
     autoHideMenuBar: true,
     backgroundColor: '#1b2a49'
   });
