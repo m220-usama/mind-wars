@@ -17,9 +17,11 @@ S = 1024
 
 
 def draw_mark(d, scale, cx, cy):
-    """Crown and MW letters, drawn around (cx, cy). scale 1.0 = 1024 design."""
+    """Crown mark, drawn around (cx, cy). scale 1.0 = 1024 design."""
+    scale *= 1.12
+
     def p(x, y):
-        return (cx + (x - 512) * scale, cy + (y - 512) * scale)
+        return (cx + (x - 512) * scale, cy + (y - 475) * scale)
 
     pts = [(300, 560), (280, 360), (410, 470), (512, 320), (614, 470), (744, 360), (724, 560)]
     d.polygon([p(*a) for a in pts], fill=GOLD)
@@ -30,13 +32,6 @@ def draw_mark(d, scale, cx, cy):
         a, b = p(x, y)
         r = 26 * scale
         d.ellipse((a - r, b - r, a + r, b + r), fill=GOLD)
-    w = max(2, int(24 * scale))
-    # M
-    m = [(372, 800), (372, 700), (440, 770), (508, 700), (508, 800)]
-    d.line([p(*a) for a in m], fill=WHITE, width=w, joint="curve")
-    # W
-    ww = [(536, 700), (570, 800), (610, 730), (650, 800), (684, 700)]
-    d.line([p(*a) for a in ww], fill=WHITE, width=w, joint="curve")
 
 
 def full_icon():
