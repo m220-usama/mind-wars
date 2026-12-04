@@ -19,6 +19,8 @@
 
 [English](#english) · [العربية](#العربية) · [Screenshots](#-screenshots) · [Downloads](#-downloads)
 
+[Demo | تجربة](https://m220-usama.github.io/waaywar/) · [Report a bug | بلّغ عن مشكلة](https://github.com/m220-usama/waaywar/issues/new?template=bug.yml) · [Request a feature | اقترح ميزة](https://github.com/m220-usama/waaywar/issues/new)
+
 </div>
 
 ---
