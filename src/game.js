@@ -577,7 +577,7 @@ function showUpdate(kind,notes,onNow){
   document.getElementById('upn').onclick=()=>{d.remove();onNow()};
 }
 function webUpdates(){
-  if(!('serviceWorker' in navigator))return;
+  if(!('serviceWorker' in navigator)||window.Capacitor)return;
   let reload=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reload)location.reload()});
   navigator.serviceWorker.register('sw.js').then(reg=>{
