@@ -121,7 +121,7 @@ function menu(){
   gen++;PV=null;FXL=[];NET=null;busy=false;pending=null;myUid='me';document.body.classList.remove('ingame');try{window.MWSound&&MWSound.mood('calm')}catch(e){}lang=localStorage.getItem('wy_lang')||'ar';setLang(lang);if(window.MWOnline&&MWOnline.close)MWOnline.close();
   const b=n=>`<button class="${cfg.bots===n?'on':'sec'}" data-b="${n}">${n}</button>`;
   const l=k=>`<button class="${cfg.level===k?'on':'sec'}" data-l="${k}">${t(k)}</button>`;
-  $.innerHTML=`<h1>👑 ${t('title')}</h1><div class="card"><div>${t('bots')}</div><div class="row">${b(1)}${b(2)}${b(3)}</div>
+  $.innerHTML=`<h1>⚔️ ${t('title')}</h1><div class="card"><div>${t('bots')}</div><div class="row">${b(1)}${b(2)}${b(3)}</div>
   <div style="margin-top:10px">${t('level')}</div><div class="row">${l('easy')}${l('medium')}${l('hard')}</div><div style="font-size:12px;opacity:.75;margin-top:6px">${t('m8_lvHint')}</div></div>
   <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><button class="sec" id="dl">${t('m8_daily')}</button><button class="sec" id="lg">${t('lang')}</button>${window.MWAuth?MWAuth.menuHTML():''}`;
   $.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{cfg.bots=+x.dataset.b;menu()});

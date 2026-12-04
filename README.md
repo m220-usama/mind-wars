@@ -2,7 +2,7 @@
 
 <img src="docs/screenshots/banner.jpg" alt="وعي | Waay War" width="100%">
 
-# 👑 وعي | Waay War
+# ⚔️ وعي | Waay War
 
 **Conquer the world map with your knowledge.**<br>
 **اغزو خريطة العالم بمعلوماتك.**
