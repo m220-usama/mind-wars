@@ -178,7 +178,7 @@ async function fbApi(){
 // --- screens ---
 function entry(){
   style();
-  app().innerHTML=`<div class="au"><div class="au-hero"><div class="au-logo">⚔️</div><h1 style="margin:6px 0">${esc(t('title'))}</h1><div class="au-sub">${t('au_welcome')}</div></div>
+  app().innerHTML=`<div class="au"><div class="au-hero"><div class="au-logo">👑</div><h1 style="margin:6px 0">${esc(t('title'))}</h1><div class="au-sub">${t('au_welcome')}</div></div>
   <button id="aug">${t('au_guest')}</button>
   <button class="sec" id="aus">${t('au_signin')}</button>
   <div class="au-note">${t('au_guestNote')}</div></div>`;
@@ -280,8 +280,8 @@ function done(user,email,name){
 }
 async function out(){
   try{const {U,auth}=await sdk();await U.signOut(auth)}catch(e){}
-  delAcct();setEntered();try{localStorage.removeItem('wy_friends')}catch(e){}
-  try{MW.menu()}catch(e){}
+  delAcct();try{localStorage.removeItem(ENT)}catch(e){}try{localStorage.removeItem('wy_friends')}catch(e){}
+  try{entry()}catch(e){try{MW.menu()}catch(e2){}}
 }
 // --- progress saved on the account ---
 const SK='wy_stats';
