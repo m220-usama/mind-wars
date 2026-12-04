@@ -603,19 +603,19 @@ async function nativeUpdates(){
 }
 setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 
-// ---- what's new in 1.0 (shown once) ----
-Object.assign(I18N.ar,{wnT:'وعي 1.0',wn1:'الأصدقاء بقوا على حسابك: تلاقيهم على أي جهاز بعد تسجيل الدخول',wn2:'مسح الإحصائيات بقى بيمسحها من الحساب كمان',wn3:'الخريطة بتملا الشاشات الكبيرة',wn4:'وقواعد حماية جديدة لبياناتك',wnOk:'تمام'});
-Object.assign(I18N.en,{wnT:"Waay War 1.0",wn1:'Friends now live on your account: you will see them on any device after signing in',wn2:'Resetting stats now clears them from your account too',wn3:'The map fills big screens',wn4:'New privacy rules protect your data',wnOk:'Got it'});
+// ---- welcome message (shown once per device, flag wy_wn) ----
+Object.assign(I18N.ar,{wnT:'أهلاً بيك في وعي وار',wn1:'مش كل حرب بتتكسب بالسلاح. فيه حرب بتتكسب باللي انت عارفه. وعيك هو سلاحك، والعالم خريطتك.',wnOk:'تمام'});
+Object.assign(I18N.en,{wnT:'Welcome to Waay War',wn1:'Not every war is won with weapons. Some wars are won with what you know. Your awareness is your weapon, and the world is your map.',wnOk:'Got it'});
 function showWhatsNew(){
-  try{if(localStorage.getItem('wy_wn')==='1.0.0')return;if(!document.getElementById('go')||document.getElementById('mwup')||document.getElementById('mwwn'))return;
+  try{if(localStorage.getItem('wy_wn')==='welcome1')return;if(!document.getElementById('go')||document.getElementById('mwup')||document.getElementById('mwwn'))return;
   const d=document.createElement('div');d.id='mwwn';
   d.style.cssText='position:fixed;inset:0;z-index:92;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px';
-  d.innerHTML=`<div class="card" style="max-width:360px;width:100%;padding:16px"><h2 style="margin:0 0 8px;text-align:center">✨ ${t('wnT')}</h2><div style="font-size:14px;line-height:1.7">• ${t('wn1')}<br>• ${t('wn2')}<br>• ${t('wn3')}<br>• ${t('wn4')}</div><div class="row" style="margin-top:12px"><button id="wnOk">${t('wnOk')}</button></div></div>`;
+  d.innerHTML=`<div class="card" style="max-width:360px;width:100%;padding:16px"><h2 style="margin:0 0 8px;text-align:center">✨ ${t('wnT')}</h2><div style="font-size:15px;line-height:1.9;text-align:center">${t('wn1')}</div><div class="row" style="margin-top:12px"><button id="wnOk">${t('wnOk')}</button></div></div>`;
   document.body.appendChild(d);
-  const cl=()=>{try{localStorage.setItem('wy_wn','1.0.0')}catch(e){}d.remove()};
+  const cl=()=>{try{localStorage.setItem('wy_wn','welcome1')}catch(e){}d.remove()};
   document.getElementById('wnOk').onclick=cl;d.onclick=e=>{if(e.target===d)cl()};}catch(e){}
 }
-{let wn=0;const wi=setInterval(()=>{wn++;if(wn>200||localStorage.getItem('wy_wn')==='1.0.0'||document.getElementById('mwwn')){clearInterval(wi);return}showWhatsNew()},2000)}
+{let wn=0;const wi=setInterval(()=>{wn++;if(wn>200||localStorage.getItem('wy_wn')==='welcome1'||document.getElementById('mwwn')){clearInterval(wi);return}showWhatsNew()},2000)}
 
 function onLeft(nm){if(!S||S.g!==gen)return;S.msg=t('leftBot')+' '+nm;draw()}
 window.MW={$,t,esc,bq,menu,statsHTML,statsScreen,resetStats,hostGame,clientGame,onState,onTurn,leaveGame,setLang,getLang:()=>lang,getCfg:()=>cfg,isActive:()=>!!S&&S.g===gen&&!!NET,snap:()=>LASTSNAP,isFinal:()=>!!(S&&S.final),onLeft,showFinal};
