@@ -400,6 +400,7 @@ function confetti(){
 }
 function showFinal(){
   S.final=true;S.msg='';draw(finalHTML());finalFx();
+  try{if(NET&&NET.matchEnd)NET.matchEnd()}catch(e){}
   const ag=document.getElementById('ag');if(ag)ag.onclick=()=>{const n=NET;gen++;NET=null;quitTo(n,menu)};
   const rm=document.getElementById('rm');if(rm)rm.onclick=()=>{try{if(NET&&NET.rematch)NET.rematch(seats.slice());else if(!NET)start()}catch(e){}};
 }

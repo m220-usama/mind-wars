@@ -21,7 +21,7 @@ profAdd:'Add friend',profFriend:'✓ Friend',profRemove:'Remove friend',profClos
 const t=k=>MW.t(k),esc=MW.esc,$=MW.$;
 const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LOBBY_MS=30000;
 let FB=null,code=null,isHost=false,subs=[],timers=[],started=false,seatList=null,turnId=0,present={},curPlayers={};
-let chatOn=false,unread=0,lastSend=0,chatBox=null;
+let chatDone=false,chatOn=false,unread=0,lastSend=0,chatBox=null;
 const nm=()=>(localStorage.getItem('wy_name')||'').trim().slice(0,20);
 const MK='wy_match';
 const savedMatch=()=>{try{const m=JSON.parse(localStorage.getItem(MK)||'null');return m&&m.code?m:null}catch(e){return null}};
@@ -228,7 +228,9 @@ function net(){
       const o=JSON.parse(JSON.stringify(Object.assign({},turn,{id,uid})));
       FB.set(P('turn'),o).catch(()=>fin(null));
     }),
+    matchEnd:()=>{if(!isHost||!code||chatDone)return;chatDone=true;try{FB.remove(P('chat')).catch(()=>{})}catch(e){}},
     rematch:sts=>{if(!isHost||!code)return;
+      chatDone=false;
       FB.get(P('meta')).then(m=>{if(!m)return;const n=(m.n||0)+1;
         FB.set(P('meta'),Object.assign({},m,{status:'play',n,seats:sts})).then(()=>{
           MW.setLang(m.lang==='en'?'en':'ar',true);
@@ -240,7 +242,7 @@ function net(){
 }
 let starting=false;
 function startMatch(){
-  if(started||starting||!isHost)return;starting=true;
+  if(started||starting||!isHost)return;starting=true;chatDone=false;
   const ids=Object.keys(curPlayers).filter(u=>u!==FB.uid).sort((a,b)=>(curPlayers[a].j||0)-(curPlayers[b].j||0));
   const humans=[FB.uid,...ids].filter(u=>curPlayers[u]).slice(0,4).map(u=>({type:'human',uid:u,name:clean(curPlayers[u].name)||'?',g:curPlayers[u].g||'',c:curPlayers[u].c||'',a:curPlayers[u].a||0}));
   FB.get(P('meta')).then(m=>{
