@@ -1,4 +1,4 @@
-// Mind Wars v0.5 sound: everything is synthesized live with the Web Audio API. No audio files, no licences.
+// وعي v0.5 sound: everything is synthesized live with the Web Audio API. No audio files, no licences.
 (function(){
 'use strict';
 const KEY='mw_snd';
