@@ -607,6 +607,12 @@ setTimeout(()=>{try{IS_WEB?webUpdates():nativeUpdates()}catch(e){}},1500);
 // ---- welcome message (shown once per device, flag wy_wn) ----
 Object.assign(I18N.ar,{wnT:'أهلاً بيك في وعي',wnInv:'اعزم أصحابك',wnTx:'تعالى العب معايا وعي',wnCp:'اتنسخ الرابط ✓',wn1:'مش كل حرب بتتكسب بالسلاح. فيه حرب بتتكسب باللي انت عارفه. وعيك هو سلاحك، والعالم خريطتك.',wnOk:'تمام'});
 Object.assign(I18N.en,{wnT:'Welcome to Waay War',wnInv:'Invite your friends',wnTx:'Come play Waay War with me',wnCp:'Link copied ✓',wn1:'Not every war is won with weapons. Some wars are won with what you know. Your awareness is your weapon, and the world is your map.',wnOk:'Got it'});
+const WY_WEB='https://m220-usama.github.io/waaywar/',WY_REL='https://github.com/m220-usama/waaywar/releases/latest/download/';
+// link to share: the Android app shares the APK, the desktop app shares the EXE, everything else the web link
+function wyShareUrl(w){try{w=w||window;
+  const C=w.Capacitor;if(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform()&&typeof C.getPlatform==='function'&&C.getPlatform()==='android')return WY_REL+'Waywar-Android.apk';
+  const ua=(w.navigator&&w.navigator.userAgent)||'';if(/\bElectron\//.test(ua)&&w.location&&w.location.protocol==='file:')return WY_REL+'Waywar-Windows.exe';
+  }catch(e){}return WY_WEB}
 function showWhatsNew(){
   try{if(localStorage.getItem('wy_wn')==='welcome1')return;if(!document.getElementById('go')||document.getElementById('mwup')||document.getElementById('mwwn'))return;
   const d=document.createElement('div');d.id='mwwn';
@@ -615,7 +621,7 @@ function showWhatsNew(){
   d.innerHTML=`<div class="card" style="max-width:360px;width:100%;padding:16px"><h2 style="margin:0 0 8px;text-align:center">⚔️ ${t('wnT')}</h2><div class="wnB" style="font-size:15px;line-height:1.9;text-align:center">${t('wn1')}</div><div class="row wnA" style="margin-top:12px"><button id="wnInv">${t('wnInv')}</button></div><div class="row wnA" style="margin-top:8px"><button id="wnOk">${t('wnOk')}</button></div></div>`;
   document.body.appendChild(d);
   const cl=()=>{try{localStorage.setItem('wy_wn','welcome1')}catch(e){}d.remove()};
-  document.getElementById('wnInv').onclick=async()=>{const u='https://m220-usama.github.io/waaywar/',b=document.getElementById('wnInv'),old=b.textContent;
+  document.getElementById('wnInv').onclick=async()=>{const u=wyShareUrl(),b=document.getElementById('wnInv'),old=b.textContent;
     try{if(navigator.share){await navigator.share({title:t('wnT'),text:t('wnTx'),url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
     let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=u;document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e2){}}
     if(ok){b.textContent=t('wnCp');setTimeout(()=>{b.textContent=old},2200)}};

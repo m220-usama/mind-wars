@@ -1,4 +1,4 @@
-const C='wy-v51',F=['data/flags.js','./','icon-192.png','icon-512.png','index.html','style.css','i18n.js','auth.js','game.js','online.js','sound.js','data/questions.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js','data/q_diff.js','data/q_edit.js','data/flags2.js','data/world.js'];
+const C='wy-v52',F=['data/flags.js','./','icon-192.png','icon-512.png','index.html','style.css','i18n.js','auth.js','game.js','online.js','sound.js','data/questions.js','data/q_batch1.js','data/q_batch2.js','data/q_batch3.js','data/q_batch4.js','data/q_diff.js','data/q_edit.js','data/flags2.js','data/world.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='wy-flags').map(x=>caches.delete(x))).then(()=>self.clients.claim()))));
