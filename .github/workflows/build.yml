@@ -82,6 +82,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Waywar build ${{ github.run_number }}
+          name: Waay War build ${{ github.run_number }}
           body: Android APK and Windows EXE. Unsigned test builds.
           files: dist/*
