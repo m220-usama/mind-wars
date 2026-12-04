@@ -2,7 +2,7 @@
   "name": "mind-wars",
   "version": "0.2.0",
   "private": true,
-  "description": "Mind Wars Capacitor wrapper (Android)",
+  "description": "Waay War Capacitor wrapper (Android)",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",
