@@ -221,7 +221,8 @@ Made with ❤️ by [@m220-usama](https://github.com/m220-usama)
 - No ads, no tracking, no payments. Everything is free.
 - If you sign in, the game stores on your account only: your name, email, optional country, gender and avatar, your stats and your friends list. Sign-in uses Firebase Authentication.
 - Database rules: you can read and change only your own account data. Online rooms are readable by signed-in players only, and chat is written under your own id.
-- Without an account, your progress stays on your device.
+- As a guest, your progress stays on your device. If a guest plays online or syncs, the game creates a temporary anonymous account. It is deleted, with its data, if you choose "Leave and delete everything" when you sign out as a guest.
+- كضيف، تقدمك بيفضل على جهازك. ولو لعبت أونلاين، اللعبة بتعمل حساب مجهول مؤقت، وبيتمسح هو وبياناته لو اخترت "اخرج وامسح كل حاجة" وانت بتخرج كضيف.
 - To delete your account data, or for any question, open an issue: https://github.com/m220-usama/waaywar/issues
 
 
