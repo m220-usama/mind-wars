@@ -539,8 +539,8 @@ async function guestWipe(){
     }
   }catch(e){}
   try{
-    const keep='wy_lang',ks=[];
-    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('wy_')===0&&k!==keep)ks.push(k)}
+    const keep={wy_lang:1,wy_wn:1},ks=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('wy_')===0&&!keep[k])ks.push(k)}
     ks.forEach(k=>localStorage.removeItem(k));
   }catch(e){}
   entry();
