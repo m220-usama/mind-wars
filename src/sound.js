@@ -119,13 +119,13 @@ function panel(){
   const p=document.getElementById('mwsp');
   const T=window.MWTheme||null,u=(T&&T.ui)?T.ui():{},th=(T&&T.get)?T.get():'night';
   const on=k=>th===k?' on':'';
-  const M=window.MW,lg=(M&&M.getLang&&document.getElementById('go'))?M.getLang():null;
+  const M=window.MW,lg=(M&&M.getLang&&(document.getElementById('go')||document.getElementById('aug')))?M.getLang():null;
   const lgRow=lg?`<div class="row" style="margin:6px 0"><button class="${lg==='ar'?'on':'sec'}" data-lg="ar" aria-pressed="${lg==='ar'}">عربي</button><button class="${lg==='en'?'on':'sec'}" data-lg="en" aria-pressed="${lg==='en'}">English</button></div>`:'';
   p.innerHTML=`<b>${tx('title')}</b>${lgRow}<label><span>${tx('on')}</span><input type="checkbox" id="mwon" ${st.on?'checked':''}></label><label><span>${tx('music')}</span><input type="range" id="mwmv" min="0" max="100" value="${Math.round(st.mv*100)}"></label><label><span>${tx('sfx')}</span><input type="range" id="mwsv" min="0" max="100" value="${Math.round(st.sv*100)}"></label><label><span>${tx('fx')}</span><input type="checkbox" id="mwfx" ${st.fx?'':'checked'}></label>
   <div style="border-top:1px solid var(--line,#fff3);margin:8px 0"></div><b>${u.title||'Theme'}</b>
   <div class="row" style="margin:6px 0"><button class="${th==='night'?'on':'sec'}" data-th="night">${u.night||'Night'}</button><button class="${th==='sand'?'on':'sec'}" data-th="sand">${u.sand||'Sand'}</button><button class="${th==='green'?'on':'sec'}" data-th="green">${u.green||'Green'}</button></div>
   <label><span>${u.cb||'Colour-blind map'}</span><input type="checkbox" id="mwcb" ${(T&&T.cb&&T.cb())?'checked':''}></label>`;
-  p.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{if(b.dataset.lg===lg)return;M.setLang(b.dataset.lg);M.menu();panel()});
+  p.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{if(b.dataset.lg===lg)return;M.setLang(b.dataset.lg);if(document.getElementById('go'))M.menu();else if(window.MWAuth&&MWAuth.entry)MWAuth.entry();panel()});
   document.getElementById('mwon').onchange=e=>{st.on=e.target.checked;save();apply();};
   document.getElementById('mwmv').oninput=e=>{st.mv=e.target.value/100;save();gains()};
   document.getElementById('mwsv').oninput=e=>{st.sv=e.target.value/100;save();gains()};
