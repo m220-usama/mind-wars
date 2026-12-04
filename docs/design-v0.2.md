@@ -1,4 +1,4 @@
-# Mind Wars v0.2 design: world map (حرب العقول)
+# وعي (Waywar) v0.2 design: world map
 
 Decision from the user: regions per continent depend on continent area, with a maximum of 7.
 
