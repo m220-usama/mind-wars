@@ -41,11 +41,31 @@ jobs:
           echo "$VERSION" | grep -Eq '^[vV][0-9]+(\.[0-9]+)*$' || { echo "bad version"; exit 1; }
           echo "window.WY_TAG='$VERSION';" > src/build-tag.js
       - run: npx cap sync android
+      - name: Version code from the tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          V="${VERSION#[vV]}"
+          IFS=. read -r MA MI PA <<< "$V"
+          VC=$(( ${MA:-0} * 10000 + ${MI:-0} * 100 + ${PA:-0} ))
+          sed -i -E "s/versionCode [0-9]+/versionCode $VC/; s/versionName \"[^\"]*\"/versionName \"$V\"/" android/app/build.gradle
+          grep -nE "versionCode|versionName" android/app/build.gradle
       - run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Waywar-Android.apk
+      - name: Sign with the fixed release key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] || { echo "signing secrets missing"; exit 1; }
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/waaywar.jks"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          cp android/app/build/outputs/apk/debug/app-debug.apk Waywar-Android.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/waaywar.jks" --ks-key-alias waaywar --ks-pass env:KS_PASS --key-pass env:KS_PASS Waywar-Android.apk
+          "$BT/apksigner" verify --print-certs Waywar-Android.apk | grep -i "SHA-256"
+          rm -f "$RUNNER_TEMP/waaywar.jks"
       - uses: actions/upload-artifact@v4
         with:
           name: android
@@ -108,5 +128,5 @@ jobs:
           tag_name: ${{ inputs.version }}
           name: ${{ inputs.version }}
           make_latest: true
-          body: Android APK and Windows installer. Unsigned test builds.
+          body: Android APK and Windows installer. Signed with the project release key.
           files: dist/*
