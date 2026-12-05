@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="atlas.css">
+<style>
+html,body{margin:0;padding:0;width:1200px;height:630px;overflow:hidden}
+body{background:radial-gradient(75% 70% at 30% 20%,var(--bgA),var(--bgB) 70%,var(--bgC)) fixed}
+#og{position:relative;width:1200px;height:630px;display:flex;align-items:center;gap:34px;padding:0 44px;z-index:2}
+.col{width:400px;flex:none}
+.plate{display:inline-block;background:#c8321f;color:#fff3d4;border:4px solid #1b1209;border-radius:12px;box-shadow:7px 7px 0 #1b1209;font-size:82px;font-weight:900;line-height:1.15;padding:2px 30px 8px;white-space:nowrap}
+.en{margin-top:22px;font-size:52px;font-weight:900;letter-spacing:.06em;color:#1b1209;white-space:nowrap}
+.tag{margin:14px 0 0;font-size:24px;font-weight:700;color:#5a3a1c;line-height:1.35}
+.tag.ar{direction:rtl;font-size:26px}
+.chip{display:inline-block;margin-top:26px;background:#f2b632;color:#1b1209;border:4px solid #1b1209;border-radius:12px;box-shadow:0 7px 0 #1b1209;font-size:28px;font-weight:900;padding:12px 30px 14px}
+.frame{position:relative;flex:1;align-self:center;border:5px solid #1b1209;border-radius:22px;background:#f3e2b6;box-shadow:9px 9px 0 #1b1209;overflow:hidden;padding:8px}
+.frame:after{content:"";position:absolute;inset:12px;border:2px solid #1b120966;border-radius:14px;pointer-events:none}
+.frame svg{display:block;width:100%;height:auto;border-radius:12px}
+.frame svg path{stroke:#1b1209;stroke-width:.45;stroke-linejoin:round}
+.foot{position:absolute;left:44px;right:44px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:800;color:#6b4a24;letter-spacing:.02em;z-index:3}
+.foot span:last-child{direction:rtl}
+</style>
+</head>
+<body>
+<div id="og">
+  <div class="col">
+    <div class="plate">وعي</div>
+    <div class="en">WAAY WAR</div>
+    <p class="tag ar">جاوب صح واستولي على خريطة العالم</p>
+    <p class="tag">Conquer the world map with your knowledge.</p>
+    <div class="chip">▶ العب الآن</div>
+  </div>
+  <div class="frame"><svg id="map" viewBox="2 14 356 146" preserveAspectRatio="xMidYMid meet"></svg></div>
+</div>
+<div class="foot"><span>m220-usama.github.io/waaywar</span><span>عربي · English</span></div>
+<script src="data/world.js"></script>
+<script>
+(function(){
+  var own={usa:0,canada:0,europe_w:0,europe_e:0,brazil:1,mideast:1,e_asia:1,se_asia:1,andes:0,n_africa:1};
+  var C=['#c8321f','#2f8f7e'];
+  var parts=['<image href="data/world-relief.webp" x="0" y="0" width="'+WORLD.w+'" height="'+WORLD.h+'" preserveAspectRatio="none"/>'];
+  WORLD.regions.forEach(function(r){
+    var f=own[r.id];
+    parts.push('<path d="'+r.path+'" fill="'+(f==null?'none':C[f])+'"/>');
+  });
+  document.getElementById('map').innerHTML=parts.join('');
+})();
+</script>
+</body>
+</html>
