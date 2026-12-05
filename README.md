@@ -11,7 +11,7 @@
 [![Android APK](https://img.shields.io/badge/Android-APK-3ddc84?style=for-the-badge&logo=android&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/waaywar/releases/latest)
 [![Windows EXE](https://img.shields.io/badge/Windows-EXE-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=1b2a49)](https://github.com/m220-usama/waaywar/releases/latest)
 
-![Version](https://img.shields.io/badge/version-1.0-e0b04a?labelColor=1b2a49)
+![Version](https://img.shields.io/badge/version-1.6-e0b04a?labelColor=1b2a49)
 ![Languages](https://img.shields.io/badge/UI-العربية_%7C_English-2980b9?labelColor=1b2a49)
 ![Online](https://img.shields.io/badge/online-1--4_players-2e8b57?labelColor=1b2a49)
 ![PWA](https://img.shields.io/badge/PWA-installable-8e6bbf?labelColor=1b2a49)
