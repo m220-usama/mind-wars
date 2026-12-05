@@ -69,7 +69,7 @@ const V6CSS=`
 .lifes button.life:disabled{filter:grayscale(1);opacity:.45}
 `;
 (function(){const st=document.createElement('style');st.textContent=V6CSS;document.head.appendChild(st)})();
-const CATC={history:'#e0b04a',geography:'#2ea36b',science:'#3a9ad9',religion:'#16a085',sports:'#e8743b',world:'#9b6bd6',flags:'#e04a5e',arts:'#d96fa5',tech:'#4fb0c6'};
+const CATC={history:'#a97a12',geography:'#2f8f7e',science:'#2f8f7e',religion:'#2f8f7e',sports:'#a97a12',world:'#2f8f7e',flags:'#a97a12',arts:'#a97a12',tech:'#2f8f7e'};
 const LET={ar:['أ','ب','ج','د'],en:['A','B','C','D']};
 const BOTN={ar:['الصقر','الأسد الذهبي','الثعلب الماكر','الفهد','العقرب','النسر الملكي'],en:['Falcon','Golden Lion','Sly Fox','Panther','Scorpion','Royal Eagle']};
 const LIFE=[['skip','🐎'],['half','⚔️'],['ans','🔮'],['time','⏳'],['same','🔁']];
@@ -126,13 +126,19 @@ function pickQ(lv,cat){if(cat==='flags'){const fq=flagQ();if(fq)return fq}
   const q=cand[Math.floor(WYR()*cand.length)];if(!q)return null;
   seen.push(q.id);try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}
   return shuf(q)}
+let HERO_SVG=''
+const RELIEF='<image class="rl" href="data/world-relief.webp" x="0" y="0" width="'+WORLD.w+'" height="'+WORLD.h+'" preserveAspectRatio="none"/>';
+function heroHTML(){
+  if(!HERO_SVG&&window.WORLD){const own={usa:'#c8321f',brazil:'#2e6fb5',europe_e:'#c8321f',mideast:'#2e6fb5'};
+    HERO_SVG='<svg class="hm" viewBox="0 12 360 150" aria-hidden="true">'+RELIEF+WORLD.regions.filter(r=>r.id!=='antarctica').map(r=>'<path fill="'+(own[r.id]||'none')+'" d="'+r.path+'"/>').join('')+'</svg>'}
+  return '<div class="hero">'+HERO_SVG+'<div class="plate">'+esc(t('title'))+'</div><svg class="cmp" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#fff8e6" stroke="#1b1209" stroke-width="2.5"/><path d="M24 4 L28 24 L24 44 L20 24Z" fill="#c8321f" stroke="#1b1209" stroke-width="1.5"/><path d="M4 24 L24 20 L44 24 L24 28Z" fill="#1b1209"/><circle cx="24" cy="24" r="3" fill="#f2b632" stroke="#1b1209"/></svg><div class="tag">WAAY WAR</div></div>'}
 function menu(){
   gen++;PV=null;FXL=[];NET=null;busy=false;pending=null;myUid='me';document.body.classList.remove('ingame');try{window.MWSound&&MWSound.mood('calm')}catch(e){}lang=localStorage.getItem('wy_lang')||'ar';setLang(lang);if(window.MWOnline&&MWOnline.close)MWOnline.close();
   const b=n=>`<button class="${cfg.bots===n?'on':'sec'}" data-b="${n}">${n}</button>`;
   const l=k=>`<button class="${cfg.level===k?'on':'sec'}" data-l="${k}">${t(k)}</button>`;
-  $.innerHTML=`<h1>⚔️ ${t('title')}</h1><div class="card"><div>${t('bots')}</div><div class="row">${b(1)}${b(2)}${b(3)}</div>
+  $.innerHTML=`${heroHTML()}<div class="card"><div>${t('bots')}</div><div class="row">${b(1)}${b(2)}${b(3)}</div>
   <div style="margin-top:10px">${t('level')}</div><div class="row">${l('easy')}${l('medium')}${l('hard')}</div><div style="font-size:12px;opacity:.75;margin-top:6px">${t('m8_lvHint')}</div></div>
-  <button id="go">${t('start')}</button><button id="on" class="sec">${t('online')}</button><button class="sec" id="dl">${t('m8_daily')}</button>${window.MWAuth?MWAuth.menuHTML():''}`;
+  <button id="go">${t('start')}</button><div class="row"><button id="on" class="sec">${t('online')}</button><button class="sec" id="dl">${t('m8_daily')}</button></div>${window.MWAuth?MWAuth.menuHTML():''}`;
   $.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{cfg.bots=+x.dataset.b;menu()});
   $.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{cfg.level=x.dataset.l;menu()});
   document.getElementById('go').onclick=()=>start();
@@ -156,7 +162,7 @@ function start(){
   loop();
 }
 // ---- drawing ----
-function fillOf(i){const o=S.owner[i];return o>=0?COLORS[o]:CONT_BASE[REG[i].cont][REG[i].shade]}
+function fillOf(i){const o=S.owner[i];return o>=0?COLORS[o]:'none'}
 let lastPub='';
 function pushState(){const snap={owner:S.owner,hp:S.hp,cap:S.cap,round:S.round,phase:S.phase,msg:S.msg||'',final:!!S.final,ln:S.ln||null,hll:S.hll||null};const j=JSON.stringify(snap);if(j===lastPub)return;lastPub=j;try{NET.publish(snap)}catch(e){}}
 function draw(extra='',onPick=null){
@@ -185,13 +191,14 @@ function draw(extra='',onPick=null){
   const old=document.querySelector('.mapwrap'),sl=old?old.scrollLeft:null;
   const sel=S.ok||[];
   const base=REG.map((r,i)=>sel.includes(i)?'':`<path d="${r.path}" fill="${fillOf(i)}" stroke="${fillOf(i)}"/>`).join('');
-  const top=sel.map(i=>`<path class="sel" data-i="${i}" d="${REG[i].path}" fill="${fillOf(i)}"/><circle class="hit" data-i="${i}" cx="${REG[i].cx}" cy="${REG[i].cy}" r="5"/>`).join('');
+  const pick=i=>S.owner[i]>=0?`fill="${COLORS[S.owner[i]]}"`:'fill="#f2b632" fill-opacity=".45"';
+  const top=sel.map(i=>`<path class="sel" data-i="${i}" d="${REG[i].path}" ${pick(i)}/><circle class="hit" data-i="${i}" cx="${REG[i].cx}" cy="${REG[i].cy}" r="5"/>`).join('');
   const labels=REG.map((r,i)=>`<text class="lbl" x="${r.cx}" y="${r.cy}">${S.cap[i]?'🏰':''}${rs(i)}${S.hp[i]>1?' ♥♥':''}</text>`).join('');
   const sc=[...Array(S.np).keys()].map(p=>`<span class="pill${NET?' tap':''}" data-p="${p}" style="background:${COLORS[p]}">${bq(seats[p])}${esc(name(p))}: ${score(p)}</span>`).join('');
   const ph=S.phase===1?t('phase1'):S.phase===2?t('phase2'):t('phase3')+' · '+t('round')+' '+S.round+'/'+WAR_ROUNDS;
   document.body.classList.add('ingame');
   $.innerHTML=`<div class="board"><div class="bar bphase"><b>${ph}</b><span class="zoom"><button class="sec" id="lv">${t('leave')}</button>${t('zoom')}<button class="sec" data-z="-1">−</button><button class="sec" data-z="1">+</button></span></div><div class="bar bscore">${sc}</div>
-  <div class="mapwrap" dir="ltr"><svg viewBox="0 0 ${WORLD.w} ${WORLD.h}" ${shk||''} style="width:${zoomPct}%">${base}${top}${labels}${fxm}</svg></div><div class="chips bchips">${sel.length?sel.map(i=>`<button class="sec" data-i="${i}">${rn(i)}</button>`).join(''):''}</div><div class="msg bmsg">${esc(S.msg||'')}</div><div id="ex" class="bex">${extra}</div></div>`;
+  <div class="mapwrap" dir="ltr"><svg viewBox="0 0 ${WORLD.w} ${WORLD.h}" ${shk||''} style="width:${zoomPct}%">${RELIEF}${base}${top}${labels}${fxm}</svg></div><div class="chips bchips">${sel.length?sel.map(i=>`<button class="sec" data-i="${i}">${rn(i)}</button>`).join(''):''}</div><div class="msg bmsg">${esc(S.msg||'')}</div><div id="ex" class="bex">${extra}</div></div>`;
   const w=document.querySelector('.mapwrap');
   w.scrollLeft=sl!==null?sl:Math.max(0,w.scrollWidth*.56-w.clientWidth/2);
   $.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zoomPct=Math.max(100,Math.min(500,zoomPct+(+b.dataset.z)*80));draw(extra,onPick)});
@@ -549,8 +556,8 @@ async function dailyPlay(){
 }
 
 // ---- themes + colour-blind map (v0.9) ----
-Object.assign(I18N.ar,{m9_theme:'المظهر',m9_night:'ليلي',m9_sand:'رملي',m9_green:'أخضر',m9_cb:'ألوان الخريطة لعمى الألوان'});
-Object.assign(I18N.en,{m9_theme:'Theme',m9_night:'Night',m9_sand:'Sand',m9_green:'Green',m9_cb:'Colour-blind map colours'});
+Object.assign(I18N.ar,{m9_theme:'المظهر',m9_night:'أطلس',m9_sand:'رملي',m9_green:'أخضر',m9_cb:'ألوان الخريطة لعمى الألوان'});
+Object.assign(I18N.en,{m9_theme:'Theme',m9_night:'Atlas',m9_sand:'Sand',m9_green:'Green',m9_cb:'Colour-blind map colours'});
 const THEMES=['night','sand','green'],THCOL={night:'#1b2a49',sand:'#f3e7d3',green:'#0f2a22'};
 function applyTheme(th){if(THEMES.indexOf(th)<0)th='night';document.body.classList.remove('th-sand','th-green');if(th!=='night')document.body.classList.add('th-'+th);const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',THCOL[th])}
 function setTheme(th){try{localStorage.setItem('wy_theme',th)}catch(e){}applyTheme(th)}

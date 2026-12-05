@@ -1,0 +1,94 @@
+/* وعي atlas look: parchment page, flat colour blocks, black outlines, hard shadows, raised pressable buttons.
+   Loaded last (link at the end of body) so it wins over the styles the scripts add to the head. */
+:root{--ink:#1b1209;--bgA:#f8ecca;--bgB:#ecd9ad;--bgC:#d9bf82;--fg:#1b1209;--cardA:#fff8e6;--cardB:#fff8e6;--line:#1b120933;
+--btnA:#f2b632;--btnB:#f2b632;--btnC:#1b1209;--btnF:#1b1209;--secA:#fff8e6;--secB:#fff8e6;--secC:#1b1209;--secF:#1b1209;
+--optA:#fff8e6;--optB:#fff8e6;--optF:#1b1209;--optS:#1b1209;--onA:#2f8f7e;--onF:#fff;--mapA:#f8ecca;--mapB:#f3e2b6;--mapC:#e6cf98;--mapS:#1b1209aa;
+--lbl:#1b1209;--lblS:#fff8e6;--acc:#8c2a18;--accL:#c8321f;--h1a:#c8321f;--panel:#fff8e6;--shadow:#1b120940}
+body.th-sand{--ink:#2b2118;--onA:#2f8f7e;--onF:#fff}
+body.th-green{--ink:#08180f;--onA:#9be36f;--onF:#0f2a22;--btnA:#9be36f;--btnB:#9be36f}
+body{background:radial-gradient(90% 60% at 50% 18%,var(--bgA),var(--bgB) 70%,var(--bgC)) fixed;color:var(--fg)}
+body::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.4;mix-blend-mode:multiply;animation:none;z-index:0}
+body.th-green::before{opacity:.12}
+#app{position:relative;z-index:1}
+
+/* name plate */
+h1{display:block;width:fit-content;max-width:100%;margin:18px auto 16px;padding:2px 24px 6px;background:#c8321f;color:#fff3d4;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#fff3d4;border:3px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);font-size:28px;line-height:1.3;letter-spacing:0;animation:none}
+h2{color:var(--fg)}
+
+/* raised pressable keys: solid bottom edge + shadow, sink on press */
+button,#mwsnd,#mwmute{background:var(--btnB);color:var(--btnF);border:3px solid var(--ink) !important;border-radius:14px;padding:12px 16px 14px;margin:6px 0 12px;
+ box-shadow:0 6px 0 var(--ink),0 11px 12px #0003,inset 0 2px 0 #fff9,inset 0 -4px 0 #0002 !important;position:relative;transition:transform .07s,box-shadow .07s}
+button.sec{background:var(--secB);color:var(--secF)}
+button.on{background:var(--onA);color:var(--onF)}
+button:active:not(:disabled),button.pressed:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--ink),0 2px 4px #0003,inset 0 2px 0 #fff5,inset 0 -2px 0 #0002 !important}
+button:disabled{opacity:.55;transform:translateY(3px);box-shadow:0 3px 0 var(--ink),inset 0 2px 0 #fff6 !important}
+.row{padding-bottom:2px}.row button{margin:6px 0 12px}
+.chips button,.zoom button{margin:0 0 6px;box-shadow:0 4px 0 var(--ink),0 8px 8px #0003,inset 0 2px 0 #fff9,inset 0 -3px 0 #0002 !important}
+.chips button:active:not(:disabled),.zoom button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink),inset 0 2px 0 #fff5 !important}
+.rep,.au-who-btn{border:0 !important;box-shadow:none !important;background:none;border-radius:6px}
+.rep:active{transform:none !important}
+#mwsnd,#mwmute{position:fixed;bottom:8px;width:auto;padding:6px 11px 8px;margin:0;border-radius:18px;box-shadow:0 4px 0 var(--ink),0 8px 8px #0003,inset 0 2px 0 #fff9,inset 0 -3px 0 #0002 !important;background:var(--secB)}
+#mwsnd:active,#mwmute:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink) !important}
+
+/* cards, panels, map frame */
+.card{background:var(--cardB);border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);color:var(--fg)}
+#mwsp{background:var(--panel);border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);color:var(--fg)}
+#mwsp b{color:var(--fg)}
+.mapwrap{background:radial-gradient(circle at 50% 40%,var(--mapA) 0%,var(--mapB) 60%,var(--mapC) 100%);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink),inset 0 0 30px #8a5a1233}
+.pill{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);text-shadow:0 1px 0 #0006}
+.msg{text-shadow:none;color:var(--acc)}
+.tbar{background:var(--mapB);border:2px solid var(--ink);box-shadow:none;height:12px}
+.tbar i{background:#2f8f7e}.tbar i.low{background:#c8321f}
+.tnum{opacity:1}
+
+/* question screen */
+.qcard{border-top:8px solid var(--cc,#e0b04a);box-shadow:5px 5px 0 var(--ink)}
+.qcard .cat{color:var(--fg);opacity:.85}
+.qcard .opt,.opt{background:var(--optB);color:var(--optF)}
+.qcard .opt .lt{background:var(--cc,#35507f);color:#fff;border:2px solid var(--ink);box-shadow:none}
+.opt.right,.opt.right:disabled{background:#2e8b57;color:#fff;opacity:1}
+.opt.wrong,.opt.wrong:disabled{background:#c8321f;color:#fff;opacity:1}
+.opt.sel{outline:3px solid var(--accL)}
+.opt.glow{outline:3px solid #f2b632}
+.lifes button.life{background:#2f8f7e;color:#fff8e6;margin:0;padding:8px 4px 10px}
+.lifes button.life i{border:2px solid var(--ink);background:#fff8e6;color:#1b1209}
+.lifes button.life:disabled{filter:none;opacity:.5}
+
+/* update and welcome popups */
+#mwup{background:var(--cardB) !important;color:var(--fg);border:3px solid var(--ink) !important;box-shadow:5px 5px 0 var(--ink) !important}
+.achtoast{border:3px solid var(--ink);background:var(--cardB);box-shadow:4px 4px 0 var(--ink);color:var(--fg)}
+
+/* menu hero: framed continent map with the red name plate */
+.hero{position:relative;margin:6px 0 20px;padding:50px 0 0;border:3px solid var(--ink);border-radius:20px;background:var(--mapB);box-shadow:5px 5px 0 var(--ink);overflow:hidden}
+.hero:after{content:"";position:absolute;inset:6px;border:1.5px solid #1b120966;border-radius:14px;pointer-events:none}
+.hero svg.hm{display:block;width:100%;height:auto;padding:0 6px 8px}
+.hero svg.hm path{stroke:var(--ink);stroke-width:.5;stroke-linejoin:round}
+.hero .plate{position:absolute;top:12px;left:50%;transform:translateX(-50%);min-width:170px;text-align:center;padding:0 24px 4px;background:#c8321f;color:#fff3d4;border:3px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink);font-size:36px;font-weight:900;line-height:1.3;z-index:2;animation:plateIn .5s cubic-bezier(.3,1.5,.5,1) both}
+.hero .cmp{position:absolute;bottom:10px;inset-inline-start:12px;width:46px;height:46px;z-index:2}
+.hero .tag{position:absolute;bottom:12px;inset-inline-end:14px;z-index:2;background:var(--ink);color:#f3e2b6;padding:3px 10px;font-size:10px;letter-spacing:.3em;font-weight:800;direction:ltr}
+@keyframes plateIn{from{transform:translate(-50%,-30px) scale(.9);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+#go{font-size:24px;padding:16px 16px 18px}
+#on{background:var(--onA);color:var(--onF)}
+#dl{background:#c8321f;color:#fff3d4}
+body.nofx .hero .plate{animation:none !important}
+
+/* native form controls follow the palette */
+input[type=range]{accent-color:#2f8f7e}
+input[type=checkbox],input[type=radio]{accent-color:#2f8f7e}
+/* auth screens and their popups share the atlas card look */
+.au input{border:2px solid var(--ink) !important;background:#fffdf4}
+.au-bx{border:3px solid var(--ink) !important;box-shadow:6px 6px 0 var(--ink)}
+.au-hero .au-logo{filter:none}
+/* welcome/sign-in name plate: keep it centred over the swords */
+.au-hero h1{margin:14px auto 16px !important}
+/* sign-in / welcome page: centre the cover instead of hugging the top */
+.au{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:10px 0 70px}
+/* text fields and dropdowns: ink outline on cream, so forms match the atlas cards */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{background:#fffdf4;color:var(--fg);border:2px solid var(--ink) !important;border-radius:10px;font:inherit;padding:10px}
+select{box-shadow:inset 0 2px 0 #0000000f}
+
+/* online lobby rows and the in-match chat panel: palette, no navy */
+#app .pill[data-u],.pill[data-u]{background:#2f8f7e !important;color:#fff8e6 !important;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+#mwc .pn{background:#fff8e6 !important;color:#1b1209 !important;border:3px solid #1b1209 !important;box-shadow:4px 4px 0 #1b1209}
+#mwc .ls b{color:#8c2a18}
+#mwc .bd{background:#c8321f;color:#fff8e6}
